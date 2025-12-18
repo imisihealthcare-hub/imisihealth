@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Send, Bot, User } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface Message {
   id: string;
@@ -11,8 +12,10 @@ interface Message {
 const initialMessage: Message = {
   id: "1",
   role: "assistant",
-  content: "Hi! I'm your personal health assistant. Tell me how you're feeling or what health concerns you have, and I'll help you understand your symptoms and connect you with the right care.",
+  content: "Hi! I'm Imisi, your personal health assistant. Tell me how you're feeling or what health concerns you have, and I'll help you understand your symptoms and connect you with the right care.",
 };
+
+const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/health-assistant`;
 
 const HealthAssistantChat = () => {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
@@ -20,6 +23,7 @@ const HealthAssistantChat = () => {
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -29,41 +33,94 @@ const HealthAssistantChat = () => {
     scrollToBottom();
   }, [messages]);
 
-  const simulateResponse = (userMessage: string) => {
-    setIsTyping(true);
-    
-    // Simulate AI response based on keywords
-    setTimeout(() => {
-      let response = "";
-      const lowerMessage = userMessage.toLowerCase();
-      
-      if (lowerMessage.includes("headache") || lowerMessage.includes("head")) {
-        response = "I understand you're experiencing headaches. This could range from tension headaches to migraines. How long have you had this headache, and is it accompanied by any other symptoms like nausea or sensitivity to light? Based on your response, I can connect you with the right specialist.";
-      } else if (lowerMessage.includes("fever") || lowerMessage.includes("temperature")) {
-        response = "A fever can indicate your body is fighting an infection. What's your current temperature, and do you have any other symptoms like cough, body aches, or fatigue? I can help you find urgent care or a general physician nearby.";
-      } else if (lowerMessage.includes("emergency") || lowerMessage.includes("chest pain") || lowerMessage.includes("breathing")) {
-        response = "⚠️ This sounds like it could be urgent. If you're experiencing severe chest pain or difficulty breathing, please call emergency services immediately. I can also help you locate the nearest emergency facility right now.";
-      } else if (lowerMessage.includes("test") || lowerMessage.includes("lab") || lowerMessage.includes("blood")) {
-        response = "I can help you find diagnostic centers for lab tests. What specific tests are you looking for? I have access to verified labs that can get you results quickly, some even offering same-day appointments.";
-      } else if (lowerMessage.includes("pharmacy") || lowerMessage.includes("medicine") || lowerMessage.includes("prescription")) {
-        response = "I can help you locate nearby pharmacies and check medication availability. Do you have a prescription, or are you looking for over-the-counter medications? I can also help you compare prices across verified pharmacies.";
-      } else {
-        response = "Thank you for sharing that with me. To better assist you, could you tell me more about your symptoms? For example: When did they start? How severe are they on a scale of 1-10? Are there any other symptoms? This will help me connect you with the most appropriate healthcare provider.";
-      }
+  const streamChat = async (userMessages: { role: string; content: string }[]) => {
+    const resp = await fetch(CHAT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      },
+      body: JSON.stringify({ messages: userMessages }),
+    });
 
-      const newMessage: Message = {
-        id: Date.now().toString(),
-        role: "assistant",
-        content: response,
-      };
+    if (!resp.ok) {
+      const errorData = await resp.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to get response");
+    }
+
+    if (!resp.body) throw new Error("No response body");
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let textBuffer = "";
+    let assistantContent = "";
+
+    // Create assistant message placeholder
+    const assistantId = Date.now().toString();
+    setMessages(prev => [...prev, { id: assistantId, role: "assistant", content: "" }]);
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
       
-      setMessages((prev) => [...prev, newMessage]);
-      setIsTyping(false);
-    }, 1500);
+      textBuffer += decoder.decode(value, { stream: true });
+
+      let newlineIndex: number;
+      while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
+        let line = textBuffer.slice(0, newlineIndex);
+        textBuffer = textBuffer.slice(newlineIndex + 1);
+
+        if (line.endsWith("\r")) line = line.slice(0, -1);
+        if (line.startsWith(":") || line.trim() === "") continue;
+        if (!line.startsWith("data: ")) continue;
+
+        const jsonStr = line.slice(6).trim();
+        if (jsonStr === "[DONE]") break;
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+          if (content) {
+            assistantContent += content;
+            setMessages(prev => 
+              prev.map(m => m.id === assistantId ? { ...m, content: assistantContent } : m)
+            );
+          }
+        } catch {
+          // Re-buffer partial JSON
+          textBuffer = line + "\n" + textBuffer;
+          break;
+        }
+      }
+    }
+
+    // Final flush
+    if (textBuffer.trim()) {
+      for (let raw of textBuffer.split("\n")) {
+        if (!raw) continue;
+        if (raw.endsWith("\r")) raw = raw.slice(0, -1);
+        if (raw.startsWith(":") || raw.trim() === "") continue;
+        if (!raw.startsWith("data: ")) continue;
+        const jsonStr = raw.slice(6).trim();
+        if (jsonStr === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+          if (content) {
+            assistantContent += content;
+            setMessages(prev => 
+              prev.map(m => m.id === assistantId ? { ...m, content: assistantContent } : m)
+            );
+          }
+        } catch { /* ignore */ }
+      }
+    }
+
+    return assistantContent;
   };
 
-  const handleSend = () => {
-    if (!input.trim()) return;
+  const handleSend = async () => {
+    if (!input.trim() || isTyping) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -71,9 +128,30 @@ const HealthAssistantChat = () => {
       content: input.trim(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     setInput("");
-    simulateResponse(input.trim());
+    setIsTyping(true);
+
+    try {
+      // Prepare messages for API (exclude initial message id, include only role and content)
+      const apiMessages = newMessages
+        .filter(m => m.id !== "1") // Exclude initial greeting for API
+        .map(({ role, content }) => ({ role, content }));
+
+      await streamChat(apiMessages);
+    } catch (error) {
+      console.error("Chat error:", error);
+      toast({
+        title: "Connection issue",
+        description: error instanceof Error ? error.message : "Please try again",
+        variant: "destructive",
+      });
+      // Remove the empty assistant message on error
+      setMessages(prev => prev.filter(m => m.content !== ""));
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -134,25 +212,16 @@ const HealthAssistantChat = () => {
                     : "bg-primary text-primary-foreground"
                 }`}
               >
-                {message.content}
+                {message.content || (
+                  <div className="flex gap-1">
+                    <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
+                    <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
+                    <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
+                  </div>
+                )}
               </div>
             </div>
           ))}
-          
-          {isTyping && (
-            <div className="flex gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                <Bot className="w-4 h-4 text-primary" />
-              </div>
-              <div className="bg-card border border-border/50 rounded-2xl px-4 py-3">
-                <div className="flex gap-1">
-                  <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
-                  <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
-                  <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
-                </div>
-              </div>
-            </div>
-          )}
           
           <div ref={messagesEndRef} />
         </div>
@@ -186,6 +255,7 @@ const HealthAssistantChat = () => {
               onKeyPress={handleKeyPress}
               placeholder="Describe your symptoms or ask a health question..."
               className="flex-1 bg-secondary/50 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
+              disabled={isTyping}
             />
             <Button
               onClick={handleSend}
