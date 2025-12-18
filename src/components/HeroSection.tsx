@@ -20,14 +20,14 @@ const HeroSection = () => {
 
           {/* Headline */}
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight mb-6 animate-slide-up">
-            Your Personal
+            Meet Flora Your Personal
             <br />
             <span className="text-gradient-primary">Health Assistant</span>
           </h1>
 
           {/* Subheadline */}
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-slide-up" style={{ animationDelay: "0.1s" }}>
-            Chat with our AI to understand your symptoms, get health guidance, and connect with verified healthcare providers — all in under 10 minutes.
+            Flora helps to make your healthcare journey seamless. She helps you understand your symptoms, lab tests, get health guidance, and connects you with verified healthcare providers — all in under 10 minutes.
           </p>
 
           {/* AI Health Assistant Chat */}
