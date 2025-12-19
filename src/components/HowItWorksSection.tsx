@@ -60,7 +60,7 @@ const HowItWorksSection = () => {
                   <div className="w-20 h-20 rounded-2xl gradient-primary flex items-center justify-center shadow-card group-hover:shadow-elevated transition-all group-hover:scale-105">
                     <step.icon className="w-8 h-8 text-primary-foreground" />
                   </div>
-                  <span className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-accent text-accent-foreground text-sm font-bold flex items-center justify-center shadow-soft">
+                  <span className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-[#19006C] text-white text-sm font-bold flex items-center justify-center shadow-soft">
                     {step.number}
                   </span>
                 </div>
