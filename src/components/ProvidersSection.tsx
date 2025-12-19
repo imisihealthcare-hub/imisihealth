@@ -38,7 +38,7 @@ const ProvidersSection = () => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div className="max-w-xl">
-            <span className="inline-block px-4 py-1.5 bg-primary/10 rounded-full text-primary text-sm font-medium mb-4">
+            <span className="inline-block px-4 py-1.5 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-4">
               Top Providers
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
