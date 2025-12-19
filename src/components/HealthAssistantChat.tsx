@@ -1,7 +1,10 @@
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Send, Bot, User } from "lucide-react";
+import { Sparkles, Send, Bot, User, LogIn, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Message {
   id: string;
@@ -21,9 +24,12 @@ const HealthAssistantChat = () => {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -32,6 +38,68 @@ const HealthAssistantChat = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // Load chat history when user is authenticated
+  useEffect(() => {
+    const loadChatHistory = async () => {
+      if (!user) {
+        setMessages([initialMessage]);
+        setIsLoadingHistory(false);
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("chat_messages")
+          .select("id, role, content, created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: true });
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          const loadedMessages: Message[] = data.map((msg) => ({
+            id: msg.id,
+            role: msg.role as "user" | "assistant",
+            content: msg.content,
+          }));
+          setMessages([initialMessage, ...loadedMessages]);
+        } else {
+          setMessages([initialMessage]);
+        }
+      } catch (error) {
+        console.error("Error loading chat history:", error);
+        setMessages([initialMessage]);
+      } finally {
+        setIsLoadingHistory(false);
+      }
+    };
+
+    loadChatHistory();
+  }, [user]);
+
+  // Save message to database
+  const saveMessage = async (role: "user" | "assistant", content: string) => {
+    if (!user) return null;
+
+    try {
+      const { data, error } = await supabase
+        .from("chat_messages")
+        .insert({
+          user_id: user.id,
+          role,
+          content,
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+      return data?.id;
+    } catch (error) {
+      console.error("Error saving message:", error);
+      return null;
+    }
+  };
 
   const streamChat = async (userMessages: { role: string; content: string }[]) => {
     const resp = await fetch(CHAT_URL, {
@@ -116,16 +184,31 @@ const HealthAssistantChat = () => {
       }
     }
 
+    // Save assistant message to database and update the ID
+    if (assistantContent) {
+      const savedId = await saveMessage("assistant", assistantContent);
+      if (savedId) {
+        setMessages(prev => 
+          prev.map(m => m.id === assistantId ? { ...m, id: savedId } : m)
+        );
+      }
+    }
+
     return assistantContent;
   };
 
   const handleSend = async () => {
     if (!input.trim() || isTyping) return;
 
+    const userContent = input.trim();
+    
+    // Save user message first if authenticated
+    const savedUserId = await saveMessage("user", userContent);
+
     const userMessage: Message = {
-      id: Date.now().toString(),
+      id: savedUserId || Date.now().toString(),
       role: "user",
-      content: input.trim(),
+      content: userContent,
     };
 
     const newMessages = [...messages, userMessage];
@@ -161,6 +244,15 @@ const HealthAssistantChat = () => {
     }
   };
 
+  const handleSignOut = async () => {
+    await signOut();
+    setMessages([initialMessage]);
+    toast({
+      title: "Signed out",
+      description: "Your chat history has been saved.",
+    });
+  };
+
   const quickPrompts = [
     "I have a headache",
     "Find a doctor near me",
@@ -172,62 +264,97 @@ const HealthAssistantChat = () => {
     <div className="max-w-2xl mx-auto">
       <div className="bg-card rounded-2xl shadow-elevated border border-border/50 overflow-hidden">
         {/* Chat Header */}
-        <div className="bg-primary/5 px-4 py-3 border-b border-border/50 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <Bot className="w-5 h-5 text-primary" />
+        <div className="bg-primary/5 px-4 py-3 border-b border-border/50 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Bot className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-foreground text-sm">Imisi Health Assistant</h3>
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                Online • Ready to help
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="font-semibold text-foreground text-sm">Imisi Health Assistant</h3>
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              Online • Ready to help
-            </p>
-          </div>
+          
+          {/* Auth button */}
+          {user ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSignOut}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Sign out
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate("/auth")}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <LogIn className="w-4 h-4 mr-2" />
+              Sign in
+            </Button>
+          )}
         </div>
 
         {/* Messages Area */}
         <div className="h-64 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-background to-secondary/20">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                  message.role === "assistant"
-                    ? "bg-primary/10"
-                    : "bg-accent/10"
-                }`}
-              >
-                {message.role === "assistant" ? (
-                  <Bot className="w-4 h-4 text-primary" />
-                ) : (
-                  <User className="w-4 h-4 text-accent" />
-                )}
-              </div>
-              <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
-                  message.role === "assistant"
-                    ? "bg-card border border-border/50 text-foreground"
-                    : "bg-primary text-primary-foreground"
-                }`}
-              >
-                {message.content || (
-                  <div className="flex gap-1">
-                    <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
-                  </div>
-                )}
+          {isLoadingHistory ? (
+            <div className="flex items-center justify-center h-full">
+              <div className="flex gap-1">
+                <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
             </div>
-          ))}
+          ) : (
+            messages.map((message) => (
+              <div
+                key={message.id}
+                className={`flex gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
+              >
+                <div
+                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                    message.role === "assistant"
+                      ? "bg-primary/10"
+                      : "bg-accent/10"
+                  }`}
+                >
+                  {message.role === "assistant" ? (
+                    <Bot className="w-4 h-4 text-primary" />
+                  ) : (
+                    <User className="w-4 h-4 text-accent" />
+                  )}
+                </div>
+                <div
+                  className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
+                    message.role === "assistant"
+                      ? "bg-card border border-border/50 text-foreground"
+                      : "bg-primary text-primary-foreground"
+                  }`}
+                >
+                  {message.content || (
+                    <div className="flex gap-1">
+                      <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
+                      <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
+                      <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
           
           <div ref={messagesEndRef} />
         </div>
 
         {/* Quick Prompts */}
-        {messages.length <= 1 && (
+        {messages.length <= 1 && !isLoadingHistory && (
           <div className="px-4 pb-2 flex flex-wrap gap-2">
             {quickPrompts.map((prompt) => (
               <button
@@ -244,6 +371,25 @@ const HealthAssistantChat = () => {
           </div>
         )}
 
+        {/* Sign in prompt for guests */}
+        {!user && !isLoadingHistory && (
+          <div className="px-4 pb-2">
+            <div className="bg-primary/5 rounded-lg p-3 flex items-center justify-between">
+              <p className="text-xs text-muted-foreground">
+                Sign in to save your chat history
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate("/auth")}
+                className="text-xs h-7"
+              >
+                Sign in
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Input Area */}
         <div className="p-3 border-t border-border/50 bg-card">
           <div className="flex items-center gap-2">
@@ -255,11 +401,11 @@ const HealthAssistantChat = () => {
               onKeyPress={handleKeyPress}
               placeholder="Describe your symptoms or ask a health question..."
               className="flex-1 bg-secondary/50 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
-              disabled={isTyping}
+              disabled={isTyping || isLoadingHistory}
             />
             <Button
               onClick={handleSend}
-              disabled={!input.trim() || isTyping}
+              disabled={!input.trim() || isTyping || isLoadingHistory}
               variant="hero"
               size="icon"
               className="h-11 w-11 rounded-xl shrink-0"
