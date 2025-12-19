@@ -51,7 +51,7 @@ const Header = () => {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 hover:bg-secondary rounded-lg transition-colors"
+            className="md:hidden p-2 hover:bg-muted rounded-lg transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -66,7 +66,7 @@ const Header = () => {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg font-medium transition-all"
+                  className="px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg font-medium transition-all"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {link.label}

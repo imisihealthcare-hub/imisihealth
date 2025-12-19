@@ -18,8 +18,11 @@
     --primary: 236 100% 38%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 236 25% 95%;
-    --secondary-foreground: 200 30% 12%;
+    --secondary: 255 100% 21%;
+    --secondary-foreground: 0 0% 100%;
+    
+    --cta: 236 100% 38%;
+    --cta-foreground: 0 0% 100%;
 
     --muted: 236 15% 94%;
     --muted-foreground: 200 15% 45%;
@@ -70,8 +73,11 @@
     --primary: 236 100% 50%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 236 20% 18%;
-    --secondary-foreground: 236 20% 98%;
+    --secondary: 255 100% 21%;
+    --secondary-foreground: 0 0% 100%;
+    
+    --cta: 236 100% 38%;
+    --cta-foreground: 0 0% 100%;
 
     --muted: 236 20% 18%;
     --muted-foreground: 236 15% 60%;

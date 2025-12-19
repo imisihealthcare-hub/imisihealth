@@ -270,7 +270,7 @@ const HealthAssistantChat = () => {
               <Bot className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground text-sm">Imisi Health Assistant</h3>
+              <h3 className="font-semibold text-secondary text-sm">Imisi Health Assistant</h3>
               <p className="text-xs text-muted-foreground flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 Online • Ready to help
@@ -303,7 +303,7 @@ const HealthAssistantChat = () => {
         </div>
 
         {/* Messages Area */}
-        <div className="h-64 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-background to-secondary/20">
+        <div className="h-64 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-background to-muted/20">
           {isLoadingHistory ? (
             <div className="flex items-center justify-center h-full">
               <div className="flex gap-1">
@@ -363,7 +363,7 @@ const HealthAssistantChat = () => {
                   setInput(prompt);
                   inputRef.current?.focus();
                 }}
-                className="px-3 py-1.5 bg-secondary hover:bg-secondary/80 border border-border/50 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground transition-all"
+                className="px-3 py-1.5 bg-muted hover:bg-muted/80 border border-border/50 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground transition-all"
               >
                 {prompt}
               </button>
@@ -400,7 +400,7 @@ const HealthAssistantChat = () => {
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Describe your symptoms or ask a health question..."
-              className="flex-1 bg-secondary/50 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
+              className="flex-1 bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
               disabled={isTyping || isLoadingHistory}
             />
             <Button
