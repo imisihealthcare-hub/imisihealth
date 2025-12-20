@@ -2,9 +2,9 @@ import { Stethoscope, TestTube, Pill, Heart, Shield, Video } from "lucide-react"
 
 const services = [
   {
-    icon: Stethoscope,
-    title: "Consultations",
-    description: "Connect with specialist doctors for virtual or in-person consultations within minutes.",
+    icon: Video,
+    title: "Telemedicine",
+    description: "Connect with specialist doctors for virtual consultations within minutes from anywhere.",
     color: "bg-primary/10 text-primary",
   },
   {
@@ -32,9 +32,9 @@ const services = [
     color: "bg-blue-500/10 text-blue-500",
   },
   {
-    icon: Video,
-    title: "Telemedicine",
-    description: "Get instant care through video consultations with healthcare professionals.",
+    icon: Stethoscope,
+    title: "Marketplace",
+    description: "Find all healthcare products and services — ambulances, oxygen, blood, caregivers, and more.",
     color: "bg-purple-500/10 text-purple-500",
   },
 ];
