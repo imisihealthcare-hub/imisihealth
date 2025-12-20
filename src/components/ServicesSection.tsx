@@ -1,4 +1,4 @@
-import { Stethoscope, TestTube, Pill, Heart, Shield, Video } from "lucide-react";
+import { Store, TestTube, Pill, Heart, Shield, Video } from "lucide-react";
 
 const services = [
   {
@@ -32,7 +32,7 @@ const services = [
     color: "bg-blue-500/10 text-blue-500",
   },
   {
-    icon: Stethoscope,
+    icon: Store,
     title: "Marketplace",
     description: "Find all healthcare products and services — ambulances, oxygen, blood, caregivers, and more.",
     color: "bg-purple-500/10 text-purple-500",
