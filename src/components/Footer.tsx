@@ -18,7 +18,7 @@ const Footer = () => {
                 <Heart className="w-5 h-5 text-primary-foreground" />
               </div>
               <span className="text-xl font-bold text-primary-foreground">
-                imisi<span className="text-primary">Health</span>
+                Imisi<span className="text-primary">Health</span>
               </span>
             </a>
             <p className="text-primary-foreground/70 mb-6 max-w-sm">
