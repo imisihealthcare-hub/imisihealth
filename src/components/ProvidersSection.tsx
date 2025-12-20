@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Clock, ArrowRight } from "lucide-react";
+import { Star, MapPin, Clock, ArrowRight, Building2, FlaskConical, Pill, Stethoscope, Wind, Ambulance, Droplets, Package } from "lucide-react";
 
 const providers = [
   {
@@ -8,7 +8,8 @@ const providers = [
     location: "Lagos, Nigeria",
     rating: 4.9,
     reviews: 234,
-    availability: "Available Today",
+    availability: "Available Now",
+    isAvailableNow: true,
     image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop&crop=face",
   },
   {
@@ -18,6 +19,7 @@ const providers = [
     rating: 4.8,
     reviews: 189,
     availability: "Next Available: Tomorrow",
+    isAvailableNow: false,
     image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&h=300&fit=crop&crop=face",
   },
   {
@@ -26,9 +28,24 @@ const providers = [
     location: "Port Harcourt, Nigeria",
     rating: 4.9,
     reviews: 312,
-    availability: "Available Today",
+    availability: "Available Now",
+    isAvailableNow: true,
     image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=300&h=300&fit=crop&crop=face",
   },
+];
+
+const facilities = [
+  { name: "Hospitals", icon: Building2, count: "500+" },
+  { name: "Diagnostic Labs", icon: FlaskConical, count: "1,200+" },
+  { name: "Pharmacies", icon: Pill, count: "3,000+" },
+];
+
+const productsAndServices = [
+  { name: "Nurses", icon: Stethoscope, count: "2,500+" },
+  { name: "Oxygen Supply", icon: Wind, count: "150+" },
+  { name: "Ambulances", icon: Ambulance, count: "300+" },
+  { name: "Blood Banks", icon: Droplets, count: "80+" },
+  { name: "Medications", icon: Package, count: "10,000+" },
 ];
 
 const ProvidersSection = () => {
@@ -37,15 +54,18 @@ const ProvidersSection = () => {
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
-          <div className="max-w-xl">
+          <div className="max-w-2xl">
             <span className="inline-block px-4 py-1.5 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-4">
-              Top Providers
+              Real-Time Healthcare Marketplace
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Connect with Trusted Professionals
+              Find and Connect to Care—Fast
             </h2>
+            <p className="text-muted-foreground text-lg mb-4">
+              Imisi helps you <strong className="text-foreground">find, connect, and access verified healthcare providers and facilities in under 10 minutes</strong>, even during medical emergencies.
+            </p>
             <p className="text-muted-foreground text-lg">
-              All our healthcare providers are verified and licensed. Browse top-rated professionals ready to help.
+              All providers and facilities on Imisi Health are <strong className="text-foreground">verified, licensed, quality-checked and rated by real users like you</strong>, ensuring you receive reliable care when it matters most.
             </p>
           </div>
           <Button variant="outline" className="self-start md:self-auto">
@@ -55,8 +75,8 @@ const ProvidersSection = () => {
         </div>
 
         {/* Providers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {providers.map((provider, index) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          {providers.map((provider) => (
             <div
               key={provider.name}
               className="group bg-card rounded-2xl border border-border/50 shadow-soft hover:shadow-card transition-all duration-300 overflow-hidden"
@@ -90,16 +110,88 @@ const ProvidersSection = () => {
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Clock className="w-4 h-4 text-primary" />
-                    <span className="text-primary font-medium">{provider.availability}</span>
+                    <span className={`font-medium ${provider.isAvailableNow ? 'text-green-600' : 'text-primary'}`}>
+                      {provider.availability}
+                    </span>
                   </div>
                 </div>
 
                 <Button variant="hero" className="w-full">
-                  Book Appointment
+                  {provider.isAvailableNow ? "Connect Now" : "Schedule or Connect"}
                 </Button>
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Facilities Section */}
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-semibold text-foreground">Healthcare Facilities</h3>
+            <Button variant="outline" size="sm">
+              View All Facilities
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {facilities.map((facility) => (
+              <div
+                key={facility.name}
+                className="flex items-center gap-4 p-5 bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer group"
+              >
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <facility.icon className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h4 className="font-medium text-foreground">{facility.name}</h4>
+                  <p className="text-sm text-muted-foreground">{facility.count} verified</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Products and Services Section */}
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-semibold text-foreground">Products & Services</h3>
+            <Button variant="outline" size="sm">
+              View All Products and Services
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {productsAndServices.map((item) => (
+              <div
+                key={item.name}
+                className="flex flex-col items-center gap-3 p-5 bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer group text-center"
+              >
+                <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center group-hover:bg-secondary/20 transition-colors">
+                  <item.icon className="w-6 h-6 text-secondary" />
+                </div>
+                <div>
+                  <h4 className="font-medium text-foreground text-sm">{item.name}</h4>
+                  <p className="text-xs text-muted-foreground">{item.count}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Trust Badge */}
+        <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 py-6 px-4 bg-muted/30 rounded-2xl border border-border/30">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="w-2 h-2 rounded-full bg-green-500"></div>
+            <span className="font-medium text-foreground">Verified Providers</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="w-2 h-2 rounded-full bg-primary"></div>
+            <span className="font-medium text-foreground">Emergency-Ready</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Clock className="w-4 h-4 text-primary" />
+            <span className="font-medium text-foreground">Average connection time under 10 minutes</span>
+          </div>
         </div>
       </div>
     </section>
