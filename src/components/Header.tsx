@@ -22,7 +22,7 @@ const Header = () => {
               <Heart className="w-5 h-5 text-primary-foreground" />
             </div>
             <span className="text-xl font-bold text-foreground">
-              imisi<span className="text-primary">Health</span>
+              Imisi<span className="text-primary">Health</span>
             </span>
           </a>
 
