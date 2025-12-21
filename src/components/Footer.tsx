@@ -2,7 +2,7 @@ import { Heart, Mail, Phone, MapPin } from "lucide-react";
 
 const Footer = () => {
   const footerLinks = {
-    Services: ["Find a Doctor", "Book Lab Tests", "Order Medications", "Health Insurance", "Telemedicine"],
+    Services: ["Telemedicine", "Book Lab Tests", "Order Medications", "Health Insurance", "Marketplace"],
     Company: ["About Us", "Careers", "Press", "Blog", "Partners"],
     Support: ["Help Center", "Contact Us", "FAQs", "Terms of Service", "Privacy Policy"],
   };
@@ -25,17 +25,17 @@ const Footer = () => {
               Nigeria's leading AI-powered healthcare marketplace. Connecting patients with quality care, faster than ever.
             </p>
             <div className="space-y-3">
-              <a href="mailto:hello@imisihealth.com" className="flex items-center gap-3 text-primary-foreground/70 hover:text-primary transition-colors">
+              <a href="mailto:contact@imisihealth.com" className="flex items-center gap-3 text-primary-foreground/70 hover:text-primary transition-colors">
                 <Mail className="w-4 h-4" />
-                hello@imisihealth.com
+                contact@imisihealth.com
               </a>
-              <a href="tel:+2341234567890" className="flex items-center gap-3 text-primary-foreground/70 hover:text-primary transition-colors">
+              <a href="tel:+2349164738883" className="flex items-center gap-3 text-primary-foreground/70 hover:text-primary transition-colors">
                 <Phone className="w-4 h-4" />
-                +234 123 456 7890
+                +234 916 473 8883
               </a>
               <div className="flex items-center gap-3 text-primary-foreground/70">
                 <MapPin className="w-4 h-4" />
-                Lagos, Nigeria
+                Port Harcourt, Rivers State, Nigeria
               </div>
             </div>
           </div>
@@ -63,7 +63,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-primary-foreground/10 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-primary-foreground/50">
-            © 2024 Imisi Health. All rights reserved.
+            © 2026 Imisi HealthCARE LTD. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             <a href="#" className="text-sm text-primary-foreground/50 hover:text-primary transition-colors">
