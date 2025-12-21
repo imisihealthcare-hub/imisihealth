@@ -1,8 +1,10 @@
-import { Heart, Mail, Phone, MapPin, Linkedin, Youtube, Instagram, MessageCircle } from "lucide-react";
+import { Heart, Mail, Phone, MapPin, Linkedin, Youtube, Instagram } from "lucide-react";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { toast } from "@/hooks/use-toast";
+import whatsappLogo from "@/assets/whatsapp-logo.jpeg";
+import vc4aLogo from "@/assets/vc4a-logo.png";
 
 const XIcon = () => (
   <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
@@ -11,10 +13,11 @@ const XIcon = () => (
 );
 
 const VC4AIcon = () => (
-  <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
-    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2"/>
-    <text x="12" y="16" textAnchor="middle" fontSize="10" fill="currentColor" fontWeight="bold">V</text>
-  </svg>
+  <img src={vc4aLogo} alt="VC4A" className="w-5 h-5 object-contain" />
+);
+
+const WhatsAppIcon = () => (
+  <img src={whatsappLogo} alt="WhatsApp" className="w-5 h-5 object-contain" />
 );
 
 const Footer = () => {
@@ -32,7 +35,7 @@ const Footer = () => {
     { icon: Youtube, href: "https://youtube.com/@imisihealthcare?si=L97v0pzoLInvWGtO", label: "YouTube" },
     { icon: XIcon, href: "https://x.com/imisihealthcare", label: "X (Twitter)" },
     { icon: Instagram, href: "https://www.instagram.com/imisihealthcare/", label: "Instagram" },
-    { icon: MessageCircle, href: "https://wa.me/2349164738883", label: "WhatsApp" },
+    { icon: WhatsAppIcon, href: "https://wa.me/2349164738883", label: "WhatsApp" },
   ];
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
