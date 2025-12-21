@@ -13,11 +13,11 @@ const XIcon = () => (
 );
 
 const VC4AIcon = () => (
-  <img src={vc4aLogo} alt="VC4A" className="w-5 h-5 object-contain" />
+  <img src={vc4aLogo} alt="VC4A" className="w-5 h-5 object-contain rounded-full" />
 );
 
 const WhatsAppIcon = () => (
-  <img src={whatsappLogo} alt="WhatsApp" className="w-5 h-5 object-contain" />
+  <img src={whatsappLogo} alt="WhatsApp" className="w-5 h-5 object-contain rounded-full" />
 );
 
 const Footer = () => {
