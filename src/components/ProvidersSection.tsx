@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Clock, ArrowRight, Building2, FlaskConical, Pill, Stethoscope, Wind, Ambulance, Droplets, Package } from "lucide-react";
+import { Star, MapPin, Clock, ArrowRight, Building2, FlaskConical, Pill, HeartHandshake, Wind, Ambulance, Droplets, Package, Shield } from "lucide-react";
 
 const providers = [
   {
@@ -41,11 +41,12 @@ const facilities = [
 ];
 
 const productsAndServices = [
-  { name: "Nurses", icon: Stethoscope, count: "2,500+" },
+  { name: "Caregivers", icon: HeartHandshake, count: "2,500+" },
   { name: "Oxygen Supply", icon: Wind, count: "150+" },
   { name: "Ambulances", icon: Ambulance, count: "300+" },
   { name: "Blood Banks", icon: Droplets, count: "80+" },
   { name: "Medications", icon: Package, count: "10,000+" },
+  { name: "Insurance", icon: Shield, count: "50+" },
 ];
 
 const ProvidersSection = () => {
@@ -53,22 +54,20 @@ const ProvidersSection = () => {
     <section id="providers" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto px-4">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <span className="inline-block px-4 py-1.5 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-4">
-              Real-Time Healthcare Marketplace
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Find and Connect to Care—Fast
-            </h2>
-            <p className="text-muted-foreground text-lg mb-4">
-              Imisi helps you <strong className="text-foreground">find, connect, and access verified healthcare providers and facilities in under 10 minutes</strong>, even during medical emergencies.
-            </p>
-            <p className="text-muted-foreground text-lg">
-              All providers and facilities on Imisi Health are <strong className="text-foreground">verified, licensed, quality-checked and rated by real users like you</strong>, ensuring you receive reliable care when it matters most.
-            </p>
-          </div>
-          <Button variant="outline" className="self-start md:self-auto">
+        <div className="text-center mb-12">
+          <span className="inline-block px-4 py-1.5 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-4">
+            Real-Time Healthcare Marketplace
+          </span>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+            Find and Connect to Care—Fast
+          </h2>
+          <p className="text-muted-foreground text-lg mb-4 max-w-3xl mx-auto">
+            Imisi helps you <strong className="text-foreground">find, connect, and access verified healthcare providers and facilities in under 10 minutes</strong>, even during medical emergencies.
+          </p>
+          <p className="text-muted-foreground text-lg max-w-3xl mx-auto mb-6">
+            All providers and facilities on Imisi Health are <strong className="text-foreground">verified, licensed, quality-checked and rated by real users like you</strong>, ensuring you receive reliable care when it matters most.
+          </p>
+          <Button variant="outline">
             View All Providers
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
@@ -160,7 +159,7 @@ const ProvidersSection = () => {
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {productsAndServices.map((item) => (
               <div
                 key={item.name}
