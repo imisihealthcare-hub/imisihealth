@@ -1,6 +1,135 @@
 import { Button } from "@/components/ui/button";
 import { Star, MapPin, Clock, ArrowRight, Building2, FlaskConical, Pill, HeartHandshake, Wind, Ambulance, Droplets, Package, Shield } from "lucide-react";
 
+// Nigerian-style avatar SVG components matching the uploaded style
+const DoctorAvatar1 = () => (
+  <svg viewBox="0 0 100 100" className="w-16 h-16">
+    {/* Background circle */}
+    <circle cx="50" cy="50" r="48" fill="hsl(var(--primary)/0.15)" />
+    
+    {/* Hair */}
+    <path d="M30 40 C30 22 70 22 70 40 C70 35 30 35 30 40" fill="#1a1a1a" />
+    
+    {/* Face - warm brown Nigerian skin tone */}
+    <ellipse cx="50" cy="45" rx="22" ry="24" fill="#8B5A2B" />
+    
+    {/* Ears */}
+    <ellipse cx="28" cy="45" rx="4" ry="6" fill="#8B5A2B" />
+    <ellipse cx="72" cy="45" rx="4" ry="6" fill="#8B5A2B" />
+    
+    {/* Eyes */}
+    <ellipse cx="40" cy="42" rx="4" ry="3" fill="white" />
+    <ellipse cx="60" cy="42" rx="4" ry="3" fill="white" />
+    <circle cx="41" cy="42" r="2" fill="#2D1810" />
+    <circle cx="61" cy="42" r="2" fill="#2D1810" />
+    
+    {/* Eyebrows */}
+    <path d="M35 36 Q40 34 45 36" stroke="#1a1a1a" strokeWidth="1.5" fill="none" />
+    <path d="M55 36 Q60 34 65 36" stroke="#1a1a1a" strokeWidth="1.5" fill="none" />
+    
+    {/* Nose */}
+    <path d="M50 45 L48 52 Q50 54 52 52 L50 45" fill="#6B4423" />
+    
+    {/* Smile */}
+    <path d="M40 58 Q50 65 60 58" stroke="#5D3A1A" strokeWidth="2" fill="none" strokeLinecap="round" />
+    
+    {/* Doctor coat collar */}
+    <path d="M28 75 L35 68 L50 72 L65 68 L72 75 L72 100 L28 100 Z" fill="white" />
+    
+    {/* Stethoscope */}
+    <path d="M42 72 Q50 80 58 72" stroke="hsl(var(--primary))" strokeWidth="3" fill="none" />
+    <circle cx="50" cy="82" r="4" fill="hsl(var(--primary))" />
+    
+    {/* Neck */}
+    <rect x="42" y="66" width="16" height="8" fill="#8B5A2B" />
+  </svg>
+);
+
+const DoctorAvatar2 = () => (
+  <svg viewBox="0 0 100 100" className="w-16 h-16">
+    {/* Background circle */}
+    <circle cx="50" cy="50" r="48" fill="hsl(var(--secondary)/0.15)" />
+    
+    {/* Hair - short curly style */}
+    <path d="M28 42 C28 18 72 18 72 42 C72 30 28 30 28 42" fill="#1a1a1a" />
+    <circle cx="32" cy="35" r="4" fill="#1a1a1a" />
+    <circle cx="42" cy="30" r="5" fill="#1a1a1a" />
+    <circle cx="55" cy="28" r="5" fill="#1a1a1a" />
+    <circle cx="65" cy="32" r="4" fill="#1a1a1a" />
+    <circle cx="70" cy="38" r="3" fill="#1a1a1a" />
+    
+    {/* Face - darker Nigerian skin tone */}
+    <ellipse cx="50" cy="48" rx="22" ry="22" fill="#6B4423" />
+    
+    {/* Ears */}
+    <ellipse cx="28" cy="48" rx="4" ry="6" fill="#6B4423" />
+    <ellipse cx="72" cy="48" rx="4" ry="6" fill="#6B4423" />
+    
+    {/* Eyes */}
+    <ellipse cx="40" cy="45" rx="4" ry="3" fill="white" />
+    <ellipse cx="60" cy="45" rx="4" ry="3" fill="white" />
+    <circle cx="41" cy="45" r="2" fill="#2D1810" />
+    <circle cx="61" cy="45" r="2" fill="#2D1810" />
+    
+    {/* Eyebrows */}
+    <path d="M34 39 Q40 37 46 39" stroke="#1a1a1a" strokeWidth="2" fill="none" />
+    <path d="M54 39 Q60 37 66 39" stroke="#1a1a1a" strokeWidth="2" fill="none" />
+    
+    {/* Nose */}
+    <path d="M50 48 L47 55 Q50 57 53 55 L50 48" fill="#4A2C17" />
+    
+    {/* Warm smile */}
+    <path d="M42 60 Q50 68 58 60" stroke="#3D2011" strokeWidth="2" fill="none" strokeLinecap="round" />
+    
+    {/* Doctor coat */}
+    <path d="M25 78 L38 70 L50 75 L62 70 L75 78 L75 100 L25 100 Z" fill="white" />
+    
+    {/* Stethoscope */}
+    <path d="M40 75 Q50 82 60 75" stroke="hsl(var(--secondary))" strokeWidth="3" fill="none" />
+    <circle cx="50" cy="85" r="4" fill="hsl(var(--secondary))" />
+    
+    {/* Neck */}
+    <rect x="42" y="68" width="16" height="8" fill="#6B4423" />
+  </svg>
+);
+
+const DoctorAvatar3 = () => (
+  <svg viewBox="0 0 100 100" className="w-16 h-16">
+    {/* Background circle */}
+    <circle cx="50" cy="50" r="48" fill="hsl(var(--accent)/0.15)" />
+    
+    {/* Hijab/Head covering */}
+    <path d="M20 50 C20 25 80 25 80 50 L80 70 C80 85 70 95 50 95 C30 95 20 85 20 70 Z" fill="hsl(var(--primary))" />
+    <path d="M25 55 C25 35 75 35 75 55" fill="hsl(var(--primary))" />
+    
+    {/* Face - Nigerian skin tone */}
+    <ellipse cx="50" cy="52" rx="20" ry="20" fill="#A0522D" />
+    
+    {/* Eyes */}
+    <ellipse cx="42" cy="48" rx="4" ry="3" fill="white" />
+    <ellipse cx="58" cy="48" rx="4" ry="3" fill="white" />
+    <circle cx="43" cy="48" r="2" fill="#2D1810" />
+    <circle cx="59" cy="48" r="2" fill="#2D1810" />
+    
+    {/* Eyebrows */}
+    <path d="M36 42 Q42 40 48 43" stroke="#2D1810" strokeWidth="1.5" fill="none" />
+    <path d="M52 43 Q58 40 64 42" stroke="#2D1810" strokeWidth="1.5" fill="none" />
+    
+    {/* Nose */}
+    <path d="M50 50 L48 56 Q50 58 52 56 L50 50" fill="#8B4513" />
+    
+    {/* Gentle smile */}
+    <path d="M43 62 Q50 68 57 62" stroke="#6B4423" strokeWidth="2" fill="none" strokeLinecap="round" />
+    
+    {/* Doctor coat showing at bottom */}
+    <path d="M30 85 L40 80 L50 82 L60 80 L70 85 L70 100 L30 100 Z" fill="white" />
+    
+    {/* Stethoscope visible */}
+    <circle cx="50" cy="92" r="4" fill="hsl(var(--primary))" />
+    <path d="M46 88 L50 92 L54 88" stroke="hsl(var(--primary))" strokeWidth="2" fill="none" />
+  </svg>
+);
+
 const providers = [
   {
     name: "Dr. Adaeze Okoro",
@@ -10,7 +139,7 @@ const providers = [
     reviews: 234,
     availability: "Available Now",
     isAvailableNow: true,
-    image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop&crop=face",
+    Avatar: DoctorAvatar1,
   },
   {
     name: "Dr. Chukwuemeka Eze",
@@ -20,7 +149,7 @@ const providers = [
     reviews: 189,
     availability: "Next Available: Tomorrow",
     isAvailableNow: false,
-    image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&h=300&fit=crop&crop=face",
+    Avatar: DoctorAvatar2,
   },
   {
     name: "Dr. Folake Adeyemi",
@@ -30,7 +159,7 @@ const providers = [
     reviews: 312,
     availability: "Available Now",
     isAvailableNow: true,
-    image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=300&h=300&fit=crop&crop=face",
+    Avatar: DoctorAvatar3,
   },
 ];
 
@@ -82,11 +211,9 @@ const ProvidersSection = () => {
             >
               <div className="p-6">
                 <div className="flex items-start gap-4 mb-4">
-                  <img
-                    src={provider.image}
-                    alt={provider.name}
-                    className="w-16 h-16 rounded-xl object-cover shadow-soft"
-                  />
+                  <div className="shadow-soft rounded-xl overflow-hidden bg-background">
+                    <provider.Avatar />
+                  </div>
                   <div className="flex-1">
                     <h3 className="font-semibold text-foreground text-lg group-hover:text-primary transition-colors">
                       {provider.name}

@@ -15,7 +15,7 @@ const HeroSection = () => {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-6 animate-fade-in">
             <Sparkles className="w-4 h-4" />
-            AI-Powered Healthcare Marketplace
+            AI-Powered Health Assistant
           </div>
 
           {/* Headline */}
