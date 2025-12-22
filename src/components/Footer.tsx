@@ -3,21 +3,11 @@ import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { toast } from "@/hooks/use-toast";
-import whatsappLogo from "@/assets/whatsapp-logo.jpeg";
-import vc4aLogo from "@/assets/vc4a-logo.png";
 
 const XIcon = () => (
   <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
-);
-
-const VC4AIcon = () => (
-  <img src={vc4aLogo} alt="VC4A" className="w-5 h-5 object-contain rounded-full" />
-);
-
-const WhatsAppIcon = () => (
-  <img src={whatsappLogo} alt="WhatsApp" className="w-5 h-5 object-contain rounded-full" />
 );
 
 const Footer = () => {
@@ -31,11 +21,9 @@ const Footer = () => {
 
   const socialLinks = [
     { icon: Linkedin, href: "https://www.linkedin.com/company/imisi-healthcare/", label: "LinkedIn" },
-    { icon: VC4AIcon, href: "https://vc4a.com/ventures/imisi-healthcare/?lang=en", label: "VC4A" },
     { icon: Youtube, href: "https://youtube.com/@imisihealthcare?si=L97v0pzoLInvWGtO", label: "YouTube" },
     { icon: XIcon, href: "https://x.com/imisihealthcare", label: "X (Twitter)" },
     { icon: Instagram, href: "https://www.instagram.com/imisihealthcare/", label: "Instagram" },
-    { icon: WhatsAppIcon, href: "https://wa.me/2349164738883", label: "WhatsApp" },
   ];
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
