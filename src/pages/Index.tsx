@@ -13,9 +13,9 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main>
+        <HowItWorksSection />
         <HeroSection />
         <ServicesSection />
-        <HowItWorksSection />
         <StatsSection />
         <ProvidersSection />
         <EmergencyBanner />

@@ -36,7 +36,7 @@ const HowItWorksSection = () => {
           <span className="inline-block px-4 py-1.5 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-4">
             How It Works
           </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: '#000ec3' }}>
             Fast, Trusted Healthcare—When Every Minute Matters
           </h2>
           <p className="text-muted-foreground text-lg leading-relaxed">

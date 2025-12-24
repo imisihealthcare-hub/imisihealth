@@ -1,8 +1,8 @@
 const stats = [
-  { value: "50K+", label: "Patients Served" },
-  { value: "2,000+", label: "Healthcare Providers" },
+  { value: "50+", label: "Patients Served" },
+  { value: "3+", label: "Healthcare Providers" },
   { value: "<10 min", label: "Average Match Time" },
-  { value: "4.9/5", label: "Patient Satisfaction" },
+  { value: "5/5", label: "Patient Satisfaction" },
 ];
 
 const StatsSection = () => {
