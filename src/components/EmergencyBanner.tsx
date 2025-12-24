@@ -11,9 +11,14 @@ const EmergencyBanner = () => {
               <AlertCircle className="w-7 h-7 text-red-500" />
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-foreground mb-2">
-                Need Emergency Care?
-              </h3>
+              <div className="flex items-center gap-3 mb-2">
+                <h3 className="text-2xl font-bold text-foreground">
+                  Need Emergency Care?
+                </h3>
+                <span className="px-3 py-1 bg-amber-500/20 text-amber-600 text-sm font-semibold rounded-full border border-amber-500/30">
+                  Coming Soon
+                </span>
+              </div>
               <p className="text-muted-foreground max-w-xl">
                 Our emergency response system connects you with the nearest available healthcare facility instantly. Available 24/7 for medical emergencies.
               </p>
