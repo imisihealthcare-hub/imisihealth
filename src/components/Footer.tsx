@@ -1,4 +1,4 @@
-import { Heart, Mail, Phone, MapPin, Linkedin, Youtube, Instagram } from "lucide-react";
+import { Mail, Phone, MapPin, Linkedin, Youtube, Instagram } from "lucide-react";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -47,14 +47,6 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-12">
           {/* Brand Column */}
           <div className="lg:col-span-2">
-            <a href="/" className="flex items-center gap-2 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-                <Heart className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-bold text-primary-foreground">
-                Imisi<span className="text-primary">Health</span>
-              </span>
-            </a>
             <p className="text-primary-foreground/70 mb-6 max-w-sm">
               Nigeria's leading AI-powered healthcare marketplace. Connecting patients with quality care, faster than ever.
             </p>
