@@ -1,29 +1,29 @@
-import { Sparkles, Clock, ShieldCheck } from "lucide-react";
+import { Sparkles, Clock, Shield, MapPin } from "lucide-react";
 import HealthAssistantChat from "./HealthAssistantChat";
 
 const HeroSection = () => {
   return (
-    <section id="health-assistant" className="py-20 md:py-28 bg-muted/30 relative overflow-hidden">
+    <section className="relative min-h-screen gradient-hero pt-24 md:pt-32 pb-16 overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-10 w-72 h-72 bg-accent/5 rounded-full blur-3xl animate-pulse-soft" />
-        <div className="absolute bottom-20 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: "1s" }} />
+        <div className="absolute top-20 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse-soft" />
+        <div className="absolute bottom-20 left-10 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: "1s" }} />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 border border-accent/30 rounded-full text-accent text-sm font-medium mb-6 animate-fade-in">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-6 animate-fade-in">
             <Sparkles className="w-4 h-4" />
-            AI-Powered Health Assistant
+            AI-Powered Healthcare Marketplace
           </div>
 
           {/* Headline */}
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight mb-6 animate-slide-up">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight mb-6 animate-slide-up">
             Meet Your Personal
             <br />
             <span className="text-gradient-primary">Health Assistant</span>
-          </h2>
+          </h1>
 
           {/* Subheadline */}
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-slide-up" style={{ animationDelay: "0.1s" }}>
@@ -35,15 +35,38 @@ const HeroSection = () => {
             <HealthAssistantChat />
           </div>
 
-          {/* Trust Indicators - Moved here from Header */}
-          <div className="flex flex-wrap justify-center gap-4 mt-10 animate-slide-up" style={{ animationDelay: "0.3s" }}>
-            <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border border-border/50 shadow-soft">
-              <Clock className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-foreground">Average connection time: under 10 minutes</span>
+          
+
+          {/* Trust Indicators */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto mt-12 animate-slide-up" style={{ animationDelay: "0.4s" }}>
+            <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-primary" />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-foreground">Under 10 mins</p>
+                <p className="text-sm text-muted-foreground">Average access time</p>
+              </div>
             </div>
-            <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border border-border/50 shadow-soft">
-              <ShieldCheck className="w-4 h-4 text-accent" />
-              <span className="text-sm font-medium text-foreground">All providers and facilities are verified</span>
+
+            <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Shield className="w-5 h-5 text-primary" />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-foreground">100% Verified</p>
+                <p className="text-sm text-muted-foreground">Licensed providers</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <MapPin className="w-5 h-5 text-primary" />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-foreground">Nationwide</p>
+                <p className="text-sm text-muted-foreground">Coverage across Nigeria</p>
+              </div>
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
-import HowItWorksSection from "@/components/HowItWorksSection";
 import HeroSection from "@/components/HeroSection";
 import ServicesSection from "@/components/ServicesSection";
+import HowItWorksSection from "@/components/HowItWorksSection";
 import StatsSection from "@/components/StatsSection";
 import ProvidersSection from "@/components/ProvidersSection";
 import EmergencyBanner from "@/components/EmergencyBanner";
@@ -13,11 +13,11 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main>
-        <HowItWorksSection />
         <HeroSection />
         <ServicesSection />
-        <ProvidersSection />
+        <HowItWorksSection />
         <StatsSection />
+        <ProvidersSection />
         <EmergencyBanner />
         <CTASection />
       </main>

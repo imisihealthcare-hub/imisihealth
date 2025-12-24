@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Send, Bot, User, LogIn, LogOut, Shield, Clock, Lock, Globe } from "lucide-react";
+import { Sparkles, Send, Bot, User, LogIn, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +39,7 @@ const HealthAssistantChat = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Load chat history when user is authenticated
   useEffect(() => {
     const loadChatHistory = async () => {
       if (!user) {
@@ -77,6 +78,7 @@ const HealthAssistantChat = () => {
     loadChatHistory();
   }, [user]);
 
+  // Save message to database
   const saveMessage = async (role: "user" | "assistant", content: string) => {
     if (!user) return null;
 
@@ -121,6 +123,7 @@ const HealthAssistantChat = () => {
     let textBuffer = "";
     let assistantContent = "";
 
+    // Create assistant message placeholder
     const assistantId = Date.now().toString();
     setMessages(prev => [...prev, { id: assistantId, role: "assistant", content: "" }]);
 
@@ -152,12 +155,14 @@ const HealthAssistantChat = () => {
             );
           }
         } catch {
+          // Re-buffer partial JSON
           textBuffer = line + "\n" + textBuffer;
           break;
         }
       }
     }
 
+    // Final flush
     if (textBuffer.trim()) {
       for (let raw of textBuffer.split("\n")) {
         if (!raw) continue;
@@ -179,6 +184,7 @@ const HealthAssistantChat = () => {
       }
     }
 
+    // Save assistant message to database and update the ID
     if (assistantContent) {
       const savedId = await saveMessage("assistant", assistantContent);
       if (savedId) {
@@ -195,6 +201,8 @@ const HealthAssistantChat = () => {
     if (!input.trim() || isTyping) return;
 
     const userContent = input.trim();
+    
+    // Save user message first if authenticated
     const savedUserId = await saveMessage("user", userContent);
 
     const userMessage: Message = {
@@ -209,8 +217,9 @@ const HealthAssistantChat = () => {
     setIsTyping(true);
 
     try {
+      // Prepare messages for API (exclude initial message id, include only role and content)
       const apiMessages = newMessages
-        .filter(m => m.id !== "1")
+        .filter(m => m.id !== "1") // Exclude initial greeting for API
         .map(({ role, content }) => ({ role, content }));
 
       await streamChat(apiMessages);
@@ -221,6 +230,7 @@ const HealthAssistantChat = () => {
         description: error instanceof Error ? error.message : "Please try again",
         variant: "destructive",
       });
+      // Remove the empty assistant message on error
       setMessages(prev => prev.filter(m => m.content !== ""));
     } finally {
       setIsTyping(false);
@@ -252,65 +262,54 @@ const HealthAssistantChat = () => {
 
   return (
     <div className="max-w-2xl mx-auto">
-      {/* Web3 styled chat container */}
-      <div className="rounded-2xl overflow-hidden web3-border shadow-glow-accent">
-        {/* Chat Header - Web3 styled */}
-        <div className="bg-card px-4 py-3 border-b border-border/50 flex items-center justify-between">
+      <div className="bg-card rounded-2xl shadow-elevated border border-border/50 overflow-hidden">
+        {/* Chat Header */}
+        <div className="bg-primary/5 px-4 py-3 border-b border-border/50 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center shadow-glow">
-              <Bot className="w-5 h-5 text-primary-foreground" />
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Bot className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                Imisi Health Assistant
-                <Lock className="w-3 h-3 text-accent" />
-              </h3>
+              <h3 className="font-semibold text-secondary text-sm">Imisi Health Assistant</h3>
               <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                Secure • Encrypted • Ready
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                Online • Ready to help
               </p>
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
-            {/* Web3 indicators */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-muted rounded-full">
-              <Globe className="w-3 h-3 text-accent" />
-              <span className="text-xs text-muted-foreground">Decentralized</span>
-            </div>
-            
-            {user ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleSignOut}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign out
-              </Button>
-            ) : (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/auth")}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <LogIn className="w-4 h-4 mr-2" />
-                Sign in
-              </Button>
-            )}
-          </div>
+          {/* Auth button */}
+          {user ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSignOut}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Sign out
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate("/auth")}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <LogIn className="w-4 h-4 mr-2" />
+              Sign in
+            </Button>
+          )}
         </div>
 
-        {/* Messages Area - Web3 gradient background */}
-        <div className="h-64 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-card via-card to-muted/20">
+        {/* Messages Area */}
+        <div className="h-64 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-background to-muted/20">
           {isLoadingHistory ? (
             <div className="flex items-center justify-center h-full">
               <div className="flex gap-1">
-                <span className="w-2 h-2 rounded-full bg-accent animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="w-2 h-2 rounded-full bg-accent animate-bounce" style={{ animationDelay: "300ms" }} />
+                <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
             </div>
           ) : (
@@ -322,12 +321,12 @@ const HealthAssistantChat = () => {
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                     message.role === "assistant"
-                      ? "gradient-primary shadow-glow"
-                      : "bg-accent/20 border border-accent/50"
+                      ? "bg-primary/10"
+                      : "bg-accent/10"
                   }`}
                 >
                   {message.role === "assistant" ? (
-                    <Bot className="w-4 h-4 text-primary-foreground" />
+                    <Bot className="w-4 h-4 text-primary" />
                   ) : (
                     <User className="w-4 h-4 text-accent" />
                   )}
@@ -335,15 +334,15 @@ const HealthAssistantChat = () => {
                 <div
                   className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
                     message.role === "assistant"
-                      ? "bg-muted border border-border/50 text-foreground"
-                      : "gradient-primary text-primary-foreground shadow-glow"
+                      ? "bg-card border border-border/50 text-foreground"
+                      : "bg-primary text-primary-foreground"
                   }`}
                 >
                   {message.content || (
                     <div className="flex gap-1">
-                      <span className="w-2 h-2 rounded-full bg-accent animate-bounce" style={{ animationDelay: "0ms" }} />
-                      <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
-                      <span className="w-2 h-2 rounded-full bg-accent animate-bounce" style={{ animationDelay: "300ms" }} />
+                      <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
+                      <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
+                      <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
                     </div>
                   )}
                 </div>
@@ -356,7 +355,7 @@ const HealthAssistantChat = () => {
 
         {/* Quick Prompts */}
         {messages.length <= 1 && !isLoadingHistory && (
-          <div className="px-4 pb-2 flex flex-wrap gap-2 bg-card">
+          <div className="px-4 pb-2 flex flex-wrap gap-2">
             {quickPrompts.map((prompt) => (
               <button
                 key={prompt}
@@ -364,7 +363,7 @@ const HealthAssistantChat = () => {
                   setInput(prompt);
                   inputRef.current?.focus();
                 }}
-                className="px-3 py-1.5 bg-muted hover:bg-accent/20 border border-border/50 hover:border-accent/50 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground transition-all"
+                className="px-3 py-1.5 bg-muted hover:bg-muted/80 border border-border/50 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground transition-all"
               >
                 {prompt}
               </button>
@@ -374,17 +373,16 @@ const HealthAssistantChat = () => {
 
         {/* Sign in prompt for guests */}
         {!user && !isLoadingHistory && (
-          <div className="px-4 pb-2 bg-card">
-            <div className="bg-accent/10 border border-accent/30 rounded-lg p-3 flex items-center justify-between">
-              <p className="text-xs text-muted-foreground flex items-center gap-2">
-                <Shield className="w-4 h-4 text-accent" />
-                Sign in to save your chat history securely
+          <div className="px-4 pb-2">
+            <div className="bg-primary/5 rounded-lg p-3 flex items-center justify-between">
+              <p className="text-xs text-muted-foreground">
+                Sign in to save your chat history
               </p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => navigate("/auth")}
-                className="text-xs h-7 border-accent/50 hover:bg-accent/20"
+                className="text-xs h-7"
               >
                 Sign in
               </Button>
@@ -392,7 +390,7 @@ const HealthAssistantChat = () => {
           </div>
         )}
 
-        {/* Input Area - Web3 styled */}
+        {/* Input Area */}
         <div className="p-3 border-t border-border/50 bg-card">
           <div className="flex items-center gap-2">
             <input
@@ -402,14 +400,15 @@ const HealthAssistantChat = () => {
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Describe your symptoms or ask a health question..."
-              className="flex-1 bg-muted border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/50 transition-all"
+              className="flex-1 bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
               disabled={isTyping || isLoadingHistory}
             />
             <Button
               onClick={handleSend}
               disabled={!input.trim() || isTyping || isLoadingHistory}
-              className="h-11 w-11 rounded-xl shrink-0 gradient-primary shadow-glow hover:shadow-glow-accent transition-shadow"
+              variant="hero"
               size="icon"
+              className="h-11 w-11 rounded-xl shrink-0"
             >
               {isTyping ? (
                 <Sparkles className="w-4 h-4 animate-pulse" />
@@ -421,9 +420,9 @@ const HealthAssistantChat = () => {
         </div>
       </div>
       
-      <p className="text-center text-xs text-muted-foreground mt-3 flex items-center justify-center gap-2">
-        <Lock className="w-3 h-3 text-accent" />
-        End-to-end encrypted • Powered by AI • Not a substitute for professional medical advice
+      <p className="text-center text-xs text-muted-foreground mt-3">
+        <Sparkles className="w-3 h-3 inline mr-1" />
+        Powered by AI • Not a substitute for professional medical advice
       </p>
     </div>
   );
