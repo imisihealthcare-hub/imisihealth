@@ -22,7 +22,7 @@ const Header = () => {
             <img 
               src={imisiLogo} 
               alt="Imisi Health" 
-              className="h-16 md:h-20 w-auto object-contain"
+              className="h-20 md:h-24 w-auto object-contain"
             />
           </a>
 
