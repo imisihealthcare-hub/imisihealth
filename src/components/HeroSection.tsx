@@ -1,5 +1,6 @@
 import { Sparkles, Clock, Shield, MapPin } from "lucide-react";
 import HealthAssistantChat from "./HealthAssistantChat";
+import healthcareIllustration from "@/assets/healthcare-illustration.svg";
 
 const HeroSection = () => {
   return (
@@ -8,6 +9,12 @@ const HeroSection = () => {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse-soft" />
         <div className="absolute bottom-20 left-10 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: "1s" }} />
+        {/* Healthcare Illustration */}
+        <img 
+          src={healthcareIllustration} 
+          alt="Healthcare providers illustration" 
+          className="absolute -right-20 top-1/2 -translate-y-1/2 w-[400px] h-auto opacity-30 md:opacity-50 lg:opacity-70 hidden md:block"
+        />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
