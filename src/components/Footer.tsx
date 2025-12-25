@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { toast } from "@/hooks/use-toast";
-import imisiLogoWhite from "@/assets/imisi-logo-white.png";
+import imisiFooterLogo from "@/assets/imisi-footer-logo.jpg";
 
 const XIcon = () => (
   <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current" aria-hidden="true">
@@ -50,9 +50,9 @@ const Footer = () => {
           <div className="lg:col-span-2">
             <a href="/" className="flex items-center mb-6">
               <img 
-                src={imisiLogoWhite} 
+                src={imisiFooterLogo} 
                 alt="imisi Health" 
-                className="h-16 w-auto object-contain"
+                className="h-20 w-auto object-contain"
               />
             </a>
             <p className="text-white/80 mb-6 max-w-sm">
