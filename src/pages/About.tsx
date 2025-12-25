@@ -1,7 +1,8 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AnimatedStat from "@/components/AnimatedStat";
 import { Button } from "@/components/ui/button";
-import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Stethoscope, Building, Pill, FileCheck, Plane, BarChart3 } from "lucide-react";
+import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Building, Pill, FileCheck, Plane, BarChart3 } from "lucide-react";
 import aboutHero from "@/assets/about-hero.jpg";
 
 const About = () => {
@@ -82,10 +83,10 @@ const About = () => {
   ];
 
   const stats = [
-    { value: "1,000+", label: "Pharmacies & Vendors" },
-    { value: "344", label: "Primary Healthcare Centers" },
-    { value: "200+", label: "Partner Doctors" },
-    { value: "40,000+", label: "Patients Reached" }
+    { value: 100, suffix: "+", label: "Patients Served" },
+    { value: 1800, suffix: "+", label: "Healthcare Providers" },
+    { value: 10, prefix: "<", suffix: " min", label: "Average Match Time" },
+    { value: 5, suffix: "/5", label: "Patient Satisfaction" }
   ];
 
   return (
@@ -265,10 +266,16 @@ const About = () => {
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
               {stats.map((stat, index) => (
-                <div key={index} className="text-center">
-                  <div className="text-4xl md:text-5xl font-bold text-primary mb-2">{stat.value}</div>
-                  <div className="text-muted-foreground">{stat.label}</div>
-                </div>
+                <AnimatedStat
+                  key={index}
+                  value={stat.value}
+                  suffix={stat.suffix}
+                  prefix={stat.prefix}
+                  label={stat.label}
+                  duration={2000}
+                  valueClassName="text-4xl md:text-5xl font-bold text-primary mb-2"
+                  labelClassName="text-muted-foreground"
+                />
               ))}
             </div>
           </div>

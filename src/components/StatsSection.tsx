@@ -1,8 +1,10 @@
+import AnimatedStat from './AnimatedStat';
+
 const stats = [
-  { value: "50+", label: "Patients Served" },
-  { value: "3+", label: "Healthcare Providers" },
-  { value: "<10 min", label: "Average Match Time" },
-  { value: "5/5", label: "Patient Satisfaction" },
+  { value: 100, suffix: "+", label: "Patients Served" },
+  { value: 1800, suffix: "+", label: "Healthcare Providers" },
+  { value: 10, prefix: "<", suffix: " min", label: "Average Match Time" },
+  { value: 5, suffix: "/5", label: "Patient Satisfaction" },
 ];
 
 const StatsSection = () => {
@@ -16,18 +18,15 @@ const StatsSection = () => {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-          {stats.map((stat, index) => (
-            <div
+          {stats.map((stat) => (
+            <AnimatedStat
               key={stat.label}
-              className="text-center"
-            >
-              <p className="text-4xl md:text-5xl font-bold text-primary-foreground mb-2">
-                {stat.value}
-              </p>
-              <p className="text-primary-foreground/80 font-medium">
-                {stat.label}
-              </p>
-            </div>
+              value={stat.value}
+              suffix={stat.suffix}
+              prefix={stat.prefix}
+              label={stat.label}
+              duration={2000}
+            />
           ))}
         </div>
       </div>
