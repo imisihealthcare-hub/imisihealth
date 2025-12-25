@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin, CreditCard, ExternalLink } from "lucide-react";
+import { ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin, CreditCard, ExternalLink, Eye, EyeOff } from "lucide-react";
 
 interface Provider {
   id: string;
@@ -37,6 +37,24 @@ const AdminDashboard = () => {
   const [actionType, setActionType] = useState<"approve" | "reject" | null>(null);
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [revealedNins, setRevealedNins] = useState<Set<string>>(new Set());
+
+  const maskNin = (nin: string) => {
+    if (nin.length <= 4) return nin;
+    return '*'.repeat(nin.length - 4) + nin.slice(-4);
+  };
+
+  const toggleNinReveal = (providerId: string) => {
+    setRevealedNins(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(providerId)) {
+        newSet.delete(providerId);
+      } else {
+        newSet.add(providerId);
+      }
+      return newSet;
+    });
+  };
 
   useEffect(() => {
     const checkAdminStatus = async () => {
@@ -254,7 +272,18 @@ const AdminDashboard = () => {
                               </div>
                               <div className="flex items-center gap-2">
                                 <CreditCard className="h-4 w-4" />
-                                NIN: {provider.nin}
+                                NIN: {revealedNins.has(provider.id) ? provider.nin : maskNin(provider.nin)}
+                                <button
+                                  onClick={() => toggleNinReveal(provider.id)}
+                                  className="ml-1 p-1 hover:bg-muted rounded transition-colors"
+                                  title={revealedNins.has(provider.id) ? "Hide NIN" : "Reveal NIN"}
+                                >
+                                  {revealedNins.has(provider.id) ? (
+                                    <EyeOff className="h-3 w-3" />
+                                  ) : (
+                                    <Eye className="h-3 w-3" />
+                                  )}
+                                </button>
                               </div>
                               <div className="flex items-center gap-2">
                                 <User className="h-4 w-4" />
