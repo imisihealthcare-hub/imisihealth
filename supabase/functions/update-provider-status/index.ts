@@ -179,7 +179,7 @@ const handler = async (req: Request): Promise<Response> => {
         `;
 
         const emailResponse = await resend.emails.send({
-          from: "IMISI Health <onboarding@resend.dev>",
+          from: "IMISI Health <contact@imisihealth.com>",
           to: [userEmail],
           subject: `Provider Application ${statusText} - IMISI Health`,
           html: emailHtml,
