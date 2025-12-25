@@ -31,21 +31,30 @@ const Header = () => {
     
     // Check if it's a hash link
     if (href.startsWith("/#")) {
-      const hash = href.substring(1); // Remove the leading /
+      const hash = href.substring(2); // Remove the leading /#
       if (location.pathname === "/") {
         // Already on home page, just scroll
-        const element = document.querySelector(hash);
+        const element = document.getElementById(hash);
         element?.scrollIntoView({ behavior: "smooth" });
       } else {
-        // Navigate to home page with hash
-        navigate("/" + hash);
+        // Navigate to home page, then scroll after a short delay
+        navigate("/");
+        setTimeout(() => {
+          const element = document.getElementById(hash);
+          element?.scrollIntoView({ behavior: "smooth" });
+        }, 100);
       }
     } else if (href.startsWith("#")) {
+      const hash = href.substring(1); // Remove the leading #
       if (location.pathname === "/") {
-        const element = document.querySelector(href);
+        const element = document.getElementById(hash);
         element?.scrollIntoView({ behavior: "smooth" });
       } else {
-        navigate("/" + href);
+        navigate("/");
+        setTimeout(() => {
+          const element = document.getElementById(hash);
+          element?.scrollIntoView({ behavior: "smooth" });
+        }, 100);
       }
     }
   };
@@ -53,7 +62,7 @@ const Header = () => {
   const navLinks = [
     { label: "About", href: "/about", isRoute: true },
     { label: "How It Works", href: "#how-it-works", isRoute: false },
-    { label: "Marketplace", href: "#marketplace", isRoute: false },
+    { label: "Marketplace", href: "#providers", isRoute: false },
   ];
 
   return (
