@@ -51,7 +51,7 @@ const Footer = () => {
             <a href="/" className="flex items-center mb-6">
               <img 
                 src={imisiLogoWhite} 
-                alt="Imisi Health" 
+                alt="imisi Health" 
                 className="h-16 w-auto object-contain"
               />
             </a>
@@ -137,7 +137,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-white/60">
-            © 2026 Imisi HealthCARE LTD. All rights reserved.
+            © 2026 imisi HealthCARE LTD. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             <a href="#" className="text-sm text-white/60 hover:text-white transition-colors">

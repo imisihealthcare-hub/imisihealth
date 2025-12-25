@@ -15,7 +15,7 @@ interface Message {
 const initialMessage: Message = {
   id: "1",
   role: "assistant",
-  content: "Hi! I'm Imisi, your personal health assistant. Tell me how you're feeling or what health concerns you have, and I'll help you understand your symptoms and connect you with the right care.",
+  content: "Hi! I'm imisi, your personal health assistant. Tell me how you're feeling or what health concerns you have, and I'll help you understand your symptoms and connect you with the right care.",
 };
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/health-assistant`;
@@ -270,7 +270,7 @@ const HealthAssistantChat = () => {
               <Bot className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-semibold text-secondary text-sm">Imisi Health Assistant</h3>
+              <h3 className="font-semibold text-secondary text-sm">imisi Health Assistant</h3>
               <p className="text-xs text-muted-foreground flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 Online • Ready to help

@@ -26,10 +26,10 @@ const HeroSection = () => {
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight mb-6 animate-slide-up">
-            Meet Your Personal
-            <br />
-            <span className="text-gradient-primary">Health Assistant</span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-slide-up">
+            <span className="text-foreground">Meet </span>
+            <span style={{ color: '#000ec3' }}>imisi</span>
+            <span className="text-foreground"> Your Personal Health Assistant</span>
           </h1>
 
           {/* Subheadline */}
