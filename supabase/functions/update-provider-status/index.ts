@@ -13,6 +13,18 @@ interface UpdateStatusRequest {
   notes?: string;
 }
 
+// HTML escape function to prevent injection attacks
+function escapeHtml(text: string): string {
+  const htmlEscapes: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  };
+  return text.replace(/[&<>"']/g, (char) => htmlEscapes[char] || char);
+}
+
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
@@ -115,6 +127,10 @@ const handler = async (req: Request): Promise<Response> => {
           ? "Congratulations! Your provider application has been approved. You can now access all provider features on IMISI Health."
           : "Unfortunately, your provider application has been rejected.";
 
+        // Sanitize user-provided content to prevent HTML injection
+        const safeProviderName = escapeHtml(provider.full_name);
+        const safeNotes = notes ? escapeHtml(notes) : null;
+
         const emailHtml = `
           <!DOCTYPE html>
           <html>
@@ -129,7 +145,7 @@ const handler = async (req: Request): Promise<Response> => {
             </div>
             
             <div style="background-color: #f8fafc; border-radius: 8px; padding: 30px; margin-bottom: 20px;">
-              <h2 style="margin-top: 0;">Hello ${provider.full_name},</h2>
+              <h2 style="margin-top: 0;">Hello ${safeProviderName},</h2>
               
               <div style="background-color: ${statusColor}15; border-left: 4px solid ${statusColor}; padding: 15px; margin: 20px 0;">
                 <p style="margin: 0; font-weight: bold; color: ${statusColor};">
@@ -139,10 +155,10 @@ const handler = async (req: Request): Promise<Response> => {
               
               <p>${statusMessage}</p>
               
-              ${notes ? `
+              ${safeNotes ? `
               <div style="background-color: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 15px; margin-top: 20px;">
                 <p style="margin: 0 0 5px 0; font-weight: bold; color: #666;">Notes from the review team:</p>
-                <p style="margin: 0;">${notes}</p>
+                <p style="margin: 0;">${safeNotes}</p>
               </div>
               ` : ''}
               
