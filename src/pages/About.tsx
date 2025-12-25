@@ -4,6 +4,8 @@ import AnimatedStat from "@/components/AnimatedStat";
 import { Button } from "@/components/ui/button";
 import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Building, Pill, FileCheck, Plane, BarChart3 } from "lucide-react";
 import aboutHero from "@/assets/about-hero.jpg";
+import founderImage from "@/assets/founder-sampson.jpg";
+import msChiomaImage from "@/assets/ms-chioma.jpg";
 
 const About = () => {
   const values = [
@@ -158,9 +160,11 @@ const About = () => {
             <div className="mt-16 max-w-4xl mx-auto">
               <div className="bg-card rounded-3xl p-8 md:p-10 shadow-card border border-border">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Heart className="w-7 h-7 text-primary" />
-                  </div>
+                  <img 
+                    src={founderImage} 
+                    alt="Sampson Agboola, Founder & CEO" 
+                    className="w-14 h-14 rounded-full object-cover border-2 border-primary/20"
+                  />
                   <div>
                     <h3 className="text-xl font-bold text-foreground">The Founder's Story</h3>
                     <a 
@@ -200,9 +204,11 @@ const About = () => {
             <div className="mt-8 max-w-4xl mx-auto">
               <div className="bg-muted/50 rounded-3xl p-8 md:p-10 border border-border">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-14 h-14 rounded-full bg-destructive/10 flex items-center justify-center">
-                    <Clock className="w-7 h-7 text-destructive" />
-                  </div>
+                  <img 
+                    src={msChiomaImage} 
+                    alt="Ms. Chioma" 
+                    className="w-14 h-14 rounded-full object-cover border-2 border-destructive/20"
+                  />
                   <div>
                     <h3 className="text-xl font-bold text-foreground">The Story of Ms. Chioma</h3>
                     <span className="text-muted-foreground text-sm">A story repeated 50,000 times daily</span>
