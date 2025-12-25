@@ -1,18 +1,59 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const products = [
+  { label: "AI Assistant", href: "/#ai-assistant", comingSoon: false },
+  { label: "xPA", href: "#", comingSoon: true },
+  { label: "DiagnO", href: "#", comingSoon: true },
+  { label: "Pharma", href: "#", comingSoon: true },
+  { label: "Wella", href: "#", comingSoon: true },
+  { label: "xR", href: "#", comingSoon: true },
+  { label: "Tour", href: "#", comingSoon: true },
+  { label: "Trackr", href: "#", comingSoon: true },
+];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleNavigation = (href: string) => {
+    setIsMenuOpen(false);
+    
+    // Check if it's a hash link
+    if (href.startsWith("/#")) {
+      const hash = href.substring(1); // Remove the leading /
+      if (location.pathname === "/") {
+        // Already on home page, just scroll
+        const element = document.querySelector(hash);
+        element?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        // Navigate to home page with hash
+        navigate("/" + hash);
+      }
+    } else if (href.startsWith("#")) {
+      if (location.pathname === "/") {
+        const element = document.querySelector(href);
+        element?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        navigate("/" + href);
+      }
+    }
+  };
 
   const navLinks = [
-    { label: "About", href: "/about" },
-    { label: "Find Care", href: "#services" },
-    { label: "How It Works", href: "#how-it-works" },
-    { label: "For Providers", href: "#providers" },
-    { label: "Emergency", href: "#emergency" },
+    { label: "About", href: "/about", isRoute: true },
+    { label: "How It Works", href: "#how-it-works", isRoute: false },
+    { label: "Marketplace", href: "#marketplace", isRoute: false },
   ];
 
   return (
@@ -31,7 +72,7 @@ const Header = () => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              link.href.startsWith('/') ? (
+              link.isRoute ? (
                 <Link
                   key={link.label}
                   to={link.href}
@@ -40,15 +81,42 @@ const Header = () => {
                   {link.label}
                 </Link>
               ) : (
-                <a
+                <button
                   key={link.label}
-                  href={link.href}
+                  onClick={() => handleNavigation(link.href)}
                   className="text-muted-foreground hover:text-foreground font-medium transition-colors"
                 >
                   {link.label}
-                </a>
+                </button>
               )
             ))}
+            
+            {/* Products Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-1 text-muted-foreground hover:text-foreground font-medium transition-colors outline-none">
+                Products
+                <ChevronDown className="w-4 h-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center" className="w-48">
+                {products.map((product) => (
+                  <DropdownMenuItem
+                    key={product.label}
+                    onClick={() => !product.comingSoon && handleNavigation(product.href)}
+                    className={product.comingSoon ? "opacity-60 cursor-default" : "cursor-pointer"}
+                    disabled={product.comingSoon}
+                  >
+                    <span className="flex items-center justify-between w-full">
+                      {product.label}
+                      {product.comingSoon && (
+                        <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">
+                          Soon
+                        </span>
+                      )}
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
 
           {/* Desktop CTA */}
@@ -75,7 +143,7 @@ const Header = () => {
           <div className="md:hidden py-4 border-t border-border animate-slide-up">
             <nav className="flex flex-col gap-2">
               {navLinks.map((link) => (
-                link.href.startsWith('/') ? (
+                link.isRoute ? (
                   <Link
                     key={link.label}
                     to={link.href}
@@ -85,16 +153,42 @@ const Header = () => {
                     {link.label}
                   </Link>
                 ) : (
-                  <a
+                  <button
                     key={link.label}
-                    href={link.href}
-                    className="px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg font-medium transition-all"
-                    onClick={() => setIsMenuOpen(false)}
+                    onClick={() => handleNavigation(link.href)}
+                    className="px-4 py-3 text-left text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg font-medium transition-all"
                   >
                     {link.label}
-                  </a>
+                  </button>
                 )
               ))}
+              
+              {/* Products Section in Mobile */}
+              <div className="px-4 py-3">
+                <p className="font-medium text-foreground mb-2">Products</p>
+                <div className="flex flex-col gap-1 pl-2">
+                  {products.map((product) => (
+                    <button
+                      key={product.label}
+                      onClick={() => !product.comingSoon && handleNavigation(product.href)}
+                      disabled={product.comingSoon}
+                      className={`py-2 text-left text-sm rounded-lg transition-all flex items-center justify-between ${
+                        product.comingSoon 
+                          ? "text-muted-foreground/60 cursor-default" 
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {product.label}
+                      {product.comingSoon && (
+                        <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">
+                          Soon
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              
               <div className="flex flex-col gap-2 mt-4 px-4">
                 <Button variant="outline" className="w-full">
                   Sign In
