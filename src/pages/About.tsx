@@ -40,6 +40,11 @@ const About = () => {
 
   const products = [
     {
+      icon: Heart,
+      name: "imisi Health",
+      description: "AI-powered patient-facing app for symptom checking, doctor discovery, and telehealth."
+    },
+    {
       icon: Stethoscope,
       name: "imisi Findr",
       description: "AI-driven platform helping patients find specialized care nearby."
