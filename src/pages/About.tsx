@@ -1,66 +1,311 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Stethoscope, Building, Pill, FileCheck, Plane, BarChart3 } from "lucide-react";
+import aboutHero from "@/assets/about-hero.jpg";
 
 const About = () => {
+  const values = [
+    {
+      icon: Heart,
+      title: "Compassionate",
+      description: "We put patients first, ensuring every solution is designed with empathy and care."
+    },
+    {
+      icon: Shield,
+      title: "Trustworthy",
+      description: "Blockchain-secured data ensures integrity and transparency in all transactions."
+    },
+    {
+      icon: Zap,
+      title: "Innovative",
+      description: "AI-powered solutions tailored to Africa's unique healthcare landscape."
+    },
+    {
+      icon: Clock,
+      title: "Accessible",
+      description: "24/7 availability ensuring healthcare is just a tap away, anytime, anywhere."
+    },
+    {
+      icon: Target,
+      title: "Localized",
+      description: "Custom AI models built with community-specific data for culturally relevant care."
+    },
+    {
+      icon: Globe,
+      title: "Pan-African",
+      description: "Building healthcare infrastructure that scales across the African continent."
+    }
+  ];
+
+  const products = [
+    {
+      icon: Stethoscope,
+      name: "imisi Findr",
+      description: "AI-driven platform helping patients find specialized care nearby."
+    },
+    {
+      icon: Users,
+      name: "imisi xPA",
+      description: "Personalized physician assistant powered by Gen AI for multi-patient management."
+    },
+    {
+      icon: Database,
+      name: "imisi DiagnO",
+      description: "AI-powered LMIS with image diagnostics for labs and clinicians."
+    },
+    {
+      icon: Pill,
+      name: "imisi Pharma",
+      description: "Blockchain-enabled pharma commerce + inventory management."
+    },
+    {
+      icon: FileCheck,
+      name: "imisi Wella",
+      description: "AI-powered digital health insurance management platform."
+    },
+    {
+      icon: Building,
+      name: "imisi xR",
+      description: "Drug R&D and clinical trial management with real-world AI data modeling."
+    },
+    {
+      icon: Plane,
+      name: "imisi Tour",
+      description: "Healthcare tourism hub for intra-Africa and global referrals."
+    },
+    {
+      icon: BarChart3,
+      name: "imisi Trackr",
+      description: "Public health data platform with real-time analytics for policy and research."
+    }
+  ];
+
+  const stats = [
+    { value: "1,000+", label: "Pharmacies & Vendors" },
+    { value: "344", label: "Primary Healthcare Centers" },
+    { value: "200+", label: "Partner Doctors" },
+    { value: "40,000+", label: "Patients Reached" }
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="pt-20 md:pt-24">
-        <section className="py-16 md:py-24">
+      
+      {/* Hero Section */}
+      <section className="relative h-[70vh] min-h-[500px] flex items-end">
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${aboutHero})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/70 to-transparent" />
+        </div>
+        <div className="relative container mx-auto px-4 pb-16 md:pb-24">
+          <h1 className="text-5xl md:text-7xl font-bold text-primary-foreground max-w-2xl animate-slide-up">
+            About Us
+          </h1>
+        </div>
+      </section>
+
+      <main>
+        {/* Our Story Section */}
+        <section className="py-20 md:py-28">
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-                About Imisi Health
-              </h1>
-              <p className="text-xl text-muted-foreground mb-8">
-                Transforming healthcare access across Africa through innovative technology and compassionate care.
-              </p>
-              
-              <div className="space-y-8">
-                <div>
-                  <h2 className="text-2xl font-semibold text-foreground mb-4">Our Mission</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    At Imisi Health, we believe that quality healthcare should be accessible to everyone, 
-                    regardless of location or economic status. Our mission is to bridge the gap between 
-                    patients and healthcare providers using cutting-edge technology and a human-centered approach.
+            <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+              <div className="space-y-6 animate-fade-in">
+                <h2 className="text-3xl md:text-4xl font-bold text-primary">
+                  Our Story
+                </h2>
+                <div className="space-y-4 text-muted-foreground text-lg leading-relaxed">
+                  <p>
+                    imisi HealthCARE is building Africa's first AI-powered, blockchain-secured 
+                    healthcare operating system—a modular digital ecosystem that delivers prompt 
+                    and personalized healthcare by seamlessly connecting patients, healthcare 
+                    providers, facilities, pharmaceutical vendors, and public health stakeholders 
+                    across the continent.
+                  </p>
+                  <p>
+                    Our journey began from a deep understanding of Africa's fragmented healthcare 
+                    challenges—where patients struggle to access the right care, providers operate 
+                    in isolation, and governments lack real-time data for informed decisions.
                   </p>
                 </div>
-
-                <div>
-                  <h2 className="text-2xl font-semibold text-foreground mb-4">Our Vision</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    We envision a future where every African has instant access to quality healthcare services, 
-                    where distance is no longer a barrier to receiving medical attention, and where technology 
-                    empowers both patients and healthcare providers to achieve better health outcomes.
-                  </p>
-                </div>
-
-                <div>
-                  <h2 className="text-2xl font-semibold text-foreground mb-4">What We Do</h2>
-                  <ul className="space-y-4 text-muted-foreground">
-                    <li className="flex items-start">
-                      <span className="w-2 h-2 bg-primary rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                      <span>Connect patients with verified healthcare providers instantly</span>
-                    </li>
-                    <li className="flex items-start">
-                      <span className="w-2 h-2 bg-primary rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                      <span>Provide AI-powered health assistance for preliminary guidance</span>
-                    </li>
-                    <li className="flex items-start">
-                      <span className="w-2 h-2 bg-primary rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                      <span>Enable seamless appointment booking and telemedicine consultations</span>
-                    </li>
-                    <li className="flex items-start">
-                      <span className="w-2 h-2 bg-primary rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                      <span>Offer emergency services coordination when every second counts</span>
-                    </li>
-                  </ul>
+              </div>
+              <div className="relative">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-primary/10 rounded-2xl p-8 transform hover:scale-105 transition-transform duration-300">
+                    <div className="text-4xl font-bold text-primary mb-2">$259B</div>
+                    <div className="text-muted-foreground">Africa's Healthcare Market by 2030</div>
+                  </div>
+                  <div className="bg-accent/10 rounded-2xl p-8 transform hover:scale-105 transition-transform duration-300 mt-8">
+                    <div className="text-4xl font-bold text-accent mb-2">200M+</div>
+                    <div className="text-muted-foreground">Nigerians to Serve</div>
+                  </div>
+                  <div className="bg-secondary/10 rounded-2xl p-8 transform hover:scale-105 transition-transform duration-300">
+                    <div className="text-4xl font-bold text-secondary mb-2">44,000+</div>
+                    <div className="text-muted-foreground">Primary Healthcare Centers</div>
+                  </div>
+                  <div className="bg-primary/10 rounded-2xl p-8 transform hover:scale-105 transition-transform duration-300 mt-8">
+                    <div className="text-4xl font-bold text-primary mb-2">$30B</div>
+                    <div className="text-muted-foreground">Nigeria HealthTech TAM</div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
+
+        {/* Mission & Vision Section */}
+        <section className="py-20 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+              <div className="bg-card rounded-3xl p-10 shadow-card hover:shadow-elevated transition-shadow duration-300 border border-border">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <span className="text-3xl font-bold text-primary">M</span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-muted-foreground uppercase tracking-wider">Our</span>
+                    <h3 className="text-2xl font-bold text-foreground">Mission</h3>
+                  </div>
+                </div>
+                <p className="text-muted-foreground text-lg leading-relaxed">
+                  To provide prompt and personalized healthcare by leveraging technology 
+                  and digital infrastructure, ensuring every African has access to quality 
+                  medical care when they need it most.
+                </p>
+              </div>
+
+              <div className="bg-card rounded-3xl p-10 shadow-card hover:shadow-elevated transition-shadow duration-300 border border-border">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center">
+                    <span className="text-3xl font-bold text-accent">V</span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-muted-foreground uppercase tracking-wider">Our</span>
+                    <h3 className="text-2xl font-bold text-foreground">Vision</h3>
+                  </div>
+                </div>
+                <p className="text-muted-foreground text-lg leading-relaxed">
+                  To become Africa's leading digital healthcare operating system, delivering 
+                  equitable, AI-powered healthcare—tailored to every region's cultural and 
+                  demographic context—with trust, intelligence, and impact at its core.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Values Section */}
+        <section className="py-20 md:py-28">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Our Values
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                The principles that guide us in building healthcare solutions for Africa
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+              {values.map((value, index) => (
+                <div 
+                  key={index}
+                  className="group bg-card rounded-2xl p-8 shadow-soft hover:shadow-card transition-all duration-300 border border-border hover:border-primary/30"
+                >
+                  <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-colors">
+                    <value.icon className="w-7 h-7 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-foreground mb-3">{value.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{value.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Product Ecosystem Section */}
+        <section className="py-20 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Product Ecosystem
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                A comprehensive suite of interconnected digital healthcare products
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+              {products.map((product, index) => (
+                <div 
+                  key={index}
+                  className="bg-card rounded-2xl p-6 shadow-soft hover:shadow-card transition-all duration-300 border border-border hover:border-primary/30 group"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:from-primary/30 group-hover:to-accent/30 transition-all">
+                    <product.icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">{product.name}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{product.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Traction Stats Section */}
+        <section className="py-20 md:py-28">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Our Traction
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                Secured pilot access and partnerships across Nigeria's healthcare ecosystem
+              </p>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
+              {stats.map((stat, index) => (
+                <div key={index} className="text-center">
+                  <div className="text-4xl md:text-5xl font-bold text-primary mb-2">{stat.value}</div>
+                  <div className="text-muted-foreground">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Investor CTA Section */}
+        <section className="py-20 bg-gradient-to-br from-primary to-secondary">
+          <div className="container mx-auto px-4">
+            <div className="max-w-4xl mx-auto text-center">
+              <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-6">
+                Invest in Africa's Healthcare Future
+              </h2>
+              <p className="text-primary-foreground/90 text-lg mb-4 max-w-2xl mx-auto">
+                Currently raising an Angel Round of $200,000 to pilot our solution in Port Harcourt, Nigeria. 
+                Join us in building Africa's first AI-powered healthcare operating system.
+              </p>
+              <p className="text-primary-foreground/80 text-sm mb-8">
+                Incubated by CV VC and Lisk • AWS Activate Partner • $70K Initial Investment Secured
+              </p>
+              <a 
+                href="/documents/imisi-healthcare-thesis-2025.pdf" 
+                download="imisi-HealthCARE-Startup-Thesis-2025.pdf"
+              >
+                <Button 
+                  size="xl" 
+                  variant="outline" 
+                  className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 border-0 font-semibold"
+                >
+                  <Download className="w-5 h-5 mr-2" />
+                  Download Investor Thesis
+                </Button>
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
+      
       <Footer />
     </div>
   );
