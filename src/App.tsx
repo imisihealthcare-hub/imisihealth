@@ -10,6 +10,7 @@ import Auth from "./pages/Auth";
 import PatientAuth from "./pages/PatientAuth";
 import ProviderAuth from "./pages/ProviderAuth";
 import ResetPassword from "./pages/ResetPassword";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
             <Route path="/patient-auth" element={<PatientAuth />} />
             <Route path="/provider-auth" element={<ProviderAuth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/profile" element={<Profile />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, User } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +26,7 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const handleNavigation = (href: string) => {
     setIsMenuOpen(false);
@@ -130,12 +132,21 @@ const Header = () => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate("/patient-auth")}>
-              Sign In
-            </Button>
-            <Button variant="hero" size="sm" onClick={() => navigate("/patient-auth?signup=true")}>
-              Get Started
-            </Button>
+            {user ? (
+              <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
+                <User className="w-4 h-4 mr-2" />
+                My Profile
+              </Button>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => navigate("/patient-auth")}>
+                  Sign In
+                </Button>
+                <Button variant="hero" size="sm" onClick={() => navigate("/patient-auth?signup=true")}>
+                  Get Started
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -199,12 +210,21 @@ const Header = () => {
               </div>
               
               <div className="flex flex-col gap-2 mt-4 px-4">
-                <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth"); }}>
-                  Sign In
-                </Button>
-                <Button variant="hero" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth?signup=true"); }}>
-                  Get Started
-                </Button>
+                {user ? (
+                  <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>
+                    <User className="w-4 h-4 mr-2" />
+                    My Profile
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth"); }}>
+                      Sign In
+                    </Button>
+                    <Button variant="hero" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth?signup=true"); }}>
+                      Get Started
+                    </Button>
+                  </>
+                )}
               </div>
             </nav>
           </div>
