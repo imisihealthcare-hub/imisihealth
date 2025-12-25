@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Heart, Phone, Lock, User, ArrowLeft, Loader2, MapPin, Upload, Building2 } from "lucide-react";
+import { Phone, Lock, User, ArrowLeft, Loader2, MapPin, Upload } from "lucide-react";
+import imisiAuthLogo from "@/assets/imisi-auth-logo.jpg";
 import { z } from "zod";
 import {
   Select,
@@ -293,11 +294,8 @@ const ProviderAuth = () => {
         </Button>
 
         <div className="bg-card rounded-2xl shadow-elevated border border-border/50 p-8">
-          <div className="flex items-center justify-center gap-2 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-secondary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">Provider Portal</span>
+          <div className="flex items-center justify-center mb-8">
+            <img src={imisiAuthLogo} alt="imisi Health" className="h-12 w-auto" />
           </div>
 
           <h1 className="text-2xl font-bold text-center text-foreground mb-2">
