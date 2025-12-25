@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Heart, Mail, Lock, User, ArrowLeft, Loader2 } from "lucide-react";
+import { Mail, Lock, User, ArrowLeft, Loader2 } from "lucide-react";
+import imisiAuthLogo from "@/assets/imisi-auth-logo.jpg";
 import { z } from "zod";
 
 const signUpSchema = z.object({
@@ -124,11 +125,8 @@ const Auth = () => {
 
         <div className="bg-card rounded-2xl shadow-elevated border border-border/50 p-8">
           {/* Logo */}
-          <div className="flex items-center justify-center gap-2 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-              <Heart className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">imisi Health</span>
+          <div className="flex items-center justify-center mb-8">
+            <img src={imisiAuthLogo} alt="imisi Health" className="h-12 w-auto" />
           </div>
 
           {/* Title */}
