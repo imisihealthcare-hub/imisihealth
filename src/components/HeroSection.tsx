@@ -26,7 +26,7 @@ const HeroSection = () => {
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-slide-up">
+          <h1 className="text-3xl md:text-4xl font-bold leading-tight mb-6 animate-slide-up">
             <span className="text-foreground">Meet </span>
             <span style={{ color: '#000ec3' }}>imisi</span>
             <span className="text-foreground"> Your Personal Health Assistant</span>
