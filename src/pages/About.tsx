@@ -112,7 +112,7 @@ const About = () => {
         {/* Our Story Section */}
         <section className="py-20 md:py-28">
           <div className="container mx-auto px-4">
-            <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
               <div className="space-y-6 animate-fade-in">
                 <h2 className="text-3xl md:text-4xl font-bold text-primary">
                   Our Story
@@ -150,6 +150,87 @@ const About = () => {
                     <div className="text-4xl font-bold text-primary mb-2">$30B</div>
                     <div className="text-muted-foreground">Nigeria HealthTech TAM</div>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Founder's Story */}
+            <div className="mt-16 max-w-4xl mx-auto">
+              <div className="bg-card rounded-3xl p-8 md:p-10 shadow-card border border-border">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Heart className="w-7 h-7 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-foreground">The Founder's Story</h3>
+                    <a 
+                      href="https://www.linkedin.com/in/sampsonagboola" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline text-sm"
+                    >
+                      Sampson Agboola, Founder & CEO
+                    </a>
+                  </div>
+                </div>
+                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                  <p>
+                    During his 5+ years as a Scientific Officer at the National Health Insurance Authority 
+                    Clinic at the University of Port Harcourt Teaching Hospital, under the Federal Ministry 
+                    of Health and Social Welfare, Sampson experienced firsthand the devastating consequences 
+                    of Nigeria's fragmented healthcare system—when he lost his sister's husband at the very 
+                    clinic where he worked.
+                  </p>
+                  <p>
+                    While serving as a caregiver, Sampson witnessed the systemic failures that contributed 
+                    to this tragedy: the inability to verify health insurance after work hours and on weekends 
+                    when hospital staff were unavailable, mounting out-of-pocket expenses, lack of health 
+                    data sharing among visiting doctors leading to conflicting treatment plans and medications, 
+                    and the lack of timely access to drugs as the teaching hospital frequently ran out of stock.
+                  </p>
+                  <p className="font-medium text-foreground">
+                    This personal loss became the catalyst for imisi HealthCARE—a mission to ensure no 
+                    family would have to endure such preventable tragedy again.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Ms. Chioma's Story */}
+            <div className="mt-8 max-w-4xl mx-auto">
+              <div className="bg-muted/50 rounded-3xl p-8 md:p-10 border border-border">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-14 h-14 rounded-full bg-destructive/10 flex items-center justify-center">
+                    <Clock className="w-7 h-7 text-destructive" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-foreground">The Story of Ms. Chioma</h3>
+                    <span className="text-muted-foreground text-sm">A story repeated 50,000 times daily</span>
+                  </div>
+                </div>
+                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                  <p>
+                    Ms. Chioma, a self-employed single mother living in Port Harcourt, faced every 
+                    parent's nightmare when her son suddenly developed a high fever in the middle 
+                    of the night. Worried and perplexed, she rushed him to the nearest hospital—a 
+                    40-minute drive away—only to find nurses on duty but no doctors available.
+                  </p>
+                  <p>
+                    She then rushed to a primary healthcare center where they found a doctor, but 
+                    he referred them to see a paediatrician at a teaching hospital. Upon arrival, 
+                    they were slowed down by manual insurance verification that lasted over 1 hour 
+                    and 20 minutes on average.
+                  </p>
+                  <p>
+                    When they finally saw the doctor, emergency drugs were prescribed—but the facility 
+                    had run out of stock. Ms. Chioma had to search three different private pharmacies 
+                    before she could find the medication her son desperately needed.
+                  </p>
+                  <p className="font-semibold text-destructive">
+                    These delays resulted in her baby boy ending up in the ICU. Now imagine Ms. Chioma's 
+                    story multiplied by 50,000—the average number of Nigerians who face similar 
+                    healthcare challenges every single day.
+                  </p>
                 </div>
               </div>
             </div>
