@@ -130,10 +130,10 @@ const Header = () => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" onClick={() => navigate("/patient-auth")}>
               Sign In
             </Button>
-            <Button variant="hero" size="sm">
+            <Button variant="hero" size="sm" onClick={() => navigate("/patient-auth?signup=true")}>
               Get Started
             </Button>
           </div>
@@ -199,10 +199,10 @@ const Header = () => {
               </div>
               
               <div className="flex flex-col gap-2 mt-4 px-4">
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth"); }}>
                   Sign In
                 </Button>
-                <Button variant="hero" className="w-full">
+                <Button variant="hero" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth?signup=true"); }}>
                   Get Started
                 </Button>
               </div>

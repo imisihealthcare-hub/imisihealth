@@ -38,6 +38,48 @@ export type Database = {
         }
         Relationships: []
       }
+      patients: {
+        Row: {
+          address: string
+          created_at: string
+          full_name: string
+          id: string
+          nin: string
+          nok_address: string
+          nok_full_name: string
+          nok_phone_number: string
+          phone_number: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          full_name: string
+          id?: string
+          nin: string
+          nok_address: string
+          nok_full_name: string
+          nok_phone_number: string
+          phone_number: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          nin?: string
+          nok_address?: string
+          nok_full_name?: string
+          nok_phone_number?: string
+          phone_number?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -65,6 +107,51 @@ export type Database = {
         }
         Relationships: []
       }
+      providers: {
+        Row: {
+          address: string
+          created_at: string
+          full_name: string
+          id: string
+          license_url: string | null
+          nin: string
+          phone_number: string
+          provider_type: Database["public"]["Enums"]["provider_type"]
+          updated_at: string
+          user_id: string
+          verification_notes: string | null
+          verification_status: Database["public"]["Enums"]["verification_status"]
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          full_name: string
+          id?: string
+          license_url?: string | null
+          nin: string
+          phone_number: string
+          provider_type: Database["public"]["Enums"]["provider_type"]
+          updated_at?: string
+          user_id: string
+          verification_notes?: string | null
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          license_url?: string | null
+          nin?: string
+          phone_number?: string
+          provider_type?: Database["public"]["Enums"]["provider_type"]
+          updated_at?: string
+          user_id?: string
+          verification_notes?: string | null
+          verification_status?: Database["public"]["Enums"]["verification_status"]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -73,7 +160,15 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      provider_type:
+        | "doctor"
+        | "caregiver"
+        | "hospital"
+        | "lab"
+        | "pharmacy"
+        | "chemist"
+        | "others"
+      verification_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -200,6 +295,17 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      provider_type: [
+        "doctor",
+        "caregiver",
+        "hospital",
+        "lab",
+        "pharmacy",
+        "chemist",
+        "others",
+      ],
+      verification_status: ["pending", "approved", "rejected"],
+    },
   },
 } as const
