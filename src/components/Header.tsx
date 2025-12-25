@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import imisiLogo from "@/assets/imisi-health-logo.png";
+import imisiLogo from "@/assets/imisi-logo-secondary.png";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -22,7 +22,7 @@ const Header = () => {
             <img 
               src={imisiLogo} 
               alt="Imisi Health" 
-              className="h-10 md:h-12 w-auto object-contain"
+              className="h-14 md:h-16 w-auto object-contain"
             />
           </a>
 
