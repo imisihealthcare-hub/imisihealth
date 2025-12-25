@@ -502,6 +502,18 @@ const PatientAuth = () => {
             </p>
           </div>
 
+          {!isSignUp && (
+            <div className="mt-3 text-center">
+              <button
+                type="button"
+                onClick={() => navigate("/reset-password?type=patient")}
+                className="text-sm text-muted-foreground hover:text-primary"
+              >
+                Forgot your password?
+              </button>
+            </div>
+          )}
+
           <div className="mt-4 text-center">
             <button
               type="button"
