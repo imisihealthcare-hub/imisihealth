@@ -1,7 +1,7 @@
 project_id = "tyzhxudshozfecgpbift"
 
 [functions.health-assistant]
-verify_jwt = false
+verify_jwt = true
 
 [functions.update-provider-status]
-verify_jwt = false
+verify_jwt = true
