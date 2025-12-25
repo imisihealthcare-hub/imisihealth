@@ -45,11 +45,6 @@ const About = () => {
       description: "AI-powered patient-facing app for symptom checking, doctor discovery, and telehealth."
     },
     {
-      icon: Stethoscope,
-      name: "imisi Findr",
-      description: "AI-driven platform helping patients find specialized care nearby."
-    },
-    {
       icon: Users,
       name: "imisi xPA",
       description: "Personalized physician assistant powered by Gen AI for multi-patient management."
