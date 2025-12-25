@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User } from "lucide-react";
-import { useState } from "react";
+import { Menu, X, ChevronDown, User, Shield } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,9 +25,32 @@ const products = [
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+
+  useEffect(() => {
+    const checkAdminStatus = async () => {
+      if (!user) {
+        setIsAdmin(false);
+        return;
+      }
+
+      const { data, error } = await supabase.rpc('has_role', {
+        _user_id: user.id,
+        _role: 'admin'
+      });
+
+      if (!error && data === true) {
+        setIsAdmin(true);
+      } else {
+        setIsAdmin(false);
+      }
+    };
+
+    checkAdminStatus();
+  }, [user]);
 
   const handleNavigation = (href: string) => {
     setIsMenuOpen(false);
@@ -133,10 +157,18 @@ const Header = () => {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
             {user ? (
-              <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
-                <User className="w-4 h-4 mr-2" />
-                My Profile
-              </Button>
+              <>
+                {isAdmin && (
+                  <Button variant="outline" size="sm" onClick={() => navigate("/admin")}>
+                    <Shield className="w-4 h-4 mr-2" />
+                    Admin
+                  </Button>
+                )}
+                <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
+                  <User className="w-4 h-4 mr-2" />
+                  My Profile
+                </Button>
+              </>
             ) : (
               <>
                 <Button variant="ghost" size="sm" onClick={() => navigate("/patient-auth")}>
@@ -211,10 +243,18 @@ const Header = () => {
               
               <div className="flex flex-col gap-2 mt-4 px-4">
                 {user ? (
-                  <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>
-                    <User className="w-4 h-4 mr-2" />
-                    My Profile
-                  </Button>
+                  <>
+                    {isAdmin && (
+                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/admin"); }}>
+                        <Shield className="w-4 h-4 mr-2" />
+                        Admin Dashboard
+                      </Button>
+                    )}
+                    <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>
+                      <User className="w-4 h-4 mr-2" />
+                      My Profile
+                    </Button>
+                  </>
                 ) : (
                   <>
                     <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth"); }}>
