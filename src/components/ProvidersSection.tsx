@@ -62,10 +62,10 @@ const ProvidersSection = () => {
             Find and Connect to Care—Fast
           </h2>
           <p className="text-muted-foreground text-lg mb-4 max-w-3xl mx-auto">
-            Imisi helps you <strong className="text-foreground">find, connect, and access verified healthcare providers and facilities in under 10 minutes</strong>, even during medical emergencies.
+            <span style={{ color: '#000ec3' }}>imisi</span> Health helps you <strong className="text-foreground">find, connect, and access verified healthcare providers and facilities in under 10 minutes</strong>, even during medical emergencies.
           </p>
           <p className="text-muted-foreground text-lg max-w-3xl mx-auto mb-6">
-            All providers and facilities on Imisi Health are <strong className="text-foreground">verified, licensed, quality-checked and rated by real users like you</strong>, ensuring you receive reliable care when it matters most.
+            All providers and facilities on <span style={{ color: '#000ec3' }}>imisi</span> Health are <strong className="text-foreground">verified, licensed, quality-checked and rated by real users like you</strong>, ensuring you receive reliable care when it matters most.
           </p>
           <Button variant="outline">
             View All Providers
