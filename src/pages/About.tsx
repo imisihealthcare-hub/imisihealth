@@ -193,7 +193,7 @@ const About = () => {
                     and the lack of timely access to drugs as the teaching hospital frequently ran out of stock.
                   </p>
                   <p className="font-medium text-foreground">
-                    This personal loss became the catalyst for imisi HealthCARE—a mission to ensure no 
+                    This personal loss became the catalyst for imisi HealthCARE—a mission to ensure no
                     family would have to endure such preventable tragedy again.
                   </p>
                 </div>

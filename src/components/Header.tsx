@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const products = [
-  { label: "AI Assistant", href: "/#ai-assistant", comingSoon: false },
+  { label: "imisi", href: "/#ai-assistant", comingSoon: false },
   { label: "xPA", href: "#", comingSoon: true },
   { label: "DiagnO", href: "#", comingSoon: true },
   { label: "Pharma", href: "#", comingSoon: true },
@@ -73,7 +73,7 @@ const Header = () => {
           <Link to="/" className="flex items-center group">
             <img 
               src={imisiLogo} 
-              alt="Imisi Health" 
+              alt="imisi Health" 
               className="h-12 md:h-16 w-auto object-contain"
             />
           </Link>

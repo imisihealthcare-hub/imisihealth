@@ -4,14 +4,14 @@ const steps = [
   {
     number: "01",
     icon: MessageSquare,
-    title: "Tell Imisi What You Need",
-    description: "Describe your symptoms, medical concern, emergency level, or healthcare need using \"Imisi\" your personal health assistant. Whether it's a consultation, lab test, medication, or insurance support, Imisi understands your intent instantly.",
+    title: "Tell imisi What You Need",
+    description: "Describe your symptoms, medical concern, emergency level, or healthcare need using \"imisi\" your personal health assistant. Whether it's a consultation, lab test, medication, or insurance support, imisi understands your intent instantly.",
   },
   {
     number: "02",
     icon: Zap,
     title: "Get Matched in Real Time",
-    description: "Imisi matches you with verified doctors, laboratories, pharmacies, hospitals, and insurers based on urgency, location, availability, and care requirements—ensuring the fastest and most relevant response.",
+    description: "imisi matches you with verified doctors, laboratories, pharmacies, hospitals, and insurers based on urgency, location, availability, and care requirements—ensuring the fastest and most relevant response.",
   },
   {
     number: "03",
@@ -23,7 +23,7 @@ const steps = [
     number: "04",
     icon: Heart,
     title: "Receive End-to-End Care",
-    description: "From diagnosis to treatment and medication fulfillment, Imisi coordinates your entire care journey—online or in person—so you receive prompt, reliable, and continuous healthcare support.",
+    description: "From diagnosis to treatment and medication fulfillment, imisi coordinates your entire care journey—online or in person—so you receive prompt, reliable, and continuous healthcare support.",
   },
 ];
 
@@ -40,7 +40,7 @@ const HowItWorksSection = () => {
             Fast, Trusted Healthcare—When Every Minute Matters
           </h2>
           <p className="text-muted-foreground text-lg leading-relaxed">
-            Imisi Health is an AI-powered healthcare marketplace that enables patients to find, connect, and access verified healthcare services in under 10 minutes, even during medical emergencies—across consultation, diagnostics, treatment, pharmaceuticals, and health insurance.
+            imisi Health is an AI-powered healthcare marketplace that enables patients to find, connect, and access verified healthcare services in under 10 minutes, even during medical emergencies—across consultation, diagnostics, treatment, pharmaceuticals, and health insurance.
           </p>
         </div>
 
