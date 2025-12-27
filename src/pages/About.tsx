@@ -45,42 +45,50 @@ const About = () => {
     {
       icon: Heart,
       name: "imisi Health",
-      description: "AI-powered patient-facing app for symptom checking, doctor discovery, and telehealth."
+      description: "AI-powered patient-facing app for symptom checking, doctor discovery, and telehealth.",
+      comingSoon: false
     },
     {
       icon: Users,
       name: "imisi xPA",
-      description: "Personalized physician assistant powered by Gen AI for multi-patient management."
+      description: "Personalized physician assistant powered by Gen AI for multi-patient management.",
+      comingSoon: true
     },
     {
       icon: Database,
       name: "imisi DiagnO",
-      description: "AI-powered LMIS with image diagnostics for labs and clinicians."
+      description: "AI-powered LMIS with image diagnostics for labs and clinicians.",
+      comingSoon: true
     },
     {
       icon: Pill,
       name: "imisi Pharma",
-      description: "Blockchain-enabled pharma commerce + inventory management."
+      description: "Blockchain-enabled pharma commerce + inventory management.",
+      comingSoon: true
     },
     {
       icon: FileCheck,
       name: "imisi Wella",
-      description: "AI-powered digital health insurance management platform."
+      description: "AI-powered digital health insurance management platform.",
+      comingSoon: true
     },
     {
       icon: Building,
       name: "imisi xR",
-      description: "Drug R&D and clinical trial management with real-world AI data modeling."
+      description: "Drug R&D and clinical trial management with real-world AI data modeling.",
+      comingSoon: true
     },
     {
       icon: Plane,
       name: "imisi Tour",
-      description: "Healthcare tourism hub for intra-Africa and global referrals."
+      description: "Healthcare tourism hub for intra-Africa and global referrals.",
+      comingSoon: true
     },
     {
       icon: BarChart3,
       name: "imisi Trackr",
-      description: "Public health data platform with real-time analytics for policy and research."
+      description: "Public health data platform with real-time analytics for policy and research.",
+      comingSoon: true
     }
   ];
 
@@ -327,8 +335,18 @@ const About = () => {
               {products.map((product, index) => (
                 <div 
                   key={index}
-                  className="bg-card rounded-2xl p-6 shadow-soft hover:shadow-card transition-all duration-300 border border-border hover:border-primary/30 group"
+                  className={`bg-card rounded-2xl p-6 shadow-soft hover:shadow-card transition-all duration-300 border border-border hover:border-primary/30 group relative ${product.comingSoon ? 'opacity-80' : ''}`}
                 >
+                  {product.comingSoon && (
+                    <span className="absolute top-3 right-3 bg-secondary/20 text-secondary text-xs font-medium px-2 py-1 rounded-full">
+                      Coming Soon
+                    </span>
+                  )}
+                  {!product.comingSoon && (
+                    <span className="absolute top-3 right-3 bg-primary/20 text-primary text-xs font-medium px-2 py-1 rounded-full">
+                      Live
+                    </span>
+                  )}
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:from-primary/30 group-hover:to-accent/30 transition-all">
                     <product.icon className="w-6 h-6 text-primary" />
                   </div>
