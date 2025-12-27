@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Heart, Lock, ArrowLeft, Loader2, CheckCircle, Mail, Phone } from "lucide-react";
+import { Lock, ArrowLeft, Loader2, CheckCircle, Phone } from "lucide-react";
+import imisiAuthLogo from "@/assets/imisi-auth-logo.jpg";
 import { z } from "zod";
 
 const emailSchema = z.string().email("Please enter a valid email");
@@ -156,11 +157,12 @@ const ResetPassword = () => {
         </Button>
 
         <div className="bg-card rounded-2xl shadow-elevated border border-border/50 p-8">
-          <div className="flex items-center justify-center gap-2 mb-8">
-            <div className={`w-10 h-10 rounded-xl ${userType === 'provider' ? 'bg-secondary' : 'bg-primary'} flex items-center justify-center`}>
-              <Heart className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">imisi Health</span>
+          <div className="flex justify-center mb-8">
+            <img 
+              src={imisiAuthLogo} 
+              alt="imisi Health" 
+              className="h-16 w-auto object-contain"
+            />
           </div>
 
           <h1 className="text-2xl font-bold text-center text-foreground mb-2">
