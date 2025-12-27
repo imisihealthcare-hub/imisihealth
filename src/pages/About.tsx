@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnimatedStat from "@/components/AnimatedStat";
 import { Button } from "@/components/ui/button";
-import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Building, Pill, FileCheck, Plane, BarChart3 } from "lucide-react";
+import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Building, Pill, FileCheck, Plane, BarChart3, Linkedin } from "lucide-react";
 import aboutHero from "@/assets/about-hero.jpg";
 import founderImage from "@/assets/founder-sampson.jpg";
 import msChiomaImage from "@/assets/ms-chioma.jpg";
@@ -173,17 +173,19 @@ const About = () => {
                     alt="Sampson Agboola, Founder & CEO" 
                     className="w-14 h-14 rounded-full object-cover border-2 border-primary/20"
                   />
-                  <div>
+                  <div className="flex-1">
                     <h3 className="text-xl font-bold text-foreground">The Founder's Story</h3>
-                    <a 
-                      href="https://www.linkedin.com/in/sampsonagboola" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline text-sm"
-                    >
-                      Sampson Agboola, Founder & CEO
-                    </a>
+                    <span className="text-muted-foreground text-sm">Sampson Agboola, Founder & CEO</span>
                   </div>
+                  <a 
+                    href="https://www.linkedin.com/in/sampsonagboola" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 rounded-full bg-[#0A66C2] hover:bg-[#0A66C2]/90 flex items-center justify-center transition-colors"
+                    aria-label="View Sampson Agboola's LinkedIn profile"
+                  >
+                    <Linkedin className="w-5 h-5 text-white" />
+                  </a>
                 </div>
                 <div className="space-y-4 text-muted-foreground leading-relaxed">
                   <p>
