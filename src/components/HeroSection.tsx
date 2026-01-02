@@ -20,7 +20,7 @@ const HeroSection = () => {
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
-          <div id="ai-assistant" className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-6 animate-fade-in">
+          <div id="ai-assistant" className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full text-sm font-medium mb-6 animate-fade-in shadow-soft border border-border/30" style={{ color: '#000ec3' }}>
             <Sparkles className="w-4 h-4" />
             AI-Powered Health Assistant
           </div>
