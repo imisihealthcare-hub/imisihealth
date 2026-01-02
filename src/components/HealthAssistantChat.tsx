@@ -271,15 +271,15 @@ const HealthAssistantChat = () => {
     <div className="max-w-2xl mx-auto">
       <div className="bg-card rounded-2xl shadow-elevated border border-border/50 overflow-hidden">
         {/* Chat Header */}
-        <div className="bg-primary/5 px-4 py-3 border-b border-border/50 flex items-center justify-between">
+        <div style={{ backgroundColor: '#000ec3' }} className="px-4 py-3 border-b border-border/50 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Bot className="w-5 h-5 text-primary" />
+            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+              <Bot className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h3 className="font-semibold text-secondary text-sm">imisi Health Assistant</h3>
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <h3 className="font-semibold text-white text-sm">imisi Health Assistant</h3>
+              <p className="text-xs text-white/80 flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
                 Online • Ready to help
               </p>
             </div>
@@ -291,7 +291,7 @@ const HealthAssistantChat = () => {
               variant="ghost"
               size="sm"
               onClick={handleSignOut}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-white/80 hover:text-white hover:bg-white/10"
             >
               <LogOut className="w-4 h-4 mr-2" />
               Sign out
@@ -301,7 +301,7 @@ const HealthAssistantChat = () => {
               variant="ghost"
               size="sm"
               onClick={() => navigate("/auth")}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-white/80 hover:text-white hover:bg-white/10"
             >
               <LogIn className="w-4 h-4 mr-2" />
               Sign in

@@ -138,8 +138,8 @@ const ProvidersSection = () => {
                 key={facility.name}
                 className="flex items-center gap-4 p-5 bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer group"
               >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <facility.icon className="w-6 h-6 text-primary" />
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#000ec3' }}>
+                  <facility.icon className="w-6 h-6 text-white" />
                 </div>
                 <div>
                   <h4 className="font-medium text-foreground">{facility.name}</h4>
@@ -165,8 +165,8 @@ const ProvidersSection = () => {
                 key={item.name}
                 className="flex flex-col items-center gap-3 p-5 bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer group text-center"
               >
-                <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center group-hover:bg-secondary/20 transition-colors">
-                  <item.icon className="w-6 h-6 text-secondary" />
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#000ec3' }}>
+                  <item.icon className="w-6 h-6 text-white" />
                 </div>
                 <div>
                   <h4 className="font-medium text-foreground text-sm">{item.name}</h4>
