@@ -93,7 +93,7 @@ const Header = () => {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-card backdrop-blur-lg border-b border-border/50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
@@ -112,7 +112,7 @@ const Header = () => {
                 <Link
                   key={link.label}
                   to={link.href}
-                  className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
+                  className="text-muted-foreground hover:text-foreground font-medium transition-colors"
                 >
                   {link.label}
                 </Link>
@@ -120,7 +120,7 @@ const Header = () => {
                 <button
                   key={link.label}
                   onClick={() => handleNavigation(link.href)}
-                  className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
+                  className="text-muted-foreground hover:text-foreground font-medium transition-colors"
                 >
                   {link.label}
                 </button>
@@ -129,7 +129,7 @@ const Header = () => {
             
             {/* Products Dropdown */}
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 text-gray-600 hover:text-gray-900 font-medium transition-colors outline-none">
+              <DropdownMenuTrigger className="flex items-center gap-1 text-muted-foreground hover:text-foreground font-medium transition-colors outline-none">
                 Products
                 <ChevronDown className="w-4 h-4" />
               </DropdownMenuTrigger>
@@ -187,7 +187,7 @@ const Header = () => {
           <div className="md:hidden flex items-center gap-2">
             <ThemeToggle />
             <button
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-700"
+              className="p-2 hover:bg-muted rounded-lg transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -197,14 +197,14 @@ const Header = () => {
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-gray-200 animate-slide-up bg-white">
+          <div className="md:hidden py-4 border-t border-border animate-slide-up">
             <nav className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 link.isRoute ? (
                   <Link
                     key={link.label}
                     to={link.href}
-                    className="px-4 py-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg font-medium transition-all"
+                    className="px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg font-medium transition-all"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {link.label}
@@ -213,7 +213,7 @@ const Header = () => {
                   <button
                     key={link.label}
                     onClick={() => handleNavigation(link.href)}
-                    className="px-4 py-3 text-left text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg font-medium transition-all"
+                    className="px-4 py-3 text-left text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg font-medium transition-all"
                   >
                     {link.label}
                   </button>
@@ -222,7 +222,7 @@ const Header = () => {
               
               {/* Products Section in Mobile */}
               <div className="px-4 py-3">
-                <p className="font-medium text-gray-900 mb-2">Products</p>
+                <p className="font-medium text-foreground mb-2">Products</p>
                 <div className="flex flex-col gap-1 pl-2">
                   {products.map((product) => (
                     <button
