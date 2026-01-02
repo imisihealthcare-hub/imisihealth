@@ -41,14 +41,14 @@ const services = [
 
 const ServicesSection = () => {
   return (
-    <section id="marketplace" className="py-20 md:py-28 bg-background">
+    <section id="marketplace" className="py-20 md:py-28 bg-white">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="inline-block px-4 py-1.5 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-4">
             Our Services
           </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: '#000ec3' }}>
             Complete Healthcare Solutions
           </h2>
           <p className="text-muted-foreground text-lg">

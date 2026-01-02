@@ -51,14 +51,14 @@ const productsAndServices = [
 
 const ProvidersSection = () => {
   return (
-    <section id="providers" className="py-20 md:py-28 bg-background">
+    <section id="providers" className="py-20 md:py-28 bg-white">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center mb-12">
           <span className="inline-block px-4 py-1.5 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-4">
             Real-Time Healthcare Marketplace
           </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: '#000ec3' }}>
             Find and Connect to Care—Fast
           </h2>
           <p className="text-muted-foreground text-lg mb-4 max-w-3xl mx-auto">
