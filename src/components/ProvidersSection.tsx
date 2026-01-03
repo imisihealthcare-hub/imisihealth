@@ -55,7 +55,7 @@ const ProvidersSection = () => {
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center mb-12">
-          <span className="inline-block px-4 py-1.5 bg-secondary/10 rounded-full text-secondary text-sm font-medium mb-4">
+          <span className="inline-block px-4 py-1.5 bg-secondary/10 dark:bg-white rounded-full text-secondary dark:text-[#000ec3] text-sm font-medium mb-4">
             Real-Time Healthcare Marketplace
           </span>
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
@@ -138,8 +138,8 @@ const ProvidersSection = () => {
                 key={facility.name}
                 className="flex items-center gap-4 p-5 bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer group"
               >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <facility.icon className="w-6 h-6 text-primary" />
+                <div className="w-12 h-12 rounded-xl bg-primary/10 dark:bg-[#000ec3] flex items-center justify-center group-hover:bg-primary/20 dark:group-hover:bg-[#000ec3]/90 transition-colors">
+                  <facility.icon className="w-6 h-6 text-primary dark:text-white" />
                 </div>
                 <div>
                   <h4 className="font-medium text-foreground">{facility.name}</h4>
@@ -165,8 +165,8 @@ const ProvidersSection = () => {
                 key={item.name}
                 className="flex flex-col items-center gap-3 p-5 bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer group text-center"
               >
-                <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center group-hover:bg-secondary/20 transition-colors">
-                  <item.icon className="w-6 h-6 text-secondary" />
+                <div className="w-12 h-12 rounded-xl bg-secondary/10 dark:bg-[#000ec3] flex items-center justify-center group-hover:bg-secondary/20 dark:group-hover:bg-[#000ec3]/90 transition-colors">
+                  <item.icon className="w-6 h-6 text-secondary dark:text-white" />
                 </div>
                 <div>
                   <h4 className="font-medium text-foreground text-sm">{item.name}</h4>

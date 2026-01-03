@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import ThemeToggle from "@/components/ThemeToggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -92,7 +93,7 @@ const Header = () => {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-card backdrop-blur-lg border-b border-border/50">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white backdrop-blur-lg border-b border-border/50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
@@ -156,25 +157,26 @@ const Header = () => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
+            <ThemeToggle />
             {user ? (
               <>
                 {isAdmin && (
-                  <Button variant="outline" size="sm" onClick={() => navigate("/admin")}>
+                  <Button variant="outline" size="sm" onClick={() => navigate("/admin")} className="dark:bg-[#000ec3] dark:text-white dark:border-[#000ec3] dark:hover:bg-[#000ec3]/90">
                     <Shield className="w-4 h-4 mr-2" />
                     Admin
                   </Button>
                 )}
-                <Button variant="ghost" size="sm" onClick={() => navigate("/profile")}>
+                <Button variant="ghost" size="sm" onClick={() => navigate("/profile")} className="dark:text-gray-700 dark:hover:bg-gray-100">
                   <User className="w-4 h-4 mr-2" />
                   My Profile
                 </Button>
               </>
             ) : (
               <>
-                <Button variant="ghost" size="sm" onClick={() => navigate("/patient-auth")}>
+                <Button variant="ghost" size="sm" onClick={() => navigate("/patient-auth")} className="dark:text-gray-700 dark:hover:bg-gray-100">
                   Sign In
                 </Button>
-                <Button variant="hero" size="sm" onClick={() => navigate("/patient-auth?signup=true")}>
+                <Button variant="hero" size="sm" onClick={() => navigate("/patient-auth?signup=true")} className="dark:bg-[#000ec3] dark:text-white dark:hover:bg-[#000ec3]/90">
                   Get Started
                 </Button>
               </>
