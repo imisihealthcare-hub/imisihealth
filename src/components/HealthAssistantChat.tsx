@@ -271,14 +271,14 @@ const HealthAssistantChat = () => {
     <div className="max-w-2xl mx-auto">
       <div className="bg-card rounded-2xl shadow-elevated border border-border/50 overflow-hidden">
         {/* Chat Header */}
-        <div className="bg-primary/5 px-4 py-3 border-b border-border/50 flex items-center justify-between">
+        <div className="bg-primary/5 dark:bg-[#000ec3] px-4 py-3 border-b border-border/50 dark:border-[#000ec3] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Bot className="w-5 h-5 text-primary" />
+            <div className="w-10 h-10 rounded-full bg-primary/10 dark:bg-white flex items-center justify-center">
+              <Bot className="w-5 h-5 text-primary dark:text-[#000ec3]" />
             </div>
             <div>
-              <h3 className="font-semibold text-secondary text-sm">imisi Health Assistant</h3>
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <h3 className="font-semibold text-secondary dark:text-white text-sm">imisi Health Assistant</h3>
+              <p className="text-xs text-muted-foreground dark:text-white/80 flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 Online • Ready to help
               </p>
@@ -291,7 +291,7 @@ const HealthAssistantChat = () => {
               variant="ghost"
               size="sm"
               onClick={handleSignOut}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground dark:text-white dark:hover:text-white/80 dark:hover:bg-white/10"
             >
               <LogOut className="w-4 h-4 mr-2" />
               Sign out
@@ -301,7 +301,7 @@ const HealthAssistantChat = () => {
               variant="ghost"
               size="sm"
               onClick={() => navigate("/auth")}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground dark:text-white dark:hover:text-white/80 dark:hover:bg-white/10"
             >
               <LogIn className="w-4 h-4 mr-2" />
               Sign in
