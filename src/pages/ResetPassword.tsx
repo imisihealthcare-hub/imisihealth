@@ -122,15 +122,15 @@ const ResetPassword = () => {
 
   if (success && step === 'request') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-primary/5 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-white via-secondary/20 to-primary/5 flex items-center justify-center p-4 dark:from-white dark:via-secondary/20 dark:to-primary/5">
         <div className="w-full max-w-md">
-          <div className="bg-card rounded-2xl shadow-elevated border border-border/50 p-8 text-center">
-            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+          <div className="bg-white rounded-2xl shadow-elevated border border-gray-200 p-8 text-center">
+            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
             
-            <h1 className="text-2xl font-bold text-foreground mb-2">Check Your Email</h1>
-            <p className="text-muted-foreground mb-6">
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Check Your Email</h1>
+            <p className="text-gray-500 mb-6">
               We've sent a password reset link to the email associated with your phone number. 
               Please check your inbox and follow the instructions.
             </p>
@@ -145,18 +145,18 @@ const ResetPassword = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-primary/5 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-white via-secondary/20 to-primary/5 flex items-center justify-center p-4 dark:from-white dark:via-secondary/20 dark:to-primary/5">
       <div className="w-full max-w-md">
         <Button
           variant="ghost"
           onClick={() => navigate(authPage)}
-          className="mb-6 text-muted-foreground hover:text-foreground"
+          className="mb-6 text-gray-500 hover:text-gray-900 dark:text-gray-500 dark:hover:text-gray-900"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to sign in
         </Button>
 
-        <div className="bg-card rounded-2xl shadow-elevated border border-border/50 p-8">
+        <div className="bg-white rounded-2xl shadow-elevated border border-gray-200 p-8">
           <div className="flex justify-center mb-8">
             <img 
               src={imisiAuthLogo} 
@@ -165,10 +165,10 @@ const ResetPassword = () => {
             />
           </div>
 
-          <h1 className="text-2xl font-bold text-center text-foreground mb-2">
+          <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">
             {step === 'request' ? 'Reset Password' : 'Create New Password'}
           </h1>
-          <p className="text-muted-foreground text-center mb-8">
+          <p className="text-gray-500 text-center mb-8">
             {step === 'request' 
               ? 'Enter your phone number to receive a reset link'
               : 'Enter your new password below'}

@@ -237,28 +237,28 @@ const Auth = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-primary/5 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-white via-secondary/20 to-primary/5 flex items-center justify-center p-4 dark:from-white dark:via-secondary/20 dark:to-primary/5">
       <div className="w-full max-w-md">
         <Button
           variant="ghost"
           onClick={() => navigate("/")}
-          className="mb-6 text-muted-foreground hover:text-foreground"
+          className="mb-6 text-gray-500 hover:text-gray-900 dark:text-gray-500 dark:hover:text-gray-900"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to home
         </Button>
 
-        <div className="bg-card rounded-2xl shadow-elevated border border-border/50 p-8">
+        <div className="bg-white rounded-2xl shadow-elevated border border-gray-200 p-8">
           <div className="flex items-center justify-center mb-8">
             <img src={imisiAuthLogo} alt="imisi Health" className="h-12 w-auto" />
           </div>
 
-          <h1 className="text-2xl font-bold text-center text-foreground mb-2">
+          <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">
             {isSignUp 
               ? step === 1 ? "Create Your Account" : "Next of Kin Information"
               : "Welcome, I'm imisi"}
           </h1>
-          <p className="text-muted-foreground text-center mb-8">
+          <p className="text-gray-500 text-center mb-8">
             {isSignUp
               ? step === 1 ? "Enter your personal information" : "In case of emergency"
               : "Your personal health assistant"}
