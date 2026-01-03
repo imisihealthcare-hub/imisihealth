@@ -9,11 +9,11 @@ const stats = [
 
 const StatsSection = () => {
   return (
-    <section className="py-16 md:py-20 bg-white relative overflow-hidden">
+    <section className="py-16 md:py-20 gradient-primary relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-0 left-0 w-40 h-40 bg-primary rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-60 h-60 bg-primary rounded-full blur-3xl" />
+        <div className="absolute top-0 left-0 w-40 h-40 bg-primary-foreground rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-0 w-60 h-60 bg-primary-foreground rounded-full blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
@@ -26,8 +26,6 @@ const StatsSection = () => {
               prefix={stat.prefix}
               label={stat.label}
               duration={2000}
-              valueClassName="text-4xl md:text-5xl font-bold mb-2 text-[#000ec3]"
-              labelClassName="font-medium text-[#000ec3]"
             />
           ))}
         </div>
