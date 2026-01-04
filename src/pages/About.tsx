@@ -396,11 +396,11 @@ const About = () => {
                 Invest in Africa's Healthcare Future
               </h2>
               <p className="text-primary-foreground/90 text-lg mb-4 max-w-2xl mx-auto">
-                Currently raising a Pre-Seed Round of $1M to scale our product and solutions across Africa serving 1M+ users and over 40K+ providers and facilities. 
+                We're currently raising a $1M Pre-Seed to scale our products and solutions across Africa serving 1M+ users and over 40K+ providers and facilities in the next 3 years. 
                 Join us in building Africa's first AI-powered healthcare operating system.
               </p>
               <p className="text-primary-foreground/80 text-sm mb-6">
-                Incubated by global labs and incubators.
+                Incubated and mentored by:
               </p>
               
               {/* Incubator Logos Marquee */}
