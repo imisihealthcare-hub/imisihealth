@@ -149,7 +149,7 @@ const Header = () => {
             
             {/* Solutions Dropdown */}
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 text-muted-foreground hover:text-foreground dark:text-gray-600 dark:hover:text-gray-900 font-medium transition-colors outline-none">
+              <DropdownMenuTrigger className="flex items-center gap-1 text-muted-foreground hover:text-foreground font-medium transition-colors outline-none">
                 Solutions
                 <ChevronDown className="w-4 h-4" />
               </DropdownMenuTrigger>
