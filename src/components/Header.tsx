@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck } from "lucide-react";
+import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const products = [
+const solutions = [
   { 
     label: "imisi", 
     description: "Personal health assistant to understand your health and access verified care faster",
@@ -27,6 +27,20 @@ const products = [
     href: "#", 
     icon: ShieldCheck,
     iconBg: "bg-emerald-500"
+  },
+  { 
+    label: "imisiPay", 
+    description: "Unified payment system for healthcare services, insurance, and prescriptions",
+    href: "#", 
+    icon: CreditCard,
+    iconBg: "bg-amber-500"
+  },
+  { 
+    label: "imisiRecord", 
+    description: "Secure digital health record for storing and sharing medical history across providers",
+    href: "#", 
+    icon: FileHeart,
+    iconBg: "bg-rose-500"
   },
 ];
 
@@ -133,25 +147,25 @@ const Header = () => {
               )
             ))}
             
-            {/* Products Dropdown */}
+            {/* Solutions Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-1 text-muted-foreground hover:text-foreground font-medium transition-colors outline-none">
-                Products
+                Solutions
                 <ChevronDown className="w-4 h-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="center" className="w-80 p-2">
-                {products.map((product) => (
+                {solutions.map((solution) => (
                   <DropdownMenuItem
-                    key={product.label}
-                    onClick={() => handleNavigation(product.href)}
+                    key={solution.label}
+                    onClick={() => handleNavigation(solution.href)}
                     className="cursor-pointer p-3 flex items-start gap-3 rounded-lg hover:bg-muted focus:bg-muted"
                   >
-                    <div className={`${product.iconBg} p-2 rounded-lg flex-shrink-0`}>
-                      <product.icon className="w-5 h-5 text-white" />
+                    <div className={`${solution.iconBg} p-2 rounded-lg flex-shrink-0`}>
+                      <solution.icon className="w-5 h-5 text-white" />
                     </div>
                     <div className="flex flex-col gap-1">
-                      <span className="font-semibold text-foreground">{product.label}</span>
-                      <span className="text-xs text-muted-foreground leading-relaxed">{product.description}</span>
+                      <span className="font-semibold text-foreground">{solution.label}</span>
+                      <span className="text-xs text-muted-foreground leading-relaxed">{solution.description}</span>
                     </div>
                   </DropdownMenuItem>
                 ))}
@@ -224,22 +238,22 @@ const Header = () => {
                 )
               ))}
               
-              {/* Products Section in Mobile */}
+              {/* Solutions Section in Mobile */}
               <div className="px-4 py-3">
-                <p className="font-medium text-foreground mb-3">Products</p>
+                <p className="font-medium text-foreground mb-3">Solutions</p>
                 <div className="flex flex-col gap-2 pl-2">
-                  {products.map((product) => (
+                  {solutions.map((solution) => (
                     <button
-                      key={product.label}
-                      onClick={() => handleNavigation(product.href)}
+                      key={solution.label}
+                      onClick={() => handleNavigation(solution.href)}
                       className="py-3 px-3 text-left rounded-lg transition-all flex items-start gap-3 hover:bg-muted"
                     >
-                      <div className={`${product.iconBg} p-2 rounded-lg flex-shrink-0`}>
-                        <product.icon className="w-5 h-5 text-white" />
+                      <div className={`${solution.iconBg} p-2 rounded-lg flex-shrink-0`}>
+                        <solution.icon className="w-5 h-5 text-white" />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <span className="font-semibold text-foreground">{product.label}</span>
-                        <span className="text-xs text-muted-foreground leading-relaxed">{product.description}</span>
+                        <span className="font-semibold text-foreground">{solution.label}</span>
+                        <span className="text-xs text-muted-foreground leading-relaxed">{solution.description}</span>
                       </div>
                     </button>
                   ))}
