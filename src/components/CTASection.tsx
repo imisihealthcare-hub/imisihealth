@@ -26,7 +26,7 @@ const CTASection = () => {
           </h2>
           
           <p className="text-lg text-muted-foreground mb-10 max-w-xl mx-auto">
-            Join thousands of patients who have found better, faster healthcare through imisi Health. Your journey to wellness starts now.
+            Join our growing number of patients who have found better, faster healthcare through imisi Health. Your journey to wellness starts now.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
