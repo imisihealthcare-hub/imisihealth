@@ -399,9 +399,55 @@ const About = () => {
                 Currently raising a Pre-Seed Round of $1M to scale our product and solutions across Africa serving 1M+ users and over 40K+ providers and facilities. 
                 Join us in building Africa's first AI-powered healthcare operating system.
               </p>
-              <p className="text-primary-foreground/80 text-sm mb-8">
+              <p className="text-primary-foreground/80 text-sm mb-6">
                 Incubated by global labs and incubators.
               </p>
+              
+              {/* Incubator Logos Marquee */}
+              <div className="relative overflow-hidden mb-8 py-4">
+                <div className="flex animate-marquee gap-12 items-center">
+                  {[...Array(2)].map((_, setIndex) => (
+                    <div key={setIndex} className="flex gap-12 items-center shrink-0">
+                      <img 
+                        src="/incubators/bridge-for-billions.svg" 
+                        alt="Bridge for Billions" 
+                        className="h-10 md:h-12 w-auto object-contain brightness-0 invert opacity-90"
+                      />
+                      <img 
+                        src="/incubators/ventures-platform.png" 
+                        alt="Ventures Platform" 
+                        className="h-10 md:h-12 w-auto object-contain brightness-0 invert opacity-90"
+                      />
+                      <img 
+                        src="/incubators/techcabal.png" 
+                        alt="TechCabal" 
+                        className="h-8 md:h-10 w-auto object-contain brightness-0 invert opacity-90"
+                      />
+                      <img 
+                        src="/incubators/insead-ai-venture-lab.jpeg" 
+                        alt="INSEAD AI Venture Lab" 
+                        className="h-10 md:h-12 w-auto object-contain brightness-0 invert opacity-90"
+                      />
+                      <img 
+                        src="/incubators/vc4a.png" 
+                        alt="VC4A" 
+                        className="h-10 md:h-12 w-auto object-contain brightness-0 invert opacity-90"
+                      />
+                      <img 
+                        src="/incubators/cv-labs.png" 
+                        alt="CV Labs" 
+                        className="h-10 md:h-12 w-auto object-contain brightness-0 invert opacity-90"
+                      />
+                      <img 
+                        src="/incubators/lisk.jpeg" 
+                        alt="Lisk" 
+                        className="h-10 md:h-12 w-auto object-contain brightness-0 invert opacity-90"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
               <a 
                 href="/documents/imisi-health-thesis-2026.pdf" 
                 download="imisi-HealthCARE-Startup-Thesis-2026.pdf"
