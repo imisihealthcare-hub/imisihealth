@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User, Shield } from "lucide-react";
+import { Menu, X, ChevronDown, User, Shield, MessageCircle, ShieldCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
@@ -14,14 +14,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const products = [
-  { label: "imisi", href: "/#ai-assistant", comingSoon: false },
-  { label: "xPA", href: "#", comingSoon: true },
-  { label: "DiagnO", href: "#", comingSoon: true },
-  { label: "Pharma", href: "#", comingSoon: true },
-  { label: "Wella", href: "#", comingSoon: true },
-  { label: "xR", href: "#", comingSoon: true },
-  { label: "Tour", href: "#", comingSoon: true },
-  { label: "Trackr", href: "#", comingSoon: true },
+  { 
+    label: "imisi", 
+    description: "Personal health assistant to understand your health and access verified care faster",
+    href: "/#ai-assistant", 
+    icon: MessageCircle,
+    iconBg: "bg-[#000ec3]"
+  },
+  { 
+    label: "Confam Health", 
+    description: "Micro-health insurance plan for the informal sector with interest-free credit facility",
+    href: "#", 
+    icon: ShieldCheck,
+    iconBg: "bg-emerald-500"
+  },
 ];
 
 const Header = () => {
@@ -133,22 +139,20 @@ const Header = () => {
                 Products
                 <ChevronDown className="w-4 h-4" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="center" className="w-48">
+              <DropdownMenuContent align="center" className="w-80 p-2">
                 {products.map((product) => (
                   <DropdownMenuItem
                     key={product.label}
-                    onClick={() => !product.comingSoon && handleNavigation(product.href)}
-                    className={product.comingSoon ? "opacity-60 cursor-default" : "cursor-pointer"}
-                    disabled={product.comingSoon}
+                    onClick={() => handleNavigation(product.href)}
+                    className="cursor-pointer p-3 flex items-start gap-3 rounded-lg hover:bg-muted focus:bg-muted"
                   >
-                    <span className="flex items-center justify-between w-full">
-                      {product.label}
-                      {product.comingSoon && (
-                        <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">
-                          Soon
-                        </span>
-                      )}
-                    </span>
+                    <div className={`${product.iconBg} p-2 rounded-lg flex-shrink-0`}>
+                      <product.icon className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="font-semibold text-foreground">{product.label}</span>
+                      <span className="text-xs text-muted-foreground leading-relaxed">{product.description}</span>
+                    </div>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -222,25 +226,21 @@ const Header = () => {
               
               {/* Products Section in Mobile */}
               <div className="px-4 py-3">
-                <p className="font-medium text-foreground mb-2">Products</p>
-                <div className="flex flex-col gap-1 pl-2">
+                <p className="font-medium text-foreground mb-3">Products</p>
+                <div className="flex flex-col gap-2 pl-2">
                   {products.map((product) => (
                     <button
                       key={product.label}
-                      onClick={() => !product.comingSoon && handleNavigation(product.href)}
-                      disabled={product.comingSoon}
-                      className={`py-2 text-left text-sm rounded-lg transition-all flex items-center justify-between ${
-                        product.comingSoon 
-                          ? "text-muted-foreground/60 cursor-default" 
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
+                      onClick={() => handleNavigation(product.href)}
+                      className="py-3 px-3 text-left rounded-lg transition-all flex items-start gap-3 hover:bg-muted"
                     >
-                      {product.label}
-                      {product.comingSoon && (
-                        <span className="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">
-                          Soon
-                        </span>
-                      )}
+                      <div className={`${product.iconBg} p-2 rounded-lg flex-shrink-0`}>
+                        <product.icon className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <span className="font-semibold text-foreground">{product.label}</span>
+                        <span className="text-xs text-muted-foreground leading-relaxed">{product.description}</span>
+                      </div>
                     </button>
                   ))}
                 </div>
