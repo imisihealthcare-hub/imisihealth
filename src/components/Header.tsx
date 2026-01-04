@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User, Shield, MessageCircle, ShieldCheck } from "lucide-react";
+import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
@@ -18,7 +18,7 @@ const products = [
     label: "imisi", 
     description: "Personal health assistant to understand your health and access verified care faster",
     href: "/#ai-assistant", 
-    icon: MessageCircle,
+    icon: Bot,
     iconBg: "bg-[#000ec3]"
   },
   { 
