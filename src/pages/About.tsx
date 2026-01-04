@@ -396,15 +396,15 @@ const About = () => {
                 Invest in Africa's Healthcare Future
               </h2>
               <p className="text-primary-foreground/90 text-lg mb-4 max-w-2xl mx-auto">
-                Currently raising an Angel Round of $200,000 to pilot our solution in Port Harcourt, Nigeria. 
+                Currently raising a Pre-Seed Round of $1M to scale our product and solutions across Africa serving 1M+ users and over 40K+ providers and facilities. 
                 Join us in building Africa's first AI-powered healthcare operating system.
               </p>
               <p className="text-primary-foreground/80 text-sm mb-8">
-                Incubated by CV VC and Lisk • AWS Activate Partner • $70K Initial Investment Secured
+                Incubated by global labs and incubators.
               </p>
               <a 
-                href="/documents/imisi-healthcare-thesis-2025.pdf" 
-                download="imisi-HealthCARE-Startup-Thesis-2025.pdf"
+                href="/documents/imisi-health-thesis-2026.pdf" 
+                download="imisi-HealthCARE-Startup-Thesis-2026.pdf"
               >
                 <Button 
                   size="xl" 
