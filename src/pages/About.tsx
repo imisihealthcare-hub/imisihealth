@@ -340,12 +340,12 @@ const About = () => {
                   className={`bg-card rounded-2xl p-6 shadow-soft hover:shadow-card transition-all duration-300 border border-border hover:border-primary/30 group relative ${product.comingSoon ? 'opacity-80' : ''}`}
                 >
                   {product.comingSoon && (
-                    <span className="absolute top-3 right-3 bg-white text-[#000ec3] text-xs font-medium px-2 py-1 rounded-full shadow-sm">
+                    <span className="absolute top-3 right-3 bg-secondary/20 text-secondary text-xs font-medium px-2 py-1 rounded-full">
                       Coming Soon
                     </span>
                   )}
                   {!product.comingSoon && (
-                    <span className="absolute top-3 right-3 bg-white text-[#000ec3] text-xs font-medium px-2 py-1 rounded-full shadow-sm">
+                    <span className="absolute top-3 right-3 bg-primary/20 text-primary text-xs font-medium px-2 py-1 rounded-full">
                       Live
                     </span>
                   )}
