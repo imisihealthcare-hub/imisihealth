@@ -12,19 +12,22 @@ interface Message {
   content: string;
 }
 
-const initialMessage: Message = {
+const getInitialMessage = (name?: string): Message => ({
   id: "1",
   role: "assistant",
-  content: "Hi! I'm imisi, your personal health assistant. Tell me how you're feeling or what health concerns you have, and I'll help you understand your symptoms and connect you with the right care.",
-};
+  content: name 
+    ? `Welcome back, ${name}! I'm imisi, your personal health assistant. How can I help you today?`
+    : "Hi! I'm imisi, your personal health assistant. Tell me how you're feeling or what health concerns you have, and I'll help you understand your symptoms and connect you with the right care.",
+});
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/health-assistant`;
 
 const HealthAssistantChat = () => {
-  const [messages, setMessages] = useState<Message[]>([initialMessage]);
+  const [messages, setMessages] = useState<Message[]>([getInitialMessage()]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+  const [patientName, setPatientName] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -39,43 +42,55 @@ const HealthAssistantChat = () => {
     scrollToBottom();
   }, [messages]);
 
-  // Load chat history when user is authenticated
+  // Load patient profile and chat history when user is authenticated
   useEffect(() => {
-    const loadChatHistory = async () => {
+    const loadPatientDataAndHistory = async () => {
       if (!user) {
-        setMessages([initialMessage]);
+        setPatientName(null);
+        setMessages([getInitialMessage()]);
         setIsLoadingHistory(false);
         return;
       }
 
       try {
-        const { data, error } = await supabase
+        // Fetch patient profile for personalized greeting
+        const { data: patientData } = await supabase
+          .from("patients")
+          .select("full_name")
+          .eq("user_id", user.id)
+          .single();
+
+        const name = patientData?.full_name || null;
+        setPatientName(name);
+
+        // Fetch chat history
+        const { data: chatData, error: chatError } = await supabase
           .from("chat_messages")
           .select("id, role, content, created_at")
           .eq("user_id", user.id)
           .order("created_at", { ascending: true });
 
-        if (error) throw error;
+        if (chatError) throw chatError;
 
-        if (data && data.length > 0) {
-          const loadedMessages: Message[] = data.map((msg) => ({
+        if (chatData && chatData.length > 0) {
+          const loadedMessages: Message[] = chatData.map((msg) => ({
             id: msg.id,
             role: msg.role as "user" | "assistant",
             content: msg.content,
           }));
-          setMessages([initialMessage, ...loadedMessages]);
+          setMessages([getInitialMessage(name || undefined), ...loadedMessages]);
         } else {
-          setMessages([initialMessage]);
+          setMessages([getInitialMessage(name || undefined)]);
         }
       } catch (error) {
-        console.error("Error loading chat history:", error);
-        setMessages([initialMessage]);
+        console.error("Error loading patient data:", error);
+        setMessages([getInitialMessage()]);
       } finally {
         setIsLoadingHistory(false);
       }
     };
 
-    loadChatHistory();
+    loadPatientDataAndHistory();
   }, [user]);
 
   // Save message to database
@@ -253,7 +268,8 @@ const HealthAssistantChat = () => {
 
   const handleSignOut = async () => {
     await signOut();
-    setMessages([initialMessage]);
+    setPatientName(null);
+    setMessages([getInitialMessage()]);
     toast({
       title: "Signed out",
       description: "Your chat history has been saved.",
