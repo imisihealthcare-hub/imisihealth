@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Lock, ArrowLeft, Loader2, CheckCircle, Phone } from "lucide-react";
+import { Lock, ArrowLeft, Loader2, CheckCircle, Mail } from "lucide-react";
 import imisiAuthLogo from "@/assets/imisi-auth-logo.jpg";
 import { z } from "zod";
 
-const emailSchema = z.string().email("Please enter a valid email");
+const emailSchema = z.string().email("Please enter a valid email address");
 const passwordSchema = z.string().min(6, "Password must be at least 6 characters");
 
 const ResetPassword = () => {
@@ -18,7 +18,7 @@ const ResetPassword = () => {
   
   const [step, setStep] = useState<'request' | 'update'>('request');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -42,17 +42,15 @@ const ResetPassword = () => {
     e.preventDefault();
     setError("");
     
-    if (!phoneNumber || phoneNumber.length < 10) {
-      setError("Please enter a valid phone number");
+    const emailResult = emailSchema.safeParse(email);
+    if (!emailResult.success) {
+      setError(emailResult.error.errors[0].message);
       return;
     }
     
     setIsSubmitting(true);
     
     try {
-      const domain = userType === 'provider' ? 'provider.imisihealth.com' : 'patient.imisihealth.com';
-      const email = `${phoneNumber.replace(/\D/g, '')}@${domain}`;
-      
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password?type=${userType}`,
       });
@@ -119,6 +117,7 @@ const ResetPassword = () => {
   };
 
   const authPage = userType === 'provider' ? '/provider-auth' : '/patient-auth';
+  const accentColor = userType === 'provider' ? 'bg-secondary hover:bg-secondary/90' : '';
 
   if (success && step === 'request') {
     return (
@@ -131,13 +130,24 @@ const ResetPassword = () => {
             
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Check Your Email</h1>
             <p className="text-gray-500 mb-6">
-              We've sent a password reset link to the email associated with your phone number. 
+              We've sent a password reset link to <strong>{email}</strong>. 
               Please check your inbox and follow the instructions.
             </p>
             
             <Button variant="outline" onClick={() => navigate(authPage)} className="w-full">
               Back to Sign In
             </Button>
+            
+            <button
+              type="button"
+              onClick={() => {
+                setSuccess(false);
+                setEmail("");
+              }}
+              className="mt-4 text-sm text-muted-foreground hover:text-foreground"
+            >
+              Didn't receive it? Try again
+            </button>
           </div>
         </div>
       </div>
@@ -170,22 +180,22 @@ const ResetPassword = () => {
           </h1>
           <p className="text-gray-500 text-center mb-8">
             {step === 'request' 
-              ? 'Enter your phone number to receive a reset link'
+              ? 'Enter your email address to receive a reset link'
               : 'Enter your new password below'}
           </p>
 
           {step === 'request' ? (
             <form onSubmit={handleRequestReset} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <Label htmlFor="email">Email Address</Label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    id="phoneNumber"
-                    type="tel"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="Enter your registered phone number"
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your registered email address"
                     className="pl-10"
                     disabled={isSubmitting}
                   />
@@ -196,7 +206,7 @@ const ResetPassword = () => {
               <Button
                 type="submit"
                 variant="hero"
-                className={`w-full h-12 ${userType === 'provider' ? 'bg-secondary hover:bg-secondary/90' : ''}`}
+                className={`w-full h-12 ${accentColor}`}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -247,7 +257,7 @@ const ResetPassword = () => {
               <Button
                 type="submit"
                 variant="hero"
-                className={`w-full h-12 ${userType === 'provider' ? 'bg-secondary hover:bg-secondary/90' : ''}`}
+                className={`w-full h-12 ${accentColor}`}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
