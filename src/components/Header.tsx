@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart } from "lucide-react";
+import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
@@ -47,30 +47,42 @@ const solutions = [
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isProvider, setIsProvider] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
   useEffect(() => {
-    const checkAdminStatus = async () => {
+    const checkUserStatus = async () => {
       if (!user) {
         setIsAdmin(false);
+        setIsProvider(false);
         return;
       }
 
-      const { data, error } = await supabase.rpc('has_role', {
+      // Check admin status
+      const { data: adminData, error: adminError } = await supabase.rpc('has_role', {
         _user_id: user.id,
         _role: 'admin'
       });
 
-      if (!error && data === true) {
+      if (!adminError && adminData === true) {
         setIsAdmin(true);
       } else {
         setIsAdmin(false);
       }
+
+      // Check provider status
+      const { data: providerData } = await supabase
+        .from('providers')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      setIsProvider(!!providerData);
     };
 
-    checkAdminStatus();
+    checkUserStatus();
   }, [user]);
 
   const handleNavigation = (href: string) => {
@@ -184,6 +196,12 @@ const Header = () => {
                     Admin
                   </Button>
                 )}
+                {isProvider && (
+                  <Button variant="outline" size="sm" onClick={() => navigate("/provider-dashboard")} className="dark:bg-secondary dark:text-white dark:border-secondary dark:hover:bg-secondary/90">
+                    <Building2 className="w-4 h-4 mr-2" />
+                    Dashboard
+                  </Button>
+                )}
                 <Button variant="ghost" size="sm" onClick={() => navigate("/profile")} className="dark:text-gray-700 dark:hover:bg-gray-100">
                   <User className="w-4 h-4 mr-2" />
                   My Profile
@@ -267,6 +285,12 @@ const Header = () => {
                       <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/admin"); }}>
                         <Shield className="w-4 h-4 mr-2" />
                         Admin Dashboard
+                      </Button>
+                    )}
+                    {isProvider && (
+                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/provider-dashboard"); }}>
+                        <Building2 className="w-4 h-4 mr-2" />
+                        Provider Dashboard
                       </Button>
                     )}
                     <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>
