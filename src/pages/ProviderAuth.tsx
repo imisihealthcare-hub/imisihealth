@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Phone, Lock, User, ArrowLeft, Loader2, MapPin, Upload } from "lucide-react";
+import { Mail, Lock, User, ArrowLeft, Loader2, MapPin, Upload, Phone } from "lucide-react";
 import imisiAuthLogo from "@/assets/imisi-auth-logo.jpg";
 import { z } from "zod";
 import {
@@ -27,7 +27,7 @@ const providerTypes = [
 ];
 
 const signUpSchema = z.object({
-  nin: z.string().min(11, "NIN must be 11 characters").max(11, "NIN must be 11 characters"),
+  email: z.string().email("Please enter a valid email address"),
   fullName: z.string().min(2, "Name must be at least 2 characters"),
   address: z.string().min(5, "Please enter a valid address"),
   phoneNumber: z.string().min(10, "Please enter a valid phone number"),
@@ -36,7 +36,7 @@ const signUpSchema = z.object({
 });
 
 const signInSchema = z.object({
-  phoneNumber: z.string().min(10, "Please enter a valid phone number"),
+  email: z.string().email("Please enter a valid email address"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -46,7 +46,7 @@ const ProviderAuth = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Personal info
-  const [nin, setNin] = useState("");
+  const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [address, setAddress] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -86,7 +86,7 @@ const ProviderAuth = () => {
 
   const validateStep1 = () => {
     if (!isSignUp) {
-      const result = signInSchema.safeParse({ phoneNumber, password });
+      const result = signInSchema.safeParse({ email, password });
       if (!result.success) {
         const fieldErrors: Record<string, string> = {};
         result.error.errors.forEach((err) => {
@@ -99,13 +99,13 @@ const ProviderAuth = () => {
       }
     } else {
       const partialSchema = z.object({
-        nin: z.string().min(11, "NIN must be 11 characters").max(11, "NIN must be 11 characters"),
+        email: z.string().email("Please enter a valid email address"),
         fullName: z.string().min(2, "Name must be at least 2 characters"),
         address: z.string().min(5, "Please enter a valid address"),
         phoneNumber: z.string().min(10, "Please enter a valid phone number"),
         password: z.string().min(6, "Password must be at least 6 characters"),
       });
-      const result = partialSchema.safeParse({ nin, fullName, address, phoneNumber, password });
+      const result = partialSchema.safeParse({ email, fullName, address, phoneNumber, password });
       if (!result.success) {
         const fieldErrors: Record<string, string> = {};
         result.error.errors.forEach((err) => {
@@ -190,8 +190,6 @@ const ProviderAuth = () => {
 
     try {
       if (isSignUp) {
-        const email = `${phoneNumber.replace(/\D/g, '')}@provider.imisihealth.com`;
-        
         const { data: authData, error: authError } = await supabase.auth.signUp({
           email,
           password,
@@ -209,7 +207,7 @@ const ProviderAuth = () => {
           if (authError.message.includes("already registered")) {
             toast({
               title: "Account exists",
-              description: "This phone number is already registered. Please sign in instead.",
+              description: "This email is already registered. Please sign in instead.",
               variant: "destructive",
             });
           } else {
@@ -232,7 +230,7 @@ const ProviderAuth = () => {
           // Insert provider profile with correct enum type
           const { error: profileError } = await supabase.from('providers').insert({
             user_id: authData.user.id,
-            nin,
+            nin: '',
             full_name: fullName,
             address,
             phone_number: phoneNumber,
@@ -255,7 +253,6 @@ const ProviderAuth = () => {
           });
         }
       } else {
-        const email = `${phoneNumber.replace(/\D/g, '')}@provider.imisihealth.com`;
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -263,7 +260,7 @@ const ProviderAuth = () => {
         if (error) {
           toast({
             title: "Sign in failed",
-            description: "Invalid phone number or password. Please try again.",
+            description: "Invalid email or password. Please try again.",
             variant: "destructive",
           });
         }
@@ -321,20 +318,6 @@ const ProviderAuth = () => {
             {isSignUp && step === 1 && (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="nin">National Identification Number (NIN)</Label>
-                  <Input
-                    id="nin"
-                    type="text"
-                    value={nin}
-                    onChange={(e) => setNin(e.target.value)}
-                    placeholder="Enter your 11-digit NIN"
-                    maxLength={11}
-                    disabled={isSubmitting}
-                  />
-                  {errors.nin && <p className="text-sm text-destructive">{errors.nin}</p>}
-                </div>
-
-                <div className="space-y-2">
                   <Label htmlFor="fullName">Full Name / Organization Name</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -367,11 +350,7 @@ const ProviderAuth = () => {
                   </div>
                   {errors.address && <p className="text-sm text-destructive">{errors.address}</p>}
                 </div>
-              </>
-            )}
 
-            {(!isSignUp || step === 1) && (
-              <>
                 <div className="space-y-2">
                   <Label htmlFor="phoneNumber">Phone Number</Label>
                   <div className="relative">
@@ -387,6 +366,27 @@ const ProviderAuth = () => {
                     />
                   </div>
                   {errors.phoneNumber && <p className="text-sm text-destructive">{errors.phoneNumber}</p>}
+                </div>
+              </>
+            )}
+
+            {(!isSignUp || step === 1) && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email address"
+                      className="pl-10"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                  {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
                 </div>
 
                 <div className="space-y-2">
