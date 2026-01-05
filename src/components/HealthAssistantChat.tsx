@@ -408,17 +408,17 @@ const HealthAssistantChat = () => {
         {/* Sign in prompt for guests */}
         {!user && !isLoadingHistory && (
           <div className="px-4 pb-2">
-          <div className="bg-primary/5 rounded-lg p-3 flex items-center justify-between">
+            <div className="bg-primary/5 rounded-lg p-3 flex items-center justify-between">
               <p className="text-xs text-muted-foreground">
-                Sign up to save your chat history
+                Sign in to save your chat history
               </p>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate("/patient-auth?signup=true")}
+                onClick={() => navigate("/auth")}
                 className="text-xs h-7"
               >
-                Sign up
+                Sign in
               </Button>
             </div>
           </div>
