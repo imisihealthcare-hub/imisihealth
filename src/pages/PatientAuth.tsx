@@ -13,6 +13,7 @@ const signUpSchema = z.object({
   fullName: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
   phoneNumber: z.string().min(10, "Please enter a valid phone number"),
+  address: z.string().min(5, "Please enter a valid address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   nokFullName: z.string().min(2, "Next of kin name must be at least 2 characters"),
   nokAddress: z.string().min(5, "Please enter a valid address"),
@@ -35,6 +36,7 @@ const PatientAuth = () => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [address, setAddress] = useState("");
   const [password, setPassword] = useState("");
   
   // Next of kin
@@ -87,9 +89,10 @@ const PatientAuth = () => {
         fullName: z.string().min(2, "Name must be at least 2 characters"),
         email: z.string().email("Please enter a valid email address"),
         phoneNumber: z.string().min(10, "Please enter a valid phone number"),
+        address: z.string().min(5, "Please enter a valid address"),
         password: z.string().min(6, "Password must be at least 6 characters"),
       });
-      const result = partialSchema.safeParse({ fullName, email, phoneNumber, password });
+      const result = partialSchema.safeParse({ fullName, email, phoneNumber, address, password });
       if (!result.success) {
         const fieldErrors: Record<string, string> = {};
         result.error.errors.forEach((err) => {
@@ -186,6 +189,7 @@ const PatientAuth = () => {
             user_id: authData.user.id,
             full_name: fullName,
             phone_number: phoneNumber,
+            address: address,
             nok_full_name: nokFullName,
             nok_address: nokAddress,
             nok_phone_number: nokPhoneNumber,
@@ -340,6 +344,23 @@ const PatientAuth = () => {
                     />
                   </div>
                   {errors.phoneNumber && <p className="text-sm text-destructive">{errors.phoneNumber}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="address">Address</Label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      id="address"
+                      type="text"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="Enter your address"
+                      className="pl-10"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                  {errors.address && <p className="text-sm text-destructive">{errors.address}</p>}
                 </div>
 
                 <div className="space-y-2">
