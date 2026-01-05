@@ -285,8 +285,8 @@ const HealthAssistantChat = () => {
             </div>
           </div>
           
-          {/* Auth button */}
-          {user ? (
+          {/* Sign out button - only shown when logged in */}
+          {user && (
             <Button
               variant="ghost"
               size="sm"
@@ -295,16 +295,6 @@ const HealthAssistantChat = () => {
             >
               <LogOut className="w-4 h-4 mr-2" />
               Sign out
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate("/auth")}
-              className="text-muted-foreground hover:text-foreground dark:text-white dark:hover:text-white/80 dark:hover:bg-white/10"
-            >
-              <LogIn className="w-4 h-4 mr-2" />
-              Sign in
             </Button>
           )}
         </div>
