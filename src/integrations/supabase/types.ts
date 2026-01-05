@@ -40,11 +40,11 @@ export type Database = {
       }
       patients: {
         Row: {
-          address: string
+          address: string | null
           created_at: string
           full_name: string
           id: string
-          nin: string
+          nin: string | null
           nok_address: string
           nok_full_name: string
           nok_phone_number: string
@@ -53,11 +53,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          address: string
+          address?: string | null
           created_at?: string
           full_name: string
           id?: string
-          nin: string
+          nin?: string | null
           nok_address: string
           nok_full_name: string
           nok_phone_number: string
@@ -66,11 +66,11 @@ export type Database = {
           user_id: string
         }
         Update: {
-          address?: string
+          address?: string | null
           created_at?: string
           full_name?: string
           id?: string
-          nin?: string
+          nin?: string | null
           nok_address?: string
           nok_full_name?: string
           nok_phone_number?: string
