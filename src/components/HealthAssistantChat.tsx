@@ -415,10 +415,10 @@ const HealthAssistantChat = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate("/patient-auth?signup=true")}
+                onClick={() => navigate("/auth")}
                 className="text-xs h-7"
               >
-                Create account
+                Sign in
               </Button>
             </div>
           </div>
