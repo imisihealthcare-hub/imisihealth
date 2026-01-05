@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Send, Bot, User, LogIn, LogOut } from "lucide-react";
+import { Sparkles, Send, Bot, User, LogIn, LogOut, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -58,7 +58,7 @@ const HealthAssistantChat = () => {
           .from("patients")
           .select("full_name")
           .eq("user_id", user.id)
-          .single();
+          .maybeSingle();
 
         const name = patientData?.full_name || null;
         setPatientName(name);
@@ -276,6 +276,14 @@ const HealthAssistantChat = () => {
     });
   };
 
+  const handleClearChat = () => {
+    setMessages([getInitialMessage(patientName || undefined)]);
+    toast({
+      title: "Chat cleared",
+      description: "Starting a fresh conversation. Your history is still saved.",
+    });
+  };
+
   const quickPrompts = [
     "I have a headache",
     "Find a doctor near me",
@@ -301,18 +309,31 @@ const HealthAssistantChat = () => {
             </div>
           </div>
           
-          {/* Sign out button - only shown when logged in */}
-          {user && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSignOut}
-              className="text-muted-foreground hover:text-foreground dark:text-white dark:hover:text-white/80 dark:hover:bg-white/10"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Sign out
-            </Button>
-          )}
+          {/* Header actions */}
+          <div className="flex items-center gap-1">
+            {messages.length > 1 && !isLoadingHistory && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleClearChat}
+                className="text-muted-foreground hover:text-foreground dark:text-white dark:hover:text-white/80 dark:hover:bg-white/10"
+                title="Start new conversation"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+            )}
+            {user && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                className="text-muted-foreground hover:text-foreground dark:text-white dark:hover:text-white/80 dark:hover:bg-white/10"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Sign out
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Messages Area */}
