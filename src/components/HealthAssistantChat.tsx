@@ -415,7 +415,7 @@ const HealthAssistantChat = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate("/auth")}
+                onClick={() => navigate("/patient-auth")}
                 className="text-xs h-7"
               >
                 Sign in
