@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2 } from "lucide-react";
+import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2, Calendar } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
@@ -48,6 +48,7 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isProvider, setIsProvider] = useState(false);
+  const [isPatient, setIsPatient] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -57,6 +58,7 @@ const Header = () => {
       if (!user) {
         setIsAdmin(false);
         setIsProvider(false);
+        setIsPatient(false);
         return;
       }
 
@@ -80,6 +82,15 @@ const Header = () => {
         .maybeSingle();
 
       setIsProvider(!!providerData);
+
+      // Check patient status
+      const { data: patientData } = await supabase
+        .from('patients')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      setIsPatient(!!patientData);
     };
 
     checkUserStatus();
@@ -202,6 +213,12 @@ const Header = () => {
                     Dashboard
                   </Button>
                 )}
+                {isPatient && (
+                  <Button variant="outline" size="sm" onClick={() => navigate("/appointments")} className="dark:bg-primary dark:text-white dark:border-primary dark:hover:bg-primary/90">
+                    <Calendar className="w-4 h-4 mr-2" />
+                    Appointments
+                  </Button>
+                )}
                 <Button variant="ghost" size="sm" onClick={() => navigate("/profile")} className="dark:text-gray-700 dark:hover:bg-gray-100">
                   <User className="w-4 h-4 mr-2" />
                   My Profile
@@ -291,6 +308,12 @@ const Header = () => {
                       <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/provider-dashboard"); }}>
                         <Building2 className="w-4 h-4 mr-2" />
                         Provider Dashboard
+                      </Button>
+                    )}
+                    {isPatient && (
+                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/appointments"); }}>
+                        <Calendar className="w-4 h-4 mr-2" />
+                        My Appointments
                       </Button>
                     )}
                     <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>
