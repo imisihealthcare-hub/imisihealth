@@ -24,6 +24,7 @@ import {
   Mail,
   FileText,
   ExternalLink,
+  Calendar,
 } from "lucide-react";
 import {
   Sidebar,
@@ -55,6 +56,7 @@ type ProviderData = {
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/provider-dashboard" },
+  { title: "Appointments", icon: Calendar, path: "/provider-dashboard/appointments" },
   { title: "Profile", icon: User, path: "/provider-dashboard/profile" },
   { title: "Verification", icon: FileCheck, path: "/provider-dashboard/verification" },
   { title: "Settings", icon: Settings, path: "/provider-dashboard/settings" },
@@ -74,7 +76,8 @@ const ProviderDashboard = () => {
   useEffect(() => {
     // Determine active section from path
     const path = location.pathname;
-    if (path.includes("/profile")) setActiveSection("profile");
+    if (path.includes("/appointments")) setActiveSection("appointments");
+    else if (path.includes("/profile")) setActiveSection("profile");
     else if (path.includes("/verification")) setActiveSection("verification");
     else if (path.includes("/settings")) setActiveSection("settings");
     else setActiveSection("dashboard");
@@ -217,6 +220,8 @@ const ProviderDashboard = () => {
                         onClick={() => {
                           if (item.path === "/provider-dashboard") {
                             setActiveSection("dashboard");
+                          } else if (item.path.includes("/appointments")) {
+                            setActiveSection("appointments");
                           } else if (item.path.includes("/profile")) {
                             setActiveSection("profile");
                           } else if (item.path.includes("/verification")) {

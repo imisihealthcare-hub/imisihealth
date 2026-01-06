@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointments: {
+        Row: {
+          appointment_date: string
+          appointment_time: string
+          created_at: string
+          id: string
+          notes: string | null
+          patient_id: string
+          patient_notes: string | null
+          provider_id: string
+          provider_notes: string | null
+          service_type: string | null
+          status: Database["public"]["Enums"]["appointment_status"]
+          updated_at: string
+        }
+        Insert: {
+          appointment_date: string
+          appointment_time: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          patient_id: string
+          patient_notes?: string | null
+          provider_id: string
+          provider_notes?: string | null
+          service_type?: string | null
+          status?: Database["public"]["Enums"]["appointment_status"]
+          updated_at?: string
+        }
+        Update: {
+          appointment_date?: string
+          appointment_time?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string
+          patient_notes?: string | null
+          provider_id?: string
+          provider_notes?: string | null
+          service_type?: string | null
+          status?: Database["public"]["Enums"]["appointment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           content: string
@@ -44,6 +104,8 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          latitude: number | null
+          longitude: number | null
           nin: string | null
           nok_address: string
           nok_full_name: string
@@ -57,6 +119,8 @@ export type Database = {
           created_at?: string
           full_name: string
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           nin?: string | null
           nok_address: string
           nok_full_name: string
@@ -70,6 +134,8 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           nin?: string | null
           nok_address?: string
           nok_full_name?: string
@@ -110,10 +176,13 @@ export type Database = {
       providers: {
         Row: {
           address: string
+          available_hours: Json | null
           created_at: string
           full_name: string
           id: string
+          latitude: number | null
           license_url: string | null
+          longitude: number | null
           nin: string
           phone_number: string
           provider_type: Database["public"]["Enums"]["provider_type"]
@@ -124,10 +193,13 @@ export type Database = {
         }
         Insert: {
           address: string
+          available_hours?: Json | null
           created_at?: string
           full_name: string
           id?: string
+          latitude?: number | null
           license_url?: string | null
+          longitude?: number | null
           nin: string
           phone_number: string
           provider_type: Database["public"]["Enums"]["provider_type"]
@@ -138,10 +210,13 @@ export type Database = {
         }
         Update: {
           address?: string
+          available_hours?: Json | null
           created_at?: string
           full_name?: string
           id?: string
+          latitude?: number | null
           license_url?: string | null
+          longitude?: number | null
           nin?: string
           phone_number?: string
           provider_type?: Database["public"]["Enums"]["provider_type"]
@@ -178,6 +253,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      find_nearby_providers: {
+        Args: {
+          max_distance_km?: number
+          patient_lat: number
+          patient_lng: number
+          provider_type_filter?: string
+        }
+        Returns: {
+          address: string
+          distance_km: number
+          full_name: string
+          id: string
+          phone_number: string
+          provider_type: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -188,6 +279,13 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      appointment_status:
+        | "pending"
+        | "confirmed"
+        | "completed"
+        | "cancelled"
+        | "rescheduled"
+        | "no_show"
       provider_type:
         | "doctor"
         | "caregiver"
@@ -325,6 +423,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      appointment_status: [
+        "pending",
+        "confirmed",
+        "completed",
+        "cancelled",
+        "rescheduled",
+        "no_show",
+      ],
       provider_type: [
         "doctor",
         "caregiver",
