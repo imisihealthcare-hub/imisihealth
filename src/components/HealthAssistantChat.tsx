@@ -226,6 +226,16 @@ const HealthAssistantChat = () => {
 
       if (appointmentError) throw appointmentError;
 
+      // Send confirmation notification (non-blocking)
+      try {
+        await supabase.functions.invoke("send-appointment-notification", {
+          body: { appointmentId: appointment.id, type: "confirmation" },
+        });
+      } catch (notifyError) {
+        console.error("Failed to send notification:", notifyError);
+        // Don't fail the booking if notification fails
+      }
+
       return {
         success: true,
         appointmentId: appointment.id,

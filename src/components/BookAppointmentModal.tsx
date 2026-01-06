@@ -109,7 +109,7 @@ const BookAppointmentModal = ({
     setIsSubmitting(true);
 
     try {
-      const { error } = await supabase.from("appointments").insert({
+      const { data: insertedAppointment, error } = await supabase.from("appointments").insert({
         patient_id: patientId,
         provider_id: provider.id,
         appointment_date: format(date, "yyyy-MM-dd"),
@@ -117,16 +117,26 @@ const BookAppointmentModal = ({
         service_type: serviceType || "consultation",
         patient_notes: notes || null,
         status: "pending",
-      });
+      }).select("id").single();
 
       if (error) throw error;
+
+      // Send confirmation notification (non-blocking)
+      try {
+        await supabase.functions.invoke("send-appointment-notification", {
+          body: { appointmentId: insertedAppointment.id, type: "confirmation" },
+        });
+      } catch (notifyError) {
+        console.error("Failed to send notification:", notifyError);
+        // Don't fail the booking if notification fails
+      }
 
       setIsSuccess(true);
       
       setTimeout(() => {
         toast({
           title: "Appointment Requested",
-          description: `Your appointment with ${provider.full_name} has been requested. You'll receive a confirmation soon.`,
+          description: `Your appointment with ${provider.full_name} has been requested. You'll receive a confirmation email shortly.`,
         });
         onSuccess?.();
         handleClose();
