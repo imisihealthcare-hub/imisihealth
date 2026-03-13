@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
-import { CalendarIcon, Clock, MapPin, User, Loader2, CheckCircle } from "lucide-react";
+import { CalendarIcon, Clock, MapPin, User, Loader2, CheckCircle, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -74,12 +75,33 @@ const BookAppointmentModal = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [patientId, setPatientId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<string>("pay_later");
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [hasWallet, setHasWallet] = useState(false);
   
   const { toast } = useToast();
   const { user } = useAuth();
 
+  const CONSULTATION_FEE = 5000; // ₦5,000 default fee
+
+  const invokeWallet = async (action: string, body?: any) => {
+    const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+    const url = `https://${projectId}.supabase.co/functions/v1/dot-wallet?action=${action}`;
+    const session = (await supabase.auth.getSession()).data.session;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session?.access_token}`,
+        "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return res.json();
+  };
+
   useEffect(() => {
-    const fetchPatientId = async () => {
+    const fetchData = async () => {
       if (!user) return;
       
       const { data } = await supabase
@@ -88,12 +110,21 @@ const BookAppointmentModal = ({
         .eq("user_id", user.id)
         .maybeSingle();
       
-      if (data) {
-        setPatientId(data.id);
+      if (data) setPatientId(data.id);
+
+      // Fetch wallet balance
+      try {
+        const walletData = await invokeWallet("get-wallet");
+        if (walletData?.wallet) {
+          setHasWallet(true);
+          setWalletBalance(walletData.wallet.balance);
+        }
+      } catch {
+        // No wallet - that's fine
       }
     };
     
-    fetchPatientId();
+    fetchData();
   }, [user]);
 
   const handleSubmit = async () => {
@@ -121,6 +152,25 @@ const BookAppointmentModal = ({
 
       if (error) throw error;
 
+      // Process wallet payment if selected
+      if (paymentMethod === "wallet") {
+        const payResult = await invokeWallet("pay-appointment", {
+          appointmentId: insertedAppointment.id,
+          amount: CONSULTATION_FEE,
+        });
+
+        if (payResult?.error) {
+          toast({
+            title: "Payment Failed",
+            description: payResult.error,
+            variant: "destructive",
+          });
+          // Appointment is created but unpaid — don't block
+        } else {
+          setWalletBalance(payResult.newBalance);
+        }
+      }
+
       // Send confirmation notification (non-blocking)
       try {
         await supabase.functions.invoke("send-appointment-notification", {
@@ -128,15 +178,16 @@ const BookAppointmentModal = ({
         });
       } catch (notifyError) {
         console.error("Failed to send notification:", notifyError);
-        // Don't fail the booking if notification fails
       }
 
       setIsSuccess(true);
       
       setTimeout(() => {
         toast({
-          title: "Appointment Requested",
-          description: `Your appointment with ${provider.full_name} has been requested. You'll receive a confirmation email shortly.`,
+          title: paymentMethod === "wallet" ? "Appointment Booked & Paid" : "Appointment Requested",
+          description: paymentMethod === "wallet"
+            ? `₦${CONSULTATION_FEE.toLocaleString()} paid from your wallet. Appointment with ${provider.full_name} confirmed.`
+            : `Your appointment with ${provider.full_name} has been requested.`,
         });
         onSuccess?.();
         handleClose();
@@ -158,6 +209,7 @@ const BookAppointmentModal = ({
     setTime(undefined);
     setServiceType(undefined);
     setNotes("");
+    setPaymentMethod("pay_later");
     setIsSuccess(false);
     onClose();
   };
@@ -301,6 +353,48 @@ const BookAppointmentModal = ({
               rows={3}
             />
           </div>
+
+          {/* Payment Method */}
+          <div className="space-y-3">
+            <Label>Payment Method</Label>
+            <div className="bg-muted/50 rounded-lg p-3 mb-2">
+              <p className="text-sm font-medium text-foreground">Consultation Fee: ₦{CONSULTATION_FEE.toLocaleString()}</p>
+            </div>
+            <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-2">
+              <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-muted/50 transition-colors">
+                <RadioGroupItem value="wallet" id="wallet" disabled={!hasWallet || (walletBalance !== null && walletBalance < CONSULTATION_FEE)} />
+                <label htmlFor="wallet" className="flex-1 cursor-pointer">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Wallet className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-medium">Pay with imisiPay Wallet</span>
+                    </div>
+                    {hasWallet && walletBalance !== null && (
+                      <span className={cn(
+                        "text-xs font-medium",
+                        walletBalance >= CONSULTATION_FEE ? "text-primary" : "text-destructive"
+                      )}>
+                        Bal: ₦{walletBalance.toLocaleString()}
+                      </span>
+                    )}
+                  </div>
+                  {!hasWallet && (
+                    <p className="text-xs text-muted-foreground mt-1">No wallet found. Create one in the Wallet page.</p>
+                  )}
+                  {hasWallet && walletBalance !== null && walletBalance < CONSULTATION_FEE && (
+                    <p className="text-xs text-destructive mt-1">Insufficient balance. Please fund your wallet.</p>
+                  )}
+                </label>
+              </div>
+              <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-muted/50 transition-colors">
+                <RadioGroupItem value="pay_later" id="pay_later" />
+                <label htmlFor="pay_later" className="cursor-pointer">
+                  <span className="text-sm font-medium">Pay at facility</span>
+                  <p className="text-xs text-muted-foreground">Pay when you visit the provider</p>
+                </label>
+              </div>
+            </RadioGroup>
+          </div>
         </div>
 
         <div className="flex gap-3 mt-6">
@@ -309,14 +403,16 @@ const BookAppointmentModal = ({
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={!date || !time || isSubmitting || !patientId}
+            disabled={!date || !time || isSubmitting || !patientId || (paymentMethod === "wallet" && (!hasWallet || (walletBalance !== null && walletBalance < CONSULTATION_FEE)))}
             className="flex-1"
           >
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Booking...
+                {paymentMethod === "wallet" ? "Processing Payment..." : "Booking..."}
               </>
+            ) : paymentMethod === "wallet" ? (
+              `Pay ₦${CONSULTATION_FEE.toLocaleString()} & Book`
             ) : (
               "Confirm Booking"
             )}
