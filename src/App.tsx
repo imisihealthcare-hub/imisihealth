@@ -16,6 +16,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ProviderDashboard from "./pages/ProviderDashboard";
 import Appointments from "./pages/Appointments";
 import Wallet from "./pages/Wallet";
+import ConfamHealth from "./pages/ConfamHealth";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
