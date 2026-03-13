@@ -79,6 +79,8 @@ Deno.serve(async (req) => {
         return await handleTransfer(req);
       case "get-transactions":
         return await handleGetTransactions(req);
+      case "pay-appointment":
+        return await handlePayAppointment(req);
       case "webhook":
         return await handleWebhook(req);
       default:
