@@ -41,8 +41,8 @@ const App = () => (
               <Route path="/provider-dashboard" element={<ProviderDashboard />} />
               <Route path="/provider-dashboard/*" element={<ProviderDashboard />} />
               <Route path="/appointments" element={<Appointments />} />
-              <Route path="/wallet" element={<Wallet />} />
-              <Route path="/confam-health" element={<ConfamHealth />} />
+              <Route path="/imisipay" element={<Wallet />} />
+              <Route path="/confamhealth" element={<ConfamHealth />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

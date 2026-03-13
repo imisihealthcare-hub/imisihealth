@@ -337,7 +337,7 @@ const ConfamHealth = () => {
               <div className="py-4 text-center space-y-3">
                 <Wallet className="w-8 h-8 text-muted-foreground mx-auto" />
                 <p className="text-sm text-muted-foreground">You don't have an imisiPay wallet yet.</p>
-                <Button size="sm" onClick={() => { setShowPayDialog(false); navigate("/wallet"); }}>
+                <Button size="sm" onClick={() => { setShowPayDialog(false); navigate("/imisipay"); }}>
                   Create Wallet
                 </Button>
               </div>

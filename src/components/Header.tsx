@@ -24,14 +24,14 @@ const solutions = [
   { 
     label: "Confam Health", 
     description: "Micro-health insurance plan for the informal sector with interest-free credit facility",
-    href: "/confam-health", 
+    href: "/confamhealth", 
     icon: ShieldCheck,
     iconBg: "bg-emerald-500"
   },
   { 
     label: "imisiPay", 
     description: "Unified payment system for healthcare services, insurance, and prescriptions",
-    href: "/wallet", 
+    href: "/imisipay", 
     icon: CreditCard,
     iconBg: "bg-amber-500"
   },
@@ -226,7 +226,7 @@ const Header = () => {
                   </Button>
                 )}
                 {isPatient && (
-                  <Button variant="outline" size="sm" onClick={() => navigate("/wallet")} className="dark:bg-amber-600 dark:text-white dark:border-amber-600 dark:hover:bg-amber-700">
+                  <Button variant="outline" size="sm" onClick={() => navigate("/imisipay")} className="dark:bg-amber-600 dark:text-white dark:border-amber-600 dark:hover:bg-amber-700">
                     <Wallet className="w-4 h-4 mr-2" />
                     Wallet
                   </Button>
@@ -329,7 +329,7 @@ const Header = () => {
                       </Button>
                     )}
                     {isPatient && (
-                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/wallet"); }}>
+                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/imisipay"); }}>
                         <Wallet className="w-4 h-4 mr-2" />
                         My Wallet
                       </Button>

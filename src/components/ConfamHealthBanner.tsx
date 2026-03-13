@@ -40,7 +40,7 @@ const ConfamHealthBanner = () => {
             className="bg-white text-emerald-700 hover:bg-emerald-50 font-semibold w-full"
             onClick={() => {
               setIsVisible(false);
-              navigate("/confam-health");
+              navigate("/confamhealth");
             }}
           >
             Learn More
