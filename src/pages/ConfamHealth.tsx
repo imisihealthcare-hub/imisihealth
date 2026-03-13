@@ -87,7 +87,7 @@ const ConfamHealth = () => {
   const activePlan = plans.find((p) => p.id === selectedPlan)!;
 
   useEffect(() => {
-    if (user && showPayDialog && paymentMethod === "wallet") {
+    if (user && showPayDialog) {
       setLoading(true);
       invokeWallet("get-wallet")
         .then((data) => {
