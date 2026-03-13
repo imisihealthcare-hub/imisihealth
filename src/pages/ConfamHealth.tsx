@@ -362,7 +362,7 @@ const ConfamHealth = () => {
             <Button variant="outline" onClick={() => setShowPayDialog(false)}>Cancel</Button>
             <Button
               className="bg-emerald-600 hover:bg-emerald-700 text-white"
-              disabled={paying || (paymentMethod === "wallet" && !canPayWallet)}
+              disabled={paying || !canPayWallet}
               onClick={handlePurchase}
             >
               {paying ? (
