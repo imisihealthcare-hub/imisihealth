@@ -219,6 +219,12 @@ const Header = () => {
                     Appointments
                   </Button>
                 )}
+                {isPatient && (
+                  <Button variant="outline" size="sm" onClick={() => navigate("/wallet")} className="dark:bg-amber-600 dark:text-white dark:border-amber-600 dark:hover:bg-amber-700">
+                    <Wallet className="w-4 h-4 mr-2" />
+                    Wallet
+                  </Button>
+                )}
                 <Button variant="ghost" size="sm" onClick={() => navigate("/profile")} className="dark:text-gray-700 dark:hover:bg-gray-100">
                   <User className="w-4 h-4 mr-2" />
                   My Profile
