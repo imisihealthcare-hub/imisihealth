@@ -322,6 +322,12 @@ const Header = () => {
                         My Appointments
                       </Button>
                     )}
+                    {isPatient && (
+                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/wallet"); }}>
+                        <Wallet className="w-4 h-4 mr-2" />
+                        My Wallet
+                      </Button>
+                    )}
                     <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>
                       <User className="w-4 h-4 mr-2" />
                       My Profile
