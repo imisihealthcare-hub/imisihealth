@@ -81,6 +81,8 @@ Deno.serve(async (req) => {
         return await handleGetTransactions(req);
       case "pay-appointment":
         return await handlePayAppointment(req);
+      case "pay-insurance":
+        return await handlePayInsurance(req);
       case "webhook":
         return await handleWebhook(req);
       default:
@@ -377,6 +379,55 @@ async function handlePayAppointment(req: Request) {
     reference,
     status: "completed",
     metadata: { appointmentId, providerId: appointment.provider_id },
+  });
+
+  return jsonResponse({ success: true, newBalance });
+}
+
+async function handlePayInsurance(req: Request) {
+  const { user } = await getUserFromRequest(req);
+  const body = await req.json();
+  const { planType, amount } = body;
+
+  if (!planType || !amount || amount <= 0) {
+    return jsonResponse({ error: "Plan type and valid amount are required" }, 400);
+  }
+
+  const supabaseAdmin = getSupabaseAdmin();
+
+  // Get user's wallet
+  const { data: wallet, error: walletError } = await supabaseAdmin
+    .from("wallets")
+    .select("*")
+    .eq("user_id", user.id)
+    .single();
+
+  if (walletError || !wallet) {
+    return jsonResponse({ error: "Wallet not found. Please create a wallet first." }, 404);
+  }
+
+  if (wallet.balance < amount) {
+    return jsonResponse({ error: "Insufficient wallet balance" }, 400);
+  }
+
+  // Debit wallet
+  const newBalance = wallet.balance - amount;
+  await supabaseAdmin
+    .from("wallets")
+    .update({ balance: newBalance })
+    .eq("id", wallet.id);
+
+  // Record transaction
+  const reference = `ins-${planType}-${Date.now()}`;
+  await supabaseAdmin.from("wallet_transactions").insert({
+    wallet_id: wallet.id,
+    type: "insurance_payment",
+    amount: -amount,
+    balance_after: newBalance,
+    description: `Confam Health annual plan purchase`,
+    reference,
+    status: "completed",
+    metadata: { planType, userId: user.id },
   });
 
   return jsonResponse({ success: true, newBalance });

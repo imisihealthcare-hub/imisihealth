@@ -2,9 +2,22 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, ArrowRight } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, ArrowRight, Wallet, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+
+const PLAN_PRICE = 26400;
 
 const benefits = [
   {
@@ -56,9 +69,84 @@ const included = [
   "Interest-free credit facility",
 ];
 
+async function invokeWallet(action: string, body?: Record<string, unknown>) {
+  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Not authenticated");
+
+  const res = await fetch(
+    `https://${projectId}.supabase.co/functions/v1/dot-wallet?action=${action}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
 const ConfamHealth = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { toast } = useToast();
+  const [showPayDialog, setShowPayDialog] = useState(false);
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [hasWallet, setHasWallet] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [paying, setPaying] = useState(false);
+
+  useEffect(() => {
+    if (user && showPayDialog) {
+      setLoading(true);
+      invokeWallet("get-wallet")
+        .then((data) => {
+          if (data.wallet) {
+            setWalletBalance(data.wallet.balance ?? 0);
+            setHasWallet(true);
+          } else {
+            setHasWallet(false);
+            setWalletBalance(null);
+          }
+        })
+        .catch(() => {
+          setHasWallet(false);
+          setWalletBalance(null);
+        })
+        .finally(() => setLoading(false));
+    }
+  }, [user, showPayDialog]);
+
+  const handleGetCovered = () => {
+    if (!user) {
+      navigate("/patient-auth?signup=true");
+      return;
+    }
+    setShowPayDialog(true);
+  };
+
+  const handlePurchase = async () => {
+    setPaying(true);
+    try {
+      await invokeWallet("pay-insurance", { planType: "confam-health-annual", amount: PLAN_PRICE });
+      toast({
+        title: "🎉 You're Covered!",
+        description: "Your Confam Health plan is now active. Welcome to better healthcare.",
+      });
+      setShowPayDialog(false);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Payment failed";
+      toast({ title: "Payment Failed", description: message, variant: "destructive" });
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  const canPay = hasWallet && walletBalance !== null && walletBalance >= PLAN_PRICE;
 
   return (
     <div className="min-h-screen bg-background">
@@ -87,10 +175,10 @@ const ConfamHealth = () => {
                 <Button
                   size="lg"
                   className="bg-emerald-600 hover:bg-emerald-700 text-white text-lg px-8 py-6"
-                  onClick={() => navigate(user ? "/wallet" : "/patient-auth?signup=true")}
+                  onClick={handleGetCovered}
                 >
-                  Get Covered Now
-                  <ArrowRight className="w-5 h-5 ml-2" />
+                  <Wallet className="w-5 h-5 mr-2" />
+                  Pay with imisiPay
                 </Button>
                 <Button
                   size="lg"
@@ -125,6 +213,13 @@ const ConfamHealth = () => {
                         <CreditCard className="w-5 h-5" />
                         <span>Interest-free credit available</span>
                       </div>
+                      <Button
+                        className="mt-6 bg-white text-emerald-700 hover:bg-emerald-50 font-semibold"
+                        onClick={handleGetCovered}
+                      >
+                        <Wallet className="w-4 h-4 mr-2" />
+                        Pay with imisiPay
+                      </Button>
                     </div>
                     <div className="p-8 md:p-10">
                       <h3 className="text-lg font-semibold text-foreground mb-4">What's Included</h3>
@@ -190,16 +285,77 @@ const ConfamHealth = () => {
               <Button
                 size="lg"
                 className="bg-emerald-600 hover:bg-emerald-700 text-white text-lg px-10 py-6"
-                onClick={() => navigate(user ? "/wallet" : "/patient-auth?signup=true")}
+                onClick={handleGetCovered}
               >
-                Get Covered Now
-                <ArrowRight className="w-5 h-5 ml-2" />
+                <Wallet className="w-5 h-5 mr-2" />
+                Pay with imisiPay
               </Button>
             </div>
           </div>
         </section>
       </main>
       <Footer />
+
+      {/* Payment Dialog */}
+      <Dialog open={showPayDialog} onOpenChange={setShowPayDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-emerald-600" />
+              Purchase Confam Health Plan
+            </DialogTitle>
+            <DialogDescription>
+              Pay ₦{PLAN_PRICE.toLocaleString()} from your imisiPay wallet to activate your annual health insurance.
+            </DialogDescription>
+          </DialogHeader>
+
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : !hasWallet ? (
+            <div className="py-6 text-center space-y-4">
+              <Wallet className="w-10 h-10 text-muted-foreground mx-auto" />
+              <p className="text-muted-foreground">You don't have an imisiPay wallet yet.</p>
+              <Button onClick={() => { setShowPayDialog(false); navigate("/wallet"); }}>
+                Create Wallet
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-4 py-2">
+              <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg">
+                <span className="text-sm text-muted-foreground">Wallet Balance</span>
+                <span className={`font-bold text-lg ${canPay ? "text-emerald-600" : "text-destructive"}`}>
+                  ₦{walletBalance?.toLocaleString()}
+                </span>
+              </div>
+              <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg">
+                <span className="text-sm text-muted-foreground">Plan Cost</span>
+                <span className="font-bold text-lg text-foreground">₦{PLAN_PRICE.toLocaleString()}</span>
+              </div>
+              {!canPay && (
+                <p className="text-sm text-destructive text-center">
+                  Insufficient balance. Please fund your wallet first.
+                </p>
+              )}
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setShowPayDialog(false)}>Cancel</Button>
+            {hasWallet && (
+              <Button
+                className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                disabled={!canPay || paying}
+                onClick={handlePurchase}
+              >
+                {paying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CreditCard className="w-4 h-4 mr-2" />}
+                {paying ? "Processing..." : `Pay ₦${PLAN_PRICE.toLocaleString()}`}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
