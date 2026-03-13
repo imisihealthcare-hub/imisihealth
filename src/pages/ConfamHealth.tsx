@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, Wallet, Loader2, Banknote, Bitcoin } from "lucide-react";
+import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, Wallet, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
