@@ -209,6 +209,7 @@ const BookAppointmentModal = ({
     setTime(undefined);
     setServiceType(undefined);
     setNotes("");
+    setPaymentMethod("pay_later");
     setIsSuccess(false);
     onClose();
   };
