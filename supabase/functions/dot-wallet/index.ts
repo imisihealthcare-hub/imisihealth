@@ -424,7 +424,7 @@ async function handlePayInsurance(req: Request) {
     type: "insurance_payment",
     amount: -amount,
     balance_after: newBalance,
-    description: `Confam Health annual plan purchase`,
+    description: `Confam Health ${planType} plan purchase`,
     reference,
     status: "completed",
     metadata: { planType, userId: user.id },
