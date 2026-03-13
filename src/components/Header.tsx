@@ -329,7 +329,7 @@ const Header = () => {
                       </Button>
                     )}
                     {isPatient && (
-                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/wallet"); }}>
+                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/imisipay"); }}>
                         <Wallet className="w-4 h-4 mr-2" />
                         My Wallet
                       </Button>
