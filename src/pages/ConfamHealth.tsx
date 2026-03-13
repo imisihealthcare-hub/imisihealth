@@ -19,19 +19,11 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 type PlanId = "monthly" | "quarterly" | "biannual" | "annual";
-type PaymentMethod = "wallet" | "card" | "crypto";
-
 const plans: { id: PlanId; label: string; price: number; period: string; save?: string }[] = [
   { id: "monthly", label: "Monthly", price: 2400, period: "/month" },
   { id: "quarterly", label: "Quarterly", price: 6700, period: "/3 months", save: "Save 7%" },
   { id: "biannual", label: "Biannual", price: 13250, period: "/6 months", save: "Save 8%" },
   { id: "annual", label: "Annual", price: 26400, period: "/year", save: "Save 8%" },
-];
-
-const paymentMethods: { id: PaymentMethod; label: string; icon: typeof Wallet; desc: string }[] = [
-  { id: "wallet", label: "imisiPay Wallet", icon: Wallet, desc: "Auto-debit from your wallet balance" },
-  { id: "card", label: "Bank Card", icon: CreditCard, desc: "Visa, Mastercard, Verve" },
-  { id: "crypto", label: "Crypto Wallet", icon: Bitcoin, desc: "Pay with cryptocurrency" },
 ];
 
 const benefits = [
