@@ -311,6 +311,77 @@ async function handleGetTransactions(req: Request) {
   return jsonResponse({ transactions: transactions || [] });
 }
 
+async function handlePayAppointment(req: Request) {
+  const { user } = await getUserFromRequest(req);
+  const body = await req.json();
+  const { appointmentId, amount } = body;
+
+  if (!appointmentId || !amount || amount <= 0) {
+    return jsonResponse({ error: "Appointment ID and valid amount are required" }, 400);
+  }
+
+  const supabaseAdmin = getSupabaseAdmin();
+
+  // Get user's wallet
+  const { data: wallet, error: walletError } = await supabaseAdmin
+    .from("wallets")
+    .select("*")
+    .eq("user_id", user.id)
+    .single();
+
+  if (walletError || !wallet) {
+    return jsonResponse({ error: "Wallet not found. Please create a wallet first." }, 404);
+  }
+
+  if (wallet.balance < amount) {
+    return jsonResponse({ error: "Insufficient wallet balance" }, 400);
+  }
+
+  // Verify the appointment belongs to this user
+  const { data: patient } = await supabaseAdmin
+    .from("patients")
+    .select("id")
+    .eq("user_id", user.id)
+    .single();
+
+  if (!patient) {
+    return jsonResponse({ error: "Patient profile not found" }, 404);
+  }
+
+  const { data: appointment } = await supabaseAdmin
+    .from("appointments")
+    .select("id, provider_id, service_type")
+    .eq("id", appointmentId)
+    .eq("patient_id", patient.id)
+    .single();
+
+  if (!appointment) {
+    return jsonResponse({ error: "Appointment not found or access denied" }, 404);
+  }
+
+  // Debit wallet
+  const newBalance = wallet.balance - amount;
+  await supabaseAdmin
+    .from("wallets")
+    .update({ balance: newBalance })
+    .eq("id", wallet.id);
+
+  // Record transaction
+  const reference = `apt-pay-${appointmentId.substring(0, 8)}-${Date.now()}`;
+  await supabaseAdmin.from("wallet_transactions").insert({
+    wallet_id: wallet.id,
+    type: "appointment_payment",
+    amount: -amount,
+    balance_after: newBalance,
+    description: `Payment for appointment (${appointment.service_type || "consultation"})`,
+    reference,
+    status: "completed",
+    metadata: { appointmentId, providerId: appointment.provider_id },
+  });
+
+  return jsonResponse({ success: true, newBalance });
+}
+
 async function handleWebhook(req: Request) {
   // Handle DOT payment notification webhook
   const body = await req.json();
