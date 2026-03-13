@@ -24,7 +24,7 @@ const solutions = [
   { 
     label: "Confam Health", 
     description: "Micro-health insurance plan for the informal sector with interest-free credit facility",
-    href: "#", 
+    href: "/confam-health", 
     icon: ShieldCheck,
     iconBg: "bg-emerald-500"
   },
