@@ -152,6 +152,25 @@ const BookAppointmentModal = ({
 
       if (error) throw error;
 
+      // Process wallet payment if selected
+      if (paymentMethod === "wallet") {
+        const payResult = await invokeWallet("pay-appointment", {
+          appointmentId: insertedAppointment.id,
+          amount: CONSULTATION_FEE,
+        });
+
+        if (payResult?.error) {
+          toast({
+            title: "Payment Failed",
+            description: payResult.error,
+            variant: "destructive",
+          });
+          // Appointment is created but unpaid — don't block
+        } else {
+          setWalletBalance(payResult.newBalance);
+        }
+      }
+
       // Send confirmation notification (non-blocking)
       try {
         await supabase.functions.invoke("send-appointment-notification", {
@@ -159,15 +178,16 @@ const BookAppointmentModal = ({
         });
       } catch (notifyError) {
         console.error("Failed to send notification:", notifyError);
-        // Don't fail the booking if notification fails
       }
 
       setIsSuccess(true);
       
       setTimeout(() => {
         toast({
-          title: "Appointment Requested",
-          description: `Your appointment with ${provider.full_name} has been requested. You'll receive a confirmation email shortly.`,
+          title: paymentMethod === "wallet" ? "Appointment Booked & Paid" : "Appointment Requested",
+          description: paymentMethod === "wallet"
+            ? `₦${CONSULTATION_FEE.toLocaleString()} paid from your wallet. Appointment with ${provider.full_name} confirmed.`
+            : `Your appointment with ${provider.full_name} has been requested.`,
         });
         onSuccess?.();
         handleClose();
