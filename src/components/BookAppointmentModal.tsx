@@ -75,12 +75,33 @@ const BookAppointmentModal = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [patientId, setPatientId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<string>("pay_later");
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [hasWallet, setHasWallet] = useState(false);
   
   const { toast } = useToast();
   const { user } = useAuth();
 
+  const CONSULTATION_FEE = 5000; // ₦5,000 default fee
+
+  const invokeWallet = async (action: string, body?: any) => {
+    const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+    const url = `https://${projectId}.supabase.co/functions/v1/dot-wallet?action=${action}`;
+    const session = (await supabase.auth.getSession()).data.session;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session?.access_token}`,
+        "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return res.json();
+  };
+
   useEffect(() => {
-    const fetchPatientId = async () => {
+    const fetchData = async () => {
       if (!user) return;
       
       const { data } = await supabase
@@ -89,12 +110,21 @@ const BookAppointmentModal = ({
         .eq("user_id", user.id)
         .maybeSingle();
       
-      if (data) {
-        setPatientId(data.id);
+      if (data) setPatientId(data.id);
+
+      // Fetch wallet balance
+      try {
+        const walletData = await invokeWallet("get-wallet");
+        if (walletData?.wallet) {
+          setHasWallet(true);
+          setWalletBalance(walletData.wallet.balance);
+        }
+      } catch {
+        // No wallet - that's fine
       }
     };
     
-    fetchPatientId();
+    fetchData();
   }, [user]);
 
   const handleSubmit = async () => {
