@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, Wallet, Loader2, Banknote, Bitcoin } from "lucide-react";
+import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, Wallet, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
@@ -19,19 +19,11 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 type PlanId = "monthly" | "quarterly" | "biannual" | "annual";
-type PaymentMethod = "wallet" | "card" | "crypto";
-
 const plans: { id: PlanId; label: string; price: number; period: string; save?: string }[] = [
   { id: "monthly", label: "Monthly", price: 2400, period: "/month" },
   { id: "quarterly", label: "Quarterly", price: 6700, period: "/3 months", save: "Save 7%" },
   { id: "biannual", label: "Biannual", price: 13250, period: "/6 months", save: "Save 8%" },
   { id: "annual", label: "Annual", price: 26400, period: "/year", save: "Save 8%" },
-];
-
-const paymentMethods: { id: PaymentMethod; label: string; icon: typeof Wallet; desc: string }[] = [
-  { id: "wallet", label: "imisiPay Wallet", icon: Wallet, desc: "Auto-debit from your wallet balance" },
-  { id: "card", label: "Bank Card", icon: CreditCard, desc: "Visa, Mastercard, Verve" },
-  { id: "crypto", label: "Crypto Wallet", icon: Bitcoin, desc: "Pay with cryptocurrency" },
 ];
 
 const benefits = [
@@ -81,33 +73,11 @@ async function invokeWallet(action: string, body?: Record<string, unknown>) {
   return data;
 }
 
-async function invokeFlutterwave(action: string, body?: Record<string, unknown>) {
-  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) throw new Error("Not authenticated");
-
-  const res = await fetch(
-    `https://${projectId}.supabase.co/functions/v1/flutterwave-pay?action=${action}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    }
-  );
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Request failed");
-  return data;
-}
-
 const ConfamHealth = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
   const [selectedPlan, setSelectedPlan] = useState<PlanId>("annual");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("wallet");
   const [showPayDialog, setShowPayDialog] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [hasWallet, setHasWallet] = useState(false);
@@ -117,7 +87,7 @@ const ConfamHealth = () => {
   const activePlan = plans.find((p) => p.id === selectedPlan)!;
 
   useEffect(() => {
-    if (user && showPayDialog && paymentMethod === "wallet") {
+    if (user && showPayDialog) {
       setLoading(true);
       invokeWallet("get-wallet")
         .then((data) => {
@@ -135,7 +105,7 @@ const ConfamHealth = () => {
         })
         .finally(() => setLoading(false));
     }
-  }, [user, showPayDialog, paymentMethod]);
+  }, [user, showPayDialog]);
 
   const handleGetCovered = () => {
     if (!user) {
@@ -148,28 +118,15 @@ const ConfamHealth = () => {
   const handlePurchase = async () => {
     setPaying(true);
     try {
-      if (paymentMethod === "wallet") {
-        await invokeWallet("pay-insurance", {
-          planType: `confam-health-${selectedPlan}`,
-          amount: activePlan.price,
-        });
-        toast({
-          title: "🎉 You're Covered!",
-          description: `Your Confam Health ${activePlan.label} plan is now active.`,
-        });
-        setShowPayDialog(false);
-      } else {
-        // Card or Crypto via Flutterwave
-        const payType = paymentMethod === "crypto" ? "crypto" : "card";
-        const data = await invokeFlutterwave("initialize", {
-          planId: selectedPlan,
-          amount: activePlan.price,
-          paymentType: payType,
-        });
-        if (data.paymentLink) {
-          window.location.href = data.paymentLink;
-        }
-      }
+      await invokeWallet("pay-insurance", {
+        planType: `confam-health-${selectedPlan}`,
+        amount: activePlan.price,
+      });
+      toast({
+        title: "🎉 You're Covered!",
+        description: `Your Confam Health ${activePlan.label} plan is now active.`,
+      });
+      setShowPayDialog(false);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Payment failed";
       toast({ title: "Payment Failed", description: message, variant: "destructive" });
@@ -370,36 +327,8 @@ const ConfamHealth = () => {
             ))}
           </div>
 
-          {/* Payment Method */}
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-foreground">Payment Method</p>
-            <div className="space-y-2">
-              {paymentMethods.map((method) => (
-                <button
-                  key={method.id}
-                  onClick={() => setPaymentMethod(method.id)}
-                  className={cn(
-                    "w-full flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
-                    paymentMethod === method.id
-                      ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30"
-                      : "border-border hover:border-emerald-300"
-                  )}
-                >
-                  <method.icon className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-                  <div>
-                    <span className="text-sm font-medium text-foreground">{method.label}</span>
-                    <span className="block text-xs text-muted-foreground">{method.desc}</span>
-                  </div>
-                  {paymentMethod === method.id && (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 ml-auto flex-shrink-0" />
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Wallet balance info */}
-          {paymentMethod === "wallet" && (
+          {
             loading ? (
               <div className="flex items-center justify-center py-4">
                 <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
@@ -427,13 +356,13 @@ const ConfamHealth = () => {
                 )}
               </div>
             )
-          )}
+          }
 
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowPayDialog(false)}>Cancel</Button>
             <Button
               className="bg-emerald-600 hover:bg-emerald-700 text-white"
-              disabled={paying || (paymentMethod === "wallet" && !canPayWallet)}
+              disabled={paying || !canPayWallet}
               onClick={handlePurchase}
             >
               {paying ? (
