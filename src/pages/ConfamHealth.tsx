@@ -78,7 +78,6 @@ const ConfamHealth = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [selectedPlan, setSelectedPlan] = useState<PlanId>("annual");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("wallet");
   const [showPayDialog, setShowPayDialog] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [hasWallet, setHasWallet] = useState(false);
