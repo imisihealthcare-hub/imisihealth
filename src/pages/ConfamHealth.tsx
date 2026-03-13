@@ -73,27 +73,6 @@ async function invokeWallet(action: string, body?: Record<string, unknown>) {
   return data;
 }
 
-async function invokeFlutterwave(action: string, body?: Record<string, unknown>) {
-  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) throw new Error("Not authenticated");
-
-  const res = await fetch(
-    `https://${projectId}.supabase.co/functions/v1/flutterwave-pay?action=${action}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    }
-  );
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Request failed");
-  return data;
-}
-
 const ConfamHealth = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
