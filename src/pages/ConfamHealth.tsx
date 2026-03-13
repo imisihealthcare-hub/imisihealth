@@ -118,28 +118,15 @@ const ConfamHealth = () => {
   const handlePurchase = async () => {
     setPaying(true);
     try {
-      if (paymentMethod === "wallet") {
-        await invokeWallet("pay-insurance", {
-          planType: `confam-health-${selectedPlan}`,
-          amount: activePlan.price,
-        });
-        toast({
-          title: "🎉 You're Covered!",
-          description: `Your Confam Health ${activePlan.label} plan is now active.`,
-        });
-        setShowPayDialog(false);
-      } else {
-        // Card or Crypto via Flutterwave
-        const payType = paymentMethod === "crypto" ? "crypto" : "card";
-        const data = await invokeFlutterwave("initialize", {
-          planId: selectedPlan,
-          amount: activePlan.price,
-          paymentType: payType,
-        });
-        if (data.paymentLink) {
-          window.location.href = data.paymentLink;
-        }
-      }
+      await invokeWallet("pay-insurance", {
+        planType: `confam-health-${selectedPlan}`,
+        amount: activePlan.price,
+      });
+      toast({
+        title: "🎉 You're Covered!",
+        description: `Your Confam Health ${activePlan.label} plan is now active.`,
+      });
+      setShowPayDialog(false);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Payment failed";
       toast({ title: "Payment Failed", description: message, variant: "destructive" });
