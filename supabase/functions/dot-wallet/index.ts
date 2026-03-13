@@ -81,6 +81,8 @@ Deno.serve(async (req) => {
         return await handleGetTransactions(req);
       case "pay-appointment":
         return await handlePayAppointment(req);
+      case "pay-insurance":
+        return await handlePayInsurance(req);
       case "webhook":
         return await handleWebhook(req);
       default:
