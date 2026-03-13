@@ -154,19 +154,16 @@ const Wallet = () => {
       const fullName = patient?.full_name || user.email?.split("@")[0] || "User";
       const nameParts = fullName.split(" ");
 
-      const response = await supabase.functions.invoke("dot-wallet?action=create-wallet", {
-        body: {
+      const data = await invokeWallet("create-wallet", {
           firstname: nameParts[0],
           lastname: nameParts.slice(1).join(" ") || nameParts[0],
           dateOfBirth: "1990-01-01",
           gender: "MALE",
-        },
       });
 
-      if (response.error) throw response.error;
-      if (response.data?.error) throw new Error(response.data.error);
+      if (data?.error) throw new Error(data.error);
 
-      setWallet(response.data.wallet);
+      setWallet(data.wallet);
       toast({ title: "Wallet Created!", description: "Your virtual account is ready." });
     } catch (err: any) {
       console.error("Create wallet error:", err);
