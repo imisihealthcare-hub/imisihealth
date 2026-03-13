@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2, Calendar } from "lucide-react";
+import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2, Calendar, Wallet } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
