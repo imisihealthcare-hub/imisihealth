@@ -105,7 +105,7 @@ const ConfamHealth = () => {
         })
         .finally(() => setLoading(false));
     }
-  }, [user, showPayDialog, paymentMethod]);
+  }, [user, showPayDialog]);
 
   const handleGetCovered = () => {
     if (!user) {
