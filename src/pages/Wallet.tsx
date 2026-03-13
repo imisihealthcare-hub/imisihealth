@@ -181,18 +181,15 @@ const Wallet = () => {
 
     setTransferring(true);
     try {
-      const response = await supabase.functions.invoke("dot-wallet?action=transfer", {
-        body: {
+      const data = await invokeWallet("transfer", {
           amount: Number(transferAmount),
           recipientAccountNo: recipientAccount,
           recipientBankCode: recipientBank,
           recipientName,
           narration,
-        },
       });
 
-      if (response.error) throw response.error;
-      if (response.data?.error) throw new Error(response.data.error);
+      if (data?.error) throw new Error(data.error);
 
       toast({ title: "Transfer Submitted!", description: "Your transfer is being processed." });
       setTransferOpen(false);
