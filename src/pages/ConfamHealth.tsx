@@ -10,51 +10,42 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, ArrowRight, Wallet, Loader2 } from "lucide-react";
+import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, Wallet, Loader2, Banknote, Bitcoin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
-const PLAN_PRICE = 26400;
+type PlanId = "monthly" | "quarterly" | "biannual" | "annual";
+type PaymentMethod = "wallet" | "card" | "crypto";
+
+const plans: { id: PlanId; label: string; price: number; period: string; save?: string }[] = [
+  { id: "monthly", label: "Monthly", price: 2400, period: "/month" },
+  { id: "quarterly", label: "Quarterly", price: 6700, period: "/3 months", save: "Save 7%" },
+  { id: "biannual", label: "Biannual", price: 13250, period: "/6 months", save: "Save 8%" },
+  { id: "annual", label: "Annual", price: 26400, period: "/year", save: "Save 8%" },
+];
+
+const paymentMethods: { id: PaymentMethod; label: string; icon: typeof Wallet; desc: string }[] = [
+  { id: "wallet", label: "imisiPay Wallet", icon: Wallet, desc: "Auto-debit from your wallet balance" },
+  { id: "card", label: "Bank Card", icon: CreditCard, desc: "Visa, Mastercard, Verve" },
+  { id: "crypto", label: "Crypto Wallet", icon: Bitcoin, desc: "Pay with cryptocurrency" },
+];
 
 const benefits = [
-  {
-    icon: Stethoscope,
-    title: "Unlimited Consultations",
-    description: "Access to verified doctors and specialists without additional charges throughout the year."
-  },
-  {
-    icon: Pill,
-    title: "Prescription Coverage",
-    description: "Get essential medications covered under your plan from partnered pharmacies nationwide."
-  },
-  {
-    icon: FlaskConical,
-    title: "Lab Tests & Diagnostics",
-    description: "Routine lab tests and basic diagnostic procedures included in your annual coverage."
-  },
-  {
-    icon: Heart,
-    title: "Preventive Care",
-    description: "Annual health screenings, check-ups, and wellness programs to keep you healthy."
-  },
-  {
-    icon: Clock,
-    title: "No Waiting Period",
-    description: "Your coverage starts immediately — no delays, no exclusions, no complicated onboarding."
-  },
-  {
-    icon: Users,
-    title: "Family Add-Ons",
-    description: "Extend coverage to family members at discounted rates with flexible family plans."
-  },
+  { icon: Stethoscope, title: "Unlimited Consultations", description: "Access to verified doctors and specialists without additional charges throughout the year." },
+  { icon: Pill, title: "Prescription Coverage", description: "Get essential medications covered under your plan from partnered pharmacies nationwide." },
+  { icon: FlaskConical, title: "Lab Tests & Diagnostics", description: "Routine lab tests and basic diagnostic procedures included in your annual coverage." },
+  { icon: Heart, title: "Preventive Care", description: "Annual health screenings, check-ups, and wellness programs to keep you healthy." },
+  { icon: Clock, title: "No Waiting Period", description: "Your coverage starts immediately — no delays, no exclusions, no complicated onboarding." },
+  { icon: Users, title: "Family Add-Ons", description: "Extend coverage to family members at discounted rates with flexible family plans." },
 ];
 
 const howItWorks = [
   { step: "1", title: "Sign Up", description: "Create your account and complete a simple health profile." },
-  { step: "2", title: "Pay ₦26,400", description: "Make a one-time annual payment — that's just ₦2,200/month." },
+  { step: "2", title: "Choose a Plan", description: "Pick monthly, quarterly, biannual, or annual — whatever suits you." },
   { step: "3", title: "Get Covered", description: "Instantly access consultations, prescriptions, and lab tests." },
 ];
 
@@ -90,18 +81,43 @@ async function invokeWallet(action: string, body?: Record<string, unknown>) {
   return data;
 }
 
+async function invokeFlutterwave(action: string, body?: Record<string, unknown>) {
+  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Not authenticated");
+
+  const res = await fetch(
+    `https://${projectId}.supabase.co/functions/v1/flutterwave-pay?action=${action}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
 const ConfamHealth = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
+  const [selectedPlan, setSelectedPlan] = useState<PlanId>("annual");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("wallet");
   const [showPayDialog, setShowPayDialog] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [hasWallet, setHasWallet] = useState(false);
   const [loading, setLoading] = useState(false);
   const [paying, setPaying] = useState(false);
 
+  const activePlan = plans.find((p) => p.id === selectedPlan)!;
+
   useEffect(() => {
-    if (user && showPayDialog) {
+    if (user && showPayDialog && paymentMethod === "wallet") {
       setLoading(true);
       invokeWallet("get-wallet")
         .then((data) => {
@@ -119,7 +135,7 @@ const ConfamHealth = () => {
         })
         .finally(() => setLoading(false));
     }
-  }, [user, showPayDialog]);
+  }, [user, showPayDialog, paymentMethod]);
 
   const handleGetCovered = () => {
     if (!user) {
@@ -132,12 +148,28 @@ const ConfamHealth = () => {
   const handlePurchase = async () => {
     setPaying(true);
     try {
-      await invokeWallet("pay-insurance", { planType: "confam-health-annual", amount: PLAN_PRICE });
-      toast({
-        title: "🎉 You're Covered!",
-        description: "Your Confam Health plan is now active. Welcome to better healthcare.",
-      });
-      setShowPayDialog(false);
+      if (paymentMethod === "wallet") {
+        await invokeWallet("pay-insurance", {
+          planType: `confam-health-${selectedPlan}`,
+          amount: activePlan.price,
+        });
+        toast({
+          title: "🎉 You're Covered!",
+          description: `Your Confam Health ${activePlan.label} plan is now active.`,
+        });
+        setShowPayDialog(false);
+      } else {
+        // Card or Crypto via Flutterwave
+        const payType = paymentMethod === "crypto" ? "crypto" : "card";
+        const data = await invokeFlutterwave("initialize", {
+          planId: selectedPlan,
+          amount: activePlan.price,
+          paymentType: payType,
+        });
+        if (data.paymentLink) {
+          window.location.href = data.paymentLink;
+        }
+      }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Payment failed";
       toast({ title: "Payment Failed", description: message, variant: "destructive" });
@@ -146,7 +178,7 @@ const ConfamHealth = () => {
     }
   };
 
-  const canPay = hasWallet && walletBalance !== null && walletBalance >= PLAN_PRICE;
+  const canPayWallet = hasWallet && walletBalance !== null && walletBalance >= activePlan.price;
 
   return (
     <div className="min-h-screen bg-background">
@@ -165,76 +197,86 @@ const ConfamHealth = () => {
                 Micro-Health Insurance
               </div>
               <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
-                Quality Healthcare for Just{" "}
-                <span className="text-emerald-600 dark:text-emerald-400">₦26,400/year</span>
+                Quality Healthcare from{" "}
+                <span className="text-emerald-600 dark:text-emerald-400">₦2,400/month</span>
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-                Confam Health is a micro-health insurance plan designed for everyday Nigerians — affordable, instant, and built for the informal sector with an interest-free credit facility.
+                Confam Health is a micro-health insurance plan designed for everyday Nigerians — affordable, instant, and built for the informal sector. Choose a plan that suits you.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  size="lg"
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-lg px-8 py-6"
-                  onClick={handleGetCovered}
-                >
-                  <Wallet className="w-5 h-5 mr-2" />
-                  Pay with imisiPay
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-900/20 text-lg px-8 py-6"
-                  onClick={() => {
-                    document.getElementById("benefits")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                >
-                  See Benefits
-                </Button>
-              </div>
+              <Button
+                size="lg"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white text-lg px-8 py-6"
+                onClick={handleGetCovered}
+              >
+                Get Covered Now
+              </Button>
             </div>
           </div>
         </section>
 
-        {/* Pricing Highlight */}
+        {/* Plan Tiers */}
         <section className="py-16 bg-card border-y border-border/50">
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <Card className="border-emerald-200 dark:border-emerald-800 shadow-lg overflow-hidden">
-                <CardContent className="p-0">
-                  <div className="grid md:grid-cols-2">
-                    <div className="p-8 md:p-10 bg-emerald-600 text-white flex flex-col justify-center">
-                      <p className="text-emerald-100 font-medium mb-2">Annual Plan</p>
-                      <div className="flex items-baseline gap-1 mb-2">
-                        <span className="text-5xl font-bold">₦26,400</span>
-                        <span className="text-emerald-200">/year</span>
-                      </div>
-                      <p className="text-emerald-100 text-lg">That's just ₦2,200/month</p>
-                      <div className="mt-6 flex items-center gap-2 text-emerald-100">
-                        <CreditCard className="w-5 h-5" />
-                        <span>Interest-free credit available</span>
-                      </div>
-                      <Button
-                        className="mt-6 bg-white text-emerald-700 hover:bg-emerald-50 font-semibold"
-                        onClick={handleGetCovered}
-                      >
-                        <Wallet className="w-4 h-4 mr-2" />
-                        Pay with imisiPay
-                      </Button>
+            <div className="text-center mb-10">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Choose Your Plan</h2>
+              <p className="text-muted-foreground text-lg">Flexible options to fit your budget</p>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-5xl mx-auto">
+              {plans.map((plan) => (
+                <Card
+                  key={plan.id}
+                  className={cn(
+                    "cursor-pointer transition-all border-2 hover:shadow-md",
+                    selectedPlan === plan.id
+                      ? "border-emerald-500 shadow-lg ring-2 ring-emerald-500/20"
+                      : "border-border/50"
+                  )}
+                  onClick={() => setSelectedPlan(plan.id)}
+                >
+                  <CardContent className="p-6 text-center relative">
+                    {plan.save && (
+                      <span className="absolute top-3 right-3 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                        {plan.save}
+                      </span>
+                    )}
+                    <p className="text-sm font-medium text-muted-foreground mb-2">{plan.label}</p>
+                    <div className="flex items-baseline justify-center gap-1 mb-1">
+                      <span className="text-3xl font-bold text-foreground">₦{plan.price.toLocaleString()}</span>
                     </div>
-                    <div className="p-8 md:p-10">
-                      <h3 className="text-lg font-semibold text-foreground mb-4">What's Included</h3>
-                      <ul className="space-y-3">
-                        {included.map((item) => (
-                          <li key={item} className="flex items-center gap-3 text-muted-foreground">
-                            <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
+                    <p className="text-sm text-muted-foreground">{plan.period}</p>
+                    {selectedPlan === plan.id && (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 mx-auto mt-3" />
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* What's Included */}
+            <div className="max-w-2xl mx-auto mt-12">
+              <Card className="border-emerald-200 dark:border-emerald-800">
+                <CardContent className="p-8">
+                  <h3 className="text-lg font-semibold text-foreground mb-4 text-center">What's Included in Every Plan</h3>
+                  <ul className="grid sm:grid-cols-2 gap-3">
+                    {included.map((item) => (
+                      <li key={item} className="flex items-center gap-3 text-muted-foreground">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                        <span className="text-sm">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </CardContent>
               </Card>
+            </div>
+
+            <div className="text-center mt-8">
+              <Button
+                size="lg"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white text-lg px-10 py-6"
+                onClick={handleGetCovered}
+              >
+                Get Covered — ₦{activePlan.price.toLocaleString()}{activePlan.period}
+              </Button>
             </div>
           </div>
         </section>
@@ -287,8 +329,7 @@ const ConfamHealth = () => {
                 className="bg-emerald-600 hover:bg-emerald-700 text-white text-lg px-10 py-6"
                 onClick={handleGetCovered}
               >
-                <Wallet className="w-5 h-5 mr-2" />
-                Pay with imisiPay
+                Get Covered Now
               </Button>
             </div>
           </div>
@@ -298,61 +339,109 @@ const ConfamHealth = () => {
 
       {/* Payment Dialog */}
       <Dialog open={showPayDialog} onOpenChange={setShowPayDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-600" />
-              Purchase Confam Health Plan
+              Subscribe to Confam Health
             </DialogTitle>
             <DialogDescription>
-              Pay ₦{PLAN_PRICE.toLocaleString()} from your imisiPay wallet to activate your annual health insurance.
+              {activePlan.label} plan — ₦{activePlan.price.toLocaleString()}{activePlan.period}
+              {selectedPlan !== "annual" && ". Auto-debit enabled for renewals."}
             </DialogDescription>
           </DialogHeader>
 
-          {loading ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          {/* Plan selector inside dialog */}
+          <div className="grid grid-cols-4 gap-2">
+            {plans.map((plan) => (
+              <button
+                key={plan.id}
+                onClick={() => setSelectedPlan(plan.id)}
+                className={cn(
+                  "rounded-lg p-2 text-center border-2 transition-all text-xs",
+                  selectedPlan === plan.id
+                    ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30"
+                    : "border-border hover:border-emerald-300"
+                )}
+              >
+                <span className="block font-semibold text-foreground">₦{plan.price.toLocaleString()}</span>
+                <span className="text-muted-foreground">{plan.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Payment Method */}
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-foreground">Payment Method</p>
+            <div className="space-y-2">
+              {paymentMethods.map((method) => (
+                <button
+                  key={method.id}
+                  onClick={() => setPaymentMethod(method.id)}
+                  className={cn(
+                    "w-full flex items-center gap-3 p-3 rounded-lg border-2 transition-all text-left",
+                    paymentMethod === method.id
+                      ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30"
+                      : "border-border hover:border-emerald-300"
+                  )}
+                >
+                  <method.icon className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                  <div>
+                    <span className="text-sm font-medium text-foreground">{method.label}</span>
+                    <span className="block text-xs text-muted-foreground">{method.desc}</span>
+                  </div>
+                  {paymentMethod === method.id && (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 ml-auto flex-shrink-0" />
+                  )}
+                </button>
+              ))}
             </div>
-          ) : !hasWallet ? (
-            <div className="py-6 text-center space-y-4">
-              <Wallet className="w-10 h-10 text-muted-foreground mx-auto" />
-              <p className="text-muted-foreground">You don't have an imisiPay wallet yet.</p>
-              <Button onClick={() => { setShowPayDialog(false); navigate("/wallet"); }}>
-                Create Wallet
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4 py-2">
-              <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg">
-                <span className="text-sm text-muted-foreground">Wallet Balance</span>
-                <span className={`font-bold text-lg ${canPay ? "text-emerald-600" : "text-destructive"}`}>
-                  ₦{walletBalance?.toLocaleString()}
-                </span>
+          </div>
+
+          {/* Wallet balance info */}
+          {paymentMethod === "wallet" && (
+            loading ? (
+              <div className="flex items-center justify-center py-4">
+                <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
               </div>
-              <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg">
-                <span className="text-sm text-muted-foreground">Plan Cost</span>
-                <span className="font-bold text-lg text-foreground">₦{PLAN_PRICE.toLocaleString()}</span>
+            ) : !hasWallet ? (
+              <div className="py-4 text-center space-y-3">
+                <Wallet className="w-8 h-8 text-muted-foreground mx-auto" />
+                <p className="text-sm text-muted-foreground">You don't have an imisiPay wallet yet.</p>
+                <Button size="sm" onClick={() => { setShowPayDialog(false); navigate("/wallet"); }}>
+                  Create Wallet
+                </Button>
               </div>
-              {!canPay && (
-                <p className="text-sm text-destructive text-center">
-                  Insufficient balance. Please fund your wallet first.
-                </p>
-              )}
-            </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
+                  <span className="text-sm text-muted-foreground">Wallet Balance</span>
+                  <span className={cn("font-bold", canPayWallet ? "text-emerald-600" : "text-destructive")}>
+                    ₦{walletBalance?.toLocaleString()}
+                  </span>
+                </div>
+                {!canPayWallet && (
+                  <p className="text-xs text-destructive text-center">
+                    Insufficient balance. Please fund your wallet first.
+                  </p>
+                )}
+              </div>
+            )
           )}
 
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowPayDialog(false)}>Cancel</Button>
-            {hasWallet && (
-              <Button
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
-                disabled={!canPay || paying}
-                onClick={handlePurchase}
-              >
-                {paying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CreditCard className="w-4 h-4 mr-2" />}
-                {paying ? "Processing..." : `Pay ₦${PLAN_PRICE.toLocaleString()}`}
-              </Button>
-            )}
+            <Button
+              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              disabled={paying || (paymentMethod === "wallet" && !canPayWallet)}
+              onClick={handlePurchase}
+            >
+              {paying ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Processing...</>
+              ) : (
+                <><CreditCard className="w-4 h-4 mr-2" />Pay ₦{activePlan.price.toLocaleString()}</>
+              )}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
