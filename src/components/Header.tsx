@@ -180,7 +180,13 @@ const Header = () => {
                 {solutions.map((solution) => (
                   <DropdownMenuItem
                     key={solution.label}
-                    onClick={() => handleNavigation(solution.href)}
+                    onClick={() => {
+                      if (solution.href.startsWith("/") && !solution.href.startsWith("/#")) {
+                        navigate(solution.href);
+                      } else {
+                        handleNavigation(solution.href);
+                      }
+                    }}
                     className="cursor-pointer p-3 flex items-start gap-3 rounded-lg hover:bg-muted focus:bg-muted"
                   >
                     <div className={`${solution.iconBg} p-2 rounded-lg flex-shrink-0`}>
