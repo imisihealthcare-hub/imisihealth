@@ -356,7 +356,7 @@ const ConfamHealth = () => {
                 )}
               </div>
             )
-          )}
+          }
 
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowPayDialog(false)}>Cancel</Button>
