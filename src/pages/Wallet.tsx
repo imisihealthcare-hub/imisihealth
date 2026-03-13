@@ -102,24 +102,35 @@ const Wallet = () => {
     fetchWallet();
   }, [user]);
 
+  const invokeWallet = async (action: string, body?: any) => {
+    const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+    const url = `https://${projectId}.supabase.co/functions/v1/dot-wallet?action=${action}`;
+    const session = (await supabase.auth.getSession()).data.session;
+    
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session?.access_token}`,
+        "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    
+    return res.json();
+  };
+
   const fetchWallet = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("dot-wallet", {
-        body: null,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-
-      // Use query params approach
-      const response = await supabase.functions.invoke("dot-wallet?action=get-wallet");
-      if (response.data?.wallet) {
-        setWallet(response.data.wallet);
+      const walletData = await invokeWallet("get-wallet");
+      if (walletData?.wallet) {
+        setWallet(walletData.wallet);
       }
 
-      const txResponse = await supabase.functions.invoke("dot-wallet?action=get-transactions");
-      if (txResponse.data?.transactions) {
-        setTransactions(txResponse.data.transactions);
+      const txData = await invokeWallet("get-transactions");
+      if (txData?.transactions) {
+        setTransactions(txData.transactions);
       }
     } catch (err) {
       console.error("Error fetching wallet:", err);
