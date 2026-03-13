@@ -1,0 +1,365 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+const DOT_BASE_URL = "https://gateway.dotbank.africa";
+
+async function getDotAccessToken(): Promise<string> {
+  const clientId = Deno.env.get("DOT_CLIENT_ID");
+  const clientSecret = Deno.env.get("DOT_CLIENT_SECRET");
+
+  if (!clientId || !clientSecret) {
+    throw new Error("DOT API credentials not configured");
+  }
+
+  const credentials = btoa(`${clientId}:${clientSecret}`);
+
+  const response = await fetch(`${DOT_BASE_URL}/oauth2/token`, {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${credentials}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: "grant_type=client_credentials",
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`DOT auth failed [${response.status}]: ${errorText}`);
+  }
+
+  const data = await response.json();
+  return data.access_token;
+}
+
+function getSupabaseAdmin() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  );
+}
+
+function getSupabaseClient(authHeader: string) {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: authHeader } } }
+  );
+}
+
+async function getUserFromRequest(req: Request) {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader) throw new Error("Missing authorization header");
+
+  const supabase = getSupabaseClient(authHeader);
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) throw new Error("Unauthorized");
+  return { user, supabase, authHeader };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const url = new URL(req.url);
+    const action = url.searchParams.get("action");
+
+    switch (action) {
+      case "create-wallet":
+        return await handleCreateWallet(req);
+      case "get-wallet":
+        return await handleGetWallet(req);
+      case "transfer":
+        return await handleTransfer(req);
+      case "get-transactions":
+        return await handleGetTransactions(req);
+      case "webhook":
+        return await handleWebhook(req);
+      default:
+        return jsonResponse({ error: "Invalid action" }, 400);
+    }
+  } catch (error: unknown) {
+    console.error("Wallet error:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return jsonResponse({ error: message }, 500);
+  }
+});
+
+async function handleCreateWallet(req: Request) {
+  const { user } = await getUserFromRequest(req);
+  const body = await req.json();
+  const { firstname, lastname, dateOfBirth, gender } = body;
+
+  if (!firstname || !lastname) {
+    return jsonResponse({ error: "First name and last name are required" }, 400);
+  }
+
+  const supabaseAdmin = getSupabaseAdmin();
+
+  // Check if wallet already exists
+  const { data: existingWallet } = await supabaseAdmin
+    .from("wallets")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (existingWallet?.dot_account_no) {
+    return jsonResponse({ error: "Wallet already exists", wallet: existingWallet }, 400);
+  }
+
+  const externalId = `imisi-${user.id}`;
+
+  // Create virtual account on DOT
+  const token = await getDotAccessToken();
+  const dotResponse = await fetch(`${DOT_BASE_URL}/api/v1/vaas`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      dateOfBirth: dateOfBirth || "1990-01-01",
+      externalId,
+      firstname,
+      gender: gender || "MALE",
+      lastname,
+    }),
+  });
+
+  if (!dotResponse.ok) {
+    const errorText = await dotResponse.text();
+    console.error("DOT create account error:", errorText);
+    throw new Error(`Failed to create virtual account [${dotResponse.status}]: ${errorText}`);
+  }
+
+  const dotData = await dotResponse.json();
+
+  // Upsert wallet record
+  const walletData = {
+    user_id: user.id,
+    dot_external_id: externalId,
+    dot_account_no: dotData.accountNo,
+    dot_account_id: dotData.id,
+    status: dotData.status === "ACTIVE" ? "active" : "pending",
+    balance: 0,
+  };
+
+  let wallet;
+  if (existingWallet) {
+    const { data, error } = await supabaseAdmin
+      .from("wallets")
+      .update(walletData)
+      .eq("id", existingWallet.id)
+      .select()
+      .single();
+    if (error) throw error;
+    wallet = data;
+  } else {
+    const { data, error } = await supabaseAdmin
+      .from("wallets")
+      .insert(walletData)
+      .select()
+      .single();
+    if (error) throw error;
+    wallet = data;
+  }
+
+  return jsonResponse({ success: true, wallet });
+}
+
+async function handleGetWallet(req: Request) {
+  const { user } = await getUserFromRequest(req);
+  const supabaseAdmin = getSupabaseAdmin();
+
+  const { data: wallet, error } = await supabaseAdmin
+    .from("wallets")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return jsonResponse({ wallet });
+}
+
+async function handleTransfer(req: Request) {
+  const { user } = await getUserFromRequest(req);
+  const body = await req.json();
+  const { amount, recipientAccountNo, recipientBankCode, recipientName, narration } = body;
+
+  if (!amount || !recipientAccountNo || !recipientBankCode) {
+    return jsonResponse({ error: "Amount, recipient account and bank code are required" }, 400);
+  }
+
+  const supabaseAdmin = getSupabaseAdmin();
+
+  // Get user's wallet
+  const { data: wallet, error: walletError } = await supabaseAdmin
+    .from("wallets")
+    .select("*")
+    .eq("user_id", user.id)
+    .single();
+
+  if (walletError || !wallet) {
+    return jsonResponse({ error: "Wallet not found" }, 404);
+  }
+
+  if (wallet.balance < amount) {
+    return jsonResponse({ error: "Insufficient balance" }, 400);
+  }
+
+  const transactionRef = `imisi-txn-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+
+  // Submit transfer to DOT
+  const token = await getDotAccessToken();
+  const transferResponse = await fetch(`${DOT_BASE_URL}/api/v1/transfers/submit`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      amount,
+      remarks: narration || "Transfer from imisi Health wallet",
+      channel: "WEB",
+      transactionRef,
+      sourceAccountNo: wallet.dot_account_no,
+      sender: {
+        accountNo: wallet.dot_account_no,
+        fullName: recipientName || "imisi Health User",
+        narration: narration || "Wallet transfer",
+      },
+      beneficiary: {
+        accountNo: recipientAccountNo,
+        fullName: recipientName || "Recipient",
+        bankCode: recipientBankCode,
+        narration: narration || "Wallet transfer",
+      },
+    }),
+  });
+
+  const transferData = await transferResponse.json();
+
+  if (!transferResponse.ok) {
+    console.error("DOT transfer error:", transferData);
+    throw new Error(`Transfer failed [${transferResponse.status}]: ${JSON.stringify(transferData)}`);
+  }
+
+  // Debit wallet balance
+  const newBalance = wallet.balance - amount;
+  await supabaseAdmin
+    .from("wallets")
+    .update({ balance: newBalance })
+    .eq("id", wallet.id);
+
+  // Record transaction
+  const { data: transaction, error: txError } = await supabaseAdmin
+    .from("wallet_transactions")
+    .insert({
+      wallet_id: wallet.id,
+      type: "transfer",
+      amount: -amount,
+      balance_after: newBalance,
+      description: narration || `Transfer to ${recipientName || recipientAccountNo}`,
+      reference: transactionRef,
+      dot_reference: transferData.transactionRef,
+      recipient_account_no: recipientAccountNo,
+      recipient_bank_code: recipientBankCode,
+      recipient_name: recipientName,
+      status: transferData.state === "SUCCEEDED" ? "completed" : "pending",
+      metadata: transferData,
+    })
+    .select()
+    .single();
+
+  if (txError) console.error("Transaction record error:", txError);
+
+  return jsonResponse({ success: true, transaction, transfer: transferData });
+}
+
+async function handleGetTransactions(req: Request) {
+  const { user } = await getUserFromRequest(req);
+  const supabaseAdmin = getSupabaseAdmin();
+
+  const { data: wallet } = await supabaseAdmin
+    .from("wallets")
+    .select("id")
+    .eq("user_id", user.id)
+    .single();
+
+  if (!wallet) return jsonResponse({ transactions: [] });
+
+  const { data: transactions, error } = await supabaseAdmin
+    .from("wallet_transactions")
+    .select("*")
+    .eq("wallet_id", wallet.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) throw error;
+
+  return jsonResponse({ transactions: transactions || [] });
+}
+
+async function handleWebhook(req: Request) {
+  // Handle DOT payment notification webhook
+  const body = await req.json();
+  console.log("DOT webhook received:", JSON.stringify(body));
+
+  const { reference, externalId, amount, accountNo, sourceAccountName, status } = body;
+
+  if (!externalId || !amount) {
+    return jsonResponse({ reference, status: "ACKNOWLEDGED" });
+  }
+
+  const supabaseAdmin = getSupabaseAdmin();
+
+  // Find wallet by external ID
+  const { data: wallet } = await supabaseAdmin
+    .from("wallets")
+    .select("*")
+    .eq("dot_external_id", externalId)
+    .single();
+
+  if (!wallet) {
+    console.error("Wallet not found for externalId:", externalId);
+    return jsonResponse({ reference, status: "ACKNOWLEDGED" });
+  }
+
+  // Credit wallet
+  const newBalance = (wallet.balance || 0) + Number(amount);
+  await supabaseAdmin
+    .from("wallets")
+    .update({ balance: newBalance })
+    .eq("id", wallet.id);
+
+  // Record transaction
+  await supabaseAdmin.from("wallet_transactions").insert({
+    wallet_id: wallet.id,
+    type: "credit",
+    amount: Number(amount),
+    balance_after: newBalance,
+    description: `Received from ${sourceAccountName || "Bank Transfer"}`,
+    reference: reference || `webhook-${Date.now()}`,
+    dot_reference: reference,
+    status: "completed",
+    metadata: body,
+  });
+
+  return jsonResponse({ reference, status: "ACKNOWLEDGED" });
+}
+
+function jsonResponse(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}

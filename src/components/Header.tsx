@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2, Calendar } from "lucide-react";
+import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2, Calendar, Wallet } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
@@ -31,7 +31,7 @@ const solutions = [
   { 
     label: "imisiPay", 
     description: "Unified payment system for healthcare services, insurance, and prescriptions",
-    href: "#", 
+    href: "/wallet", 
     icon: CreditCard,
     iconBg: "bg-amber-500"
   },
@@ -180,7 +180,13 @@ const Header = () => {
                 {solutions.map((solution) => (
                   <DropdownMenuItem
                     key={solution.label}
-                    onClick={() => handleNavigation(solution.href)}
+                    onClick={() => {
+                      if (solution.href.startsWith("/") && !solution.href.startsWith("/#")) {
+                        navigate(solution.href);
+                      } else {
+                        handleNavigation(solution.href);
+                      }
+                    }}
                     className="cursor-pointer p-3 flex items-start gap-3 rounded-lg hover:bg-muted focus:bg-muted"
                   >
                     <div className={`${solution.iconBg} p-2 rounded-lg flex-shrink-0`}>
@@ -217,6 +223,12 @@ const Header = () => {
                   <Button variant="outline" size="sm" onClick={() => navigate("/appointments")} className="dark:bg-primary dark:text-white dark:border-primary dark:hover:bg-primary/90">
                     <Calendar className="w-4 h-4 mr-2" />
                     Appointments
+                  </Button>
+                )}
+                {isPatient && (
+                  <Button variant="outline" size="sm" onClick={() => navigate("/wallet")} className="dark:bg-amber-600 dark:text-white dark:border-amber-600 dark:hover:bg-amber-700">
+                    <Wallet className="w-4 h-4 mr-2" />
+                    Wallet
                   </Button>
                 )}
                 <Button variant="ghost" size="sm" onClick={() => navigate("/profile")} className="dark:text-gray-700 dark:hover:bg-gray-100">
@@ -314,6 +326,12 @@ const Header = () => {
                       <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/appointments"); }}>
                         <Calendar className="w-4 h-4 mr-2" />
                         My Appointments
+                      </Button>
+                    )}
+                    {isPatient && (
+                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/wallet"); }}>
+                        <Wallet className="w-4 h-4 mr-2" />
+                        My Wallet
                       </Button>
                     )}
                     <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>

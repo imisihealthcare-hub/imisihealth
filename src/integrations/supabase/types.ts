@@ -277,6 +277,101 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string
+          description: string | null
+          dot_reference: string | null
+          id: string
+          metadata: Json | null
+          recipient_account_no: string | null
+          recipient_bank_code: string | null
+          recipient_name: string | null
+          reference: string | null
+          status: string
+          type: string
+          wallet_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after?: number
+          created_at?: string
+          description?: string | null
+          dot_reference?: string | null
+          id?: string
+          metadata?: Json | null
+          recipient_account_no?: string | null
+          recipient_bank_code?: string | null
+          recipient_name?: string | null
+          reference?: string | null
+          status?: string
+          type: string
+          wallet_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          description?: string | null
+          dot_reference?: string | null
+          id?: string
+          metadata?: Json | null
+          recipient_account_no?: string | null
+          recipient_bank_code?: string | null
+          recipient_name?: string | null
+          reference?: string | null
+          status?: string
+          type?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          dot_account_id: number | null
+          dot_account_no: string | null
+          dot_external_id: string | null
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          dot_account_id?: number | null
+          dot_account_no?: string | null
+          dot_external_id?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          dot_account_id?: number | null
+          dot_account_no?: string | null
+          dot_external_id?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
