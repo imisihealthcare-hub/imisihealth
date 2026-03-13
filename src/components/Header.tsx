@@ -31,7 +31,7 @@ const solutions = [
   { 
     label: "imisiPay", 
     description: "Unified payment system for healthcare services, insurance, and prescriptions",
-    href: "#", 
+    href: "/wallet", 
     icon: CreditCard,
     iconBg: "bg-amber-500"
   },
