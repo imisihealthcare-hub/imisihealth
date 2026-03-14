@@ -44,7 +44,12 @@ const DURATIONS = [
   { value: "annually", label: "12 Months", months: 12, rate: 12 },
 ];
 
-const WalletFixedSavings = () => {
+interface WalletFixedSavingsProps {
+  wallet: { id: string; balance: number } | null;
+  onWalletUpdate: () => void;
+}
+
+const WalletFixedSavings = ({ wallet, onWalletUpdate }: WalletFixedSavingsProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [savings, setSavings] = useState<FixedSaving[]>([]);
@@ -123,9 +128,40 @@ const WalletFixedSavings = () => {
       return;
     }
 
+    if (!wallet) {
+      toast({ title: "Error", description: "Wallet not found", variant: "destructive" });
+      return;
+    }
+
+    const interest = saving.amount * (saving.interest_rate / 100);
+    const totalPayout = saving.amount + interest;
+    const newBalance = wallet.balance + totalPayout;
+
+    // Update wallet balance
+    const { error: walletError } = await supabase
+      .from("wallets")
+      .update({ balance: newBalance } as any)
+      .eq("id", wallet.id);
+
+    if (walletError) {
+      toast({ title: "Error", description: walletError.message, variant: "destructive" });
+      return;
+    }
+
+    // Record transaction
+    await supabase.from("wallet_transactions").insert({
+      wallet_id: wallet.id,
+      type: "fixed_savings_withdrawal",
+      amount: totalPayout,
+      balance_after: newBalance,
+      description: `Fixed deposit matured: "${saving.title}" (₦${saving.amount.toLocaleString()} + ₦${interest.toLocaleString()} interest)`,
+      status: "completed",
+    } as any);
+
+    // Mark deposit as withdrawn
     const { error } = await supabase
       .from("fixed_savings")
-      .update({ status: "matured" } as any)
+      .update({ status: "withdrawn" } as any)
       .eq("id", saving.id);
 
     if (error) {
@@ -133,12 +169,12 @@ const WalletFixedSavings = () => {
       return;
     }
 
-    const interest = saving.amount * (saving.interest_rate / 100);
     toast({
       title: "Withdrawal Successful! 🎉",
-      description: `₦${(saving.amount + interest).toLocaleString()} (including ₦${interest.toLocaleString()} interest) is now available.`,
+      description: `₦${totalPayout.toLocaleString()} (including ₦${interest.toLocaleString()} interest) has been added to your wallet.`,
     });
     fetchSavings();
+    onWalletUpdate();
   };
 
   const getTimeProgress = (saving: FixedSaving) => {
@@ -307,7 +343,7 @@ const WalletFixedSavings = () => {
         <div className="space-y-3">
           {savings.map((saving) => {
             const progress = getTimeProgress(saving);
-            const isMatured = progress >= 100 || saving.status === "matured";
+            const isMatured = progress >= 100 || saving.status === "matured" || saving.status === "withdrawn";
             const interest = saving.amount * (saving.interest_rate / 100);
 
             return (
@@ -317,7 +353,7 @@ const WalletFixedSavings = () => {
                   isMatured && saving.status === "active"
                     ? "border-primary/30 shadow-md"
                     : ""
-                } ${saving.status === "matured" ? "opacity-60" : ""}`}
+                } ${saving.status === "withdrawn" ? "opacity-60" : ""}`}
               >
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between">
@@ -326,14 +362,19 @@ const WalletFixedSavings = () => {
                         <h3 className="font-semibold text-foreground text-sm">
                           {saving.title}
                         </h3>
-                        {saving.status === "matured" ? (
+                        {saving.status === "withdrawn" ? (
                           <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                            Withdrawn
+                            ✅ Withdrawn
                           </Badge>
-                        ) : isMatured ? (
+                        ) : saving.status === "matured" ? (
                           <Badge className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary border-primary/20">
                             <Unlock className="w-2.5 h-2.5 mr-0.5" />
                             Matured
+                          </Badge>
+                        ) : isMatured && saving.status === "active" ? (
+                          <Badge className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary border-primary/20">
+                            <Unlock className="w-2.5 h-2.5 mr-0.5" />
+                            Ready to Withdraw
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="text-[10px] px-1.5 py-0">
