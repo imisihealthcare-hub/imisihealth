@@ -104,21 +104,44 @@ const DashboardProfile = () => {
     );
   }
 
-  if (!patientData) {
-    return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <p className="text-muted-foreground">No patient profile found. Please complete registration first.</p>
-        </CardContent>
-      </Card>
-    );
-  }
+  const handleCreate = async () => {
+    if (!user) return;
+    if (!fullName || !phoneNumber || !nokFullName || !nokAddress || !nokPhoneNumber) {
+      toast({ title: "Missing fields", description: "Please fill in all required fields.", variant: "destructive" });
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const { data, error } = await supabase
+        .from("patients")
+        .insert({
+          user_id: user.id,
+          full_name: fullName,
+          address,
+          phone_number: phoneNumber,
+          nok_full_name: nokFullName,
+          nok_address: nokAddress,
+          nok_phone_number: nokPhoneNumber,
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      setPatientData(data);
+      toast({ title: "Profile created", description: "Your patient profile has been set up." });
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message || "Failed to create profile", variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const isNewProfile = !patientData;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">My Profile</h1>
-        <p className="text-muted-foreground mt-1">Manage your personal information</p>
+        <h1 className="text-2xl font-bold text-foreground">{isNewProfile ? "Complete Your Profile" : "My Profile"}</h1>
+        <p className="text-muted-foreground mt-1">{isNewProfile ? "Fill in your details to get started" : "Manage your personal information"}</p>
       </div>
 
       <Card>
@@ -128,7 +151,7 @@ const DashboardProfile = () => {
               <User className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <CardTitle>{fullName}</CardTitle>
+              <CardTitle>{fullName || "New Patient"}</CardTitle>
               <CardDescription>{user?.email}</CardDescription>
             </div>
           </div>
@@ -138,52 +161,54 @@ const DashboardProfile = () => {
             <h3 className="font-semibold text-foreground">Personal Information</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                <Label htmlFor="fullName">Full Name *</Label>
+                <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your full name" />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="nin">NIN</Label>
-                <Input id="nin" value={patientData.nin || ""} disabled className="bg-muted" />
-                <p className="text-xs text-muted-foreground">NIN cannot be changed</p>
-              </div>
+              {!isNewProfile && (
+                <div className="space-y-2">
+                  <Label htmlFor="nin">NIN</Label>
+                  <Input id="nin" value={patientData?.nin || ""} disabled className="bg-muted" />
+                  <p className="text-xs text-muted-foreground">NIN cannot be changed</p>
+                </div>
+              )}
               <div className="space-y-2">
                 <Label htmlFor="address">Address</Label>
-                <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} />
+                <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Enter your address" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="phoneNumber">Phone Number</Label>
-                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                <Label htmlFor="phoneNumber">Phone Number *</Label>
+                <Input id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="e.g. 08012345678" />
               </div>
             </div>
           </div>
 
           <div className="space-y-4 pt-4 border-t border-border">
-            <h3 className="font-semibold text-foreground">Next of Kin</h3>
+            <h3 className="font-semibold text-foreground">Next of Kin *</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="nokFullName">Full Name</Label>
-                <Input id="nokFullName" value={nokFullName} onChange={(e) => setNokFullName(e.target.value)} />
+                <Input id="nokFullName" value={nokFullName} onChange={(e) => setNokFullName(e.target.value)} placeholder="Next of kin name" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="nokPhoneNumber">Phone Number</Label>
-                <Input id="nokPhoneNumber" value={nokPhoneNumber} onChange={(e) => setNokPhoneNumber(e.target.value)} />
+                <Input id="nokPhoneNumber" value={nokPhoneNumber} onChange={(e) => setNokPhoneNumber(e.target.value)} placeholder="Next of kin phone" />
               </div>
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="nokAddress">Address</Label>
-                <Input id="nokAddress" value={nokAddress} onChange={(e) => setNokAddress(e.target.value)} />
+                <Input id="nokAddress" value={nokAddress} onChange={(e) => setNokAddress(e.target.value)} placeholder="Next of kin address" />
               </div>
             </div>
           </div>
 
           <div className="pt-4 border-t border-border">
-            <Button onClick={handleSave} disabled={isSaving}>
+            <Button onClick={isNewProfile ? handleCreate : handleSave} disabled={isSaving}>
               {isSaving ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Saving...
+                  {isNewProfile ? "Creating..." : "Saving..."}
                 </>
               ) : (
-                "Save Changes"
+                isNewProfile ? "Create Profile" : "Save Changes"
               )}
             </Button>
           </div>
