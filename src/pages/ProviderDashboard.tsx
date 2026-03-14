@@ -80,6 +80,7 @@ const ProviderDashboard = () => {
     // Determine active section from path
     const path = location.pathname;
     if (path.includes("/appointments")) setActiveSection("appointments");
+    else if (path.includes("/referrals")) setActiveSection("referrals");
     else if (path.includes("/profile")) setActiveSection("profile");
     else if (path.includes("/verification")) setActiveSection("verification");
     else if (path.includes("/settings")) setActiveSection("settings");
