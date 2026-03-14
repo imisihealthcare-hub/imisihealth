@@ -220,21 +220,11 @@ const Header = () => {
                   </Button>
                 )}
                 {isPatient && (
-                  <Button variant="outline" size="sm" onClick={() => navigate("/appointments")} className="dark:bg-primary dark:text-white dark:border-primary dark:hover:bg-primary/90">
-                    <Calendar className="w-4 h-4 mr-2" />
-                    Appointments
+                  <Button variant="outline" size="sm" onClick={() => navigate("/dashboard")} className="dark:bg-primary dark:text-white dark:border-primary dark:hover:bg-primary/90">
+                    <User className="w-4 h-4 mr-2" />
+                    Dashboard
                   </Button>
                 )}
-                {isPatient && (
-                  <Button variant="outline" size="sm" onClick={() => navigate("/imisipay")} className="dark:bg-amber-600 dark:text-white dark:border-amber-600 dark:hover:bg-amber-700">
-                    <Wallet className="w-4 h-4 mr-2" />
-                    Wallet
-                  </Button>
-                )}
-                <Button variant="ghost" size="sm" onClick={() => navigate("/profile")} className="dark:text-gray-700 dark:hover:bg-gray-100">
-                  <User className="w-4 h-4 mr-2" />
-                  My Profile
-                </Button>
               </>
             ) : (
               <>
