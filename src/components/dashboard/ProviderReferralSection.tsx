@@ -36,6 +36,8 @@ import {
   Circle,
   ArrowRight,
   Stethoscope,
+  Link2,
+  Copy,
 } from "lucide-react";
 
 interface ProviderOption {
