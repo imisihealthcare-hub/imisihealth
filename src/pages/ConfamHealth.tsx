@@ -10,7 +10,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical, CreditCard, CheckCircle2, Wallet, Loader2 } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  ShieldCheck, Heart, Clock, Users, Stethoscope, Pill, FlaskConical,
+  CreditCard, CheckCircle2, Wallet, Loader2, Brain, Eye, Ear, Scissors,
+  Ambulance, Activity, XCircle, Dumbbell
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
@@ -19,37 +29,148 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 type PlanId = "monthly" | "quarterly" | "biannual" | "annual";
-const plans: { id: PlanId; label: string; price: number; period: string; save?: string }[] = [
-  { id: "monthly", label: "Monthly", price: 2400, period: "/month" },
-  { id: "quarterly", label: "Quarterly", price: 6700, period: "/3 months", save: "Save 7%" },
-  { id: "biannual", label: "Biannual", price: 13250, period: "/6 months", save: "Save 8%" },
-  { id: "annual", label: "Annual", price: 26400, period: "/year", save: "Save 8%" },
+const plans: { id: PlanId; label: string; price: number; period: string; save?: string; overallLimit: string; inpatientDays: string }[] = [
+  { id: "monthly", label: "Monthly", price: 2160, period: "/month", overallLimit: "₦33,000", inpatientDays: "Once/month (from 3rd month)" },
+  { id: "quarterly", label: "Quarterly", price: 6240, period: "/3 months", save: "Save 4%", overallLimit: "₦100,000", inpatientDays: "2 days/quarter" },
+  { id: "biannual", label: "Biannual", price: 12240, period: "/6 months", save: "Save 6%", overallLimit: "₦200,000", inpatientDays: "5 days" },
+  { id: "annual", label: "Annual", price: 24000, period: "/year", save: "Save 8%", overallLimit: "₦400,000", inpatientDays: "10 days/year" },
 ];
 
-const benefits = [
-  { icon: Stethoscope, title: "Unlimited Consultations", description: "Access to verified doctors and specialists without additional charges throughout the year." },
-  { icon: Pill, title: "Prescription Coverage", description: "Get essential medications covered under your plan from partnered pharmacies nationwide." },
-  { icon: FlaskConical, title: "Lab Tests & Diagnostics", description: "Routine lab tests and basic diagnostic procedures included in your annual coverage." },
-  { icon: Heart, title: "Preventive Care", description: "Annual health screenings, check-ups, and wellness programs to keep you healthy." },
-  { icon: Clock, title: "No Waiting Period", description: "Your coverage starts immediately — no delays, no exclusions, no complicated onboarding." },
-  { icon: Users, title: "Family Add-Ons", description: "Extend coverage to family members at discounted rates with flexible family plans." },
+const benefitCategories = [
+  {
+    icon: Stethoscope,
+    title: "Outpatient Services",
+    items: [
+      "Remote care management by Doctors",
+      "Virtual review and teleconsultation",
+      "Mental Health support and E-Counselling",
+      "Face to face counselling",
+      "Trauma Support",
+      "General Consultation",
+      "Multiple Sessions for Specialist Consult (Endocrinologist, Family Physicians, Gynecologists, Ophthalmologists, etc.)",
+      "Prescribed Medications",
+      "HIV/AIDS — Diagnosis + Treatment at designated centres",
+      "TB — Diagnosis + Treatment at designated specialist centres",
+      "Expert Second Opinion",
+    ],
+  },
+  {
+    icon: Heart,
+    title: "Inpatient Services",
+    items: [
+      "Admissions: General Ward (including feeding)",
+      "Nursing care & Consumables",
+      "Prescribed medicines and drugs",
+    ],
+  },
+  {
+    icon: FlaskConical,
+    title: "Diagnostic Services",
+    items: [
+      "Basic Radiological studies (Plain X-ray & Ultrasonography — abdominal and pelvic)",
+      "Basic Laboratory Services — Haematological, Microbiological, Serology & Clinical chemistry investigations",
+    ],
+  },
+  {
+    icon: Ambulance,
+    title: "Accident & Emergency Care",
+    items: [
+      "Resuscitative care for accident and emergency cases",
+      "Radiology and laboratory investigations for stabilization (possibly ICU care)",
+      "Evacuation (Home/Hospital to Hospital & Roadside to Hospital)",
+      "Free Uber ride to network hospital (medical emergencies only)",
+    ],
+  },
+  {
+    icon: Scissors,
+    title: "Surgical Services",
+    items: [
+      "Minor, Intermediate, and Major Surgeries & Procedures",
+      "Anaesthesia, surgical supplies/consumables",
+      "Administration of blood or blood products",
+      "ENT Surgeries",
+    ],
+  },
+  {
+    icon: Pill,
+    title: "Dental Services",
+    items: [
+      "Primary Dental Care — Examination, basic treatment, filling, scaling & polishing",
+      "Non-surgical extractions and pain therapy/relief",
+      "Secondary Dental Care — Surgical extraction, root canal treatment & orthodontics",
+    ],
+  },
+  {
+    icon: Eye,
+    title: "Optical Services",
+    items: [
+      "Primary Eye Care — Consultation, examination, primary infection treatment & medications",
+      "Eye testing (Tonometry, Refraction, Fundoscopy, Pachymetry, Slit Lamp)",
+      "Biennial Optical Lenses and Frames",
+    ],
+  },
+  {
+    icon: Ear,
+    title: "ENT Services",
+    items: [
+      "Treatment of ENT diseases",
+      "Removal of foreign bodies",
+    ],
+  },
+  {
+    icon: Brain,
+    title: "Mental Health Management",
+    items: [
+      "Employee Assistance Programme (EAP) — Virtual",
+    ],
+  },
+  {
+    icon: Dumbbell,
+    title: "Physiotherapy",
+    items: [
+      "1 physiotherapy session included",
+    ],
+  },
+  {
+    icon: Activity,
+    title: "Annual Wellness Check",
+    items: [
+      "On-site Health Checks",
+      "Health Talks / Education forum or wellness fairs",
+      "Blood Pressure Check",
+      "BMI Check",
+      "Blood Glucose Check",
+    ],
+  },
+];
+
+const exclusions = [
+  "Plastic / Cosmetic surgery",
+  "Alternative / Unorthodox treatment",
+  "Virility enhancing drugs",
+  "Herbal drugs, non-prescription drugs, food supplements & experimental drugs",
+  "Domiciliary / Hospice care",
+  "Joint replacements and prosthetic limbs",
+  "Dental prosthesis",
+  "Stem cell or bone marrow transplant",
+  "Spine Surgery",
+  "Hormone replacement therapy",
+  "Sleep disorder",
+  "Self-inflicted injuries",
+  "Treatment of obesity",
+  "Sex change surgery",
+  "Substance abuse",
+  "In-Vitro Fertilization & Fertility Treatment",
+  "Injuries inflicted by war or riots",
+  "Immunomodulators",
+  "Treatment of Epidemic and Pandemic",
+  "Speech disorder and therapy",
 ];
 
 const howItWorks = [
   { step: "1", title: "Sign Up", description: "Create your account and complete a simple health profile." },
   { step: "2", title: "Choose a Plan", description: "Pick monthly, quarterly, biannual, or annual — whatever suits you." },
-  { step: "3", title: "Get Covered", description: "Instantly access consultations, prescriptions, and lab tests." },
-];
-
-const included = [
-  "Outpatient consultations",
-  "Basic lab tests",
-  "Prescription medications",
-  "Health screenings",
-  "Telemedicine access",
-  "Emergency first aid",
-  "Health education resources",
-  "Interest-free credit facility",
+  { step: "3", title: "Get Covered", description: "Instantly access consultations, prescriptions, lab tests, and more." },
 ];
 
 async function invokeWallet(action: string, body?: Record<string, unknown>) {
@@ -151,14 +272,17 @@ const ConfamHealth = () => {
             <div className="max-w-3xl mx-auto text-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full text-emerald-700 dark:text-emerald-300 text-sm font-medium mb-6">
                 <ShieldCheck className="w-4 h-4" />
-                Micro-Health Insurance
+                Micro-Health Insurance — Tier 4 Hospital Access
               </div>
               <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
                 Quality Healthcare from{" "}
-                <span className="text-emerald-600 dark:text-emerald-400">₦2,400/month</span>
+                <span className="text-emerald-600 dark:text-emerald-400">₦2,160/month</span>
               </h1>
-              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-                Confam Health is a micro-health insurance plan designed for everyday Nigerians — affordable, instant, and built for the informal sector. Choose a plan that suits you.
+              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-4">
+                Confam Health is a micro-health insurance plan designed for everyday Nigerians — affordable, instant, and built for the informal sector. Up to <strong className="text-foreground">₦400,000</strong> annual coverage.
+              </p>
+              <p className="text-sm text-muted-foreground mb-10">
+                Covers outpatient care, inpatient admissions, surgeries, diagnostics, dental, optical, mental health, emergency evacuation & more.
               </p>
               <Button
                 size="lg"
@@ -200,30 +324,17 @@ const ConfamHealth = () => {
                     <div className="flex items-baseline justify-center gap-1 mb-1">
                       <span className="text-3xl font-bold text-foreground">₦{plan.price.toLocaleString()}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">{plan.period}</p>
+                    <p className="text-sm text-muted-foreground mb-3">{plan.period}</p>
+                    <div className="text-xs space-y-1">
+                      <p className="text-emerald-600 dark:text-emerald-400 font-medium">Limit: {plan.overallLimit}</p>
+                      <p className="text-muted-foreground">Inpatient: {plan.inpatientDays}</p>
+                    </div>
                     {selectedPlan === plan.id && (
                       <CheckCircle2 className="w-5 h-5 text-emerald-600 mx-auto mt-3" />
                     )}
                   </CardContent>
                 </Card>
               ))}
-            </div>
-
-            {/* What's Included */}
-            <div className="max-w-2xl mx-auto mt-12">
-              <Card className="border-emerald-200 dark:border-emerald-800">
-                <CardContent className="p-8">
-                  <h3 className="text-lg font-semibold text-foreground mb-4 text-center">What's Included in Every Plan</h3>
-                  <ul className="grid sm:grid-cols-2 gap-3">
-                    {included.map((item) => (
-                      <li key={item} className="flex items-center gap-3 text-muted-foreground">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                        <span className="text-sm">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
             </div>
 
             <div className="text-center mt-8">
@@ -238,33 +349,74 @@ const ConfamHealth = () => {
           </div>
         </section>
 
-        {/* Benefits */}
+        {/* Benefits Breakdown */}
         <section id="benefits" className="py-20">
           <div className="container mx-auto px-4">
             <div className="text-center mb-14">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Why Choose Confam Health?</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Comprehensive Benefits Package</h2>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Designed for the informal sector — traders, artisans, gig workers, and everyday Nigerians who deserve quality healthcare.
+                Every plan includes access to a wide range of healthcare services — from consultations to surgeries, dental care to emergency evacuation.
               </p>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {benefits.map((benefit) => (
-                <Card key={benefit.title} className="border-border/50 hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-4">
-                      <benefit.icon className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2">{benefit.title}</h3>
-                    <p className="text-muted-foreground text-sm leading-relaxed">{benefit.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
+
+            <div className="max-w-4xl mx-auto">
+              <Accordion type="multiple" className="space-y-3">
+                {benefitCategories.map((category) => (
+                  <AccordionItem key={category.title} value={category.title} className="border rounded-lg px-4 bg-card">
+                    <AccordionTrigger className="hover:no-underline gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
+                          <category.icon className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                        </div>
+                        <span className="font-semibold text-foreground text-left">{category.title}</span>
+                        <span className="text-xs text-muted-foreground ml-auto mr-2">{category.items.length} benefit{category.items.length > 1 ? "s" : ""}</span>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <ul className="space-y-2 pl-[52px]">
+                        {category.items.map((item) => (
+                          <li key={item} className="flex items-start gap-2 text-muted-foreground text-sm">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+          </div>
+        </section>
+
+        {/* Exclusions */}
+        <section className="py-16 bg-muted/30 border-y border-border/50">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-10">
+              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">What's Not Covered</h2>
+              <p className="text-muted-foreground max-w-xl mx-auto">
+                For transparency, the following services are excluded from all Confam Health plans.
+              </p>
+            </div>
+            <div className="max-w-3xl mx-auto">
+              <Card className="border-border/50">
+                <CardContent className="p-6">
+                  <ul className="grid sm:grid-cols-2 gap-2">
+                    {exclusions.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-muted-foreground text-sm">
+                        <XCircle className="w-4 h-4 text-destructive/60 flex-shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </section>
 
         {/* How It Works */}
-        <section className="py-20 bg-muted/30">
+        <section className="py-20">
           <div className="container mx-auto px-4">
             <div className="text-center mb-14">
               <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Get Started in 3 Steps</h2>
@@ -303,12 +455,11 @@ const ConfamHealth = () => {
               Subscribe to Confam Health
             </DialogTitle>
             <DialogDescription>
-              {activePlan.label} plan — ₦{activePlan.price.toLocaleString()}{activePlan.period}
+              {activePlan.label} plan — ₦{activePlan.price.toLocaleString()}{activePlan.period} (Up to {activePlan.overallLimit} coverage)
               {selectedPlan !== "annual" && ". Auto-debit enabled for renewals."}
             </DialogDescription>
           </DialogHeader>
 
-          {/* Plan selector inside dialog */}
           <div className="grid grid-cols-4 gap-2">
             {plans.map((plan) => (
               <button
@@ -327,36 +478,33 @@ const ConfamHealth = () => {
             ))}
           </div>
 
-          {/* Wallet balance info */}
-          {
-            loading ? (
-              <div className="flex items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+          {loading ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : !hasWallet ? (
+            <div className="py-4 text-center space-y-3">
+              <Wallet className="w-8 h-8 text-muted-foreground mx-auto" />
+              <p className="text-sm text-muted-foreground">You don't have an imisiPay wallet yet.</p>
+              <Button size="sm" onClick={() => { setShowPayDialog(false); navigate("/imisipay"); }}>
+                Create Wallet
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
+                <span className="text-sm text-muted-foreground">Wallet Balance</span>
+                <span className={cn("font-bold", canPayWallet ? "text-emerald-600" : "text-destructive")}>
+                  ₦{walletBalance?.toLocaleString()}
+                </span>
               </div>
-            ) : !hasWallet ? (
-              <div className="py-4 text-center space-y-3">
-                <Wallet className="w-8 h-8 text-muted-foreground mx-auto" />
-                <p className="text-sm text-muted-foreground">You don't have an imisiPay wallet yet.</p>
-                <Button size="sm" onClick={() => { setShowPayDialog(false); navigate("/imisipay"); }}>
-                  Create Wallet
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-                  <span className="text-sm text-muted-foreground">Wallet Balance</span>
-                  <span className={cn("font-bold", canPayWallet ? "text-emerald-600" : "text-destructive")}>
-                    ₦{walletBalance?.toLocaleString()}
-                  </span>
-                </div>
-                {!canPayWallet && (
-                  <p className="text-xs text-destructive text-center">
-                    Insufficient balance. Please fund your wallet first.
-                  </p>
-                )}
-              </div>
-            )
-          }
+              {!canPayWallet && (
+                <p className="text-xs text-destructive text-center">
+                  Insufficient balance. Please fund your wallet first.
+                </p>
+              )}
+            </div>
+          )}
 
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowPayDialog(false)}>Cancel</Button>
