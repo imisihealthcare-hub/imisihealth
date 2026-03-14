@@ -205,6 +205,9 @@ const ConfamHealth = () => {
   const [hasWallet, setHasWallet] = useState(false);
   const [loading, setLoading] = useState(false);
   const [paying, setPaying] = useState(false);
+  const [manualReferralCode, setManualReferralCode] = useState(
+    () => localStorage.getItem("confam_referral_code") || ""
+  );
 
   const activePlan = plans.find((p) => p.id === selectedPlan)!;
 
@@ -213,6 +216,7 @@ const ConfamHealth = () => {
     const ref = searchParams.get("ref");
     if (ref) {
       localStorage.setItem("confam_referral_code", ref);
+      setManualReferralCode(ref);
     }
   }, [searchParams]);
 
@@ -244,7 +248,7 @@ const ConfamHealth = () => {
   const handlePurchase = async () => {
     setPaying(true);
     try {
-      const referralCode = localStorage.getItem("confam_referral_code") || undefined;
+      const referralCode = manualReferralCode.trim() || undefined;
       await invokeWallet("pay-insurance", {
         planType: `confam-health-${selectedPlan}`,
         amount: activePlan.price,
@@ -252,6 +256,7 @@ const ConfamHealth = () => {
       });
       // Clear referral code after successful purchase
       localStorage.removeItem("confam_referral_code");
+      setManualReferralCode("");
       toast({
         title: "🎉 You're Covered!",
         description: `Your Confam Health ${activePlan.label} plan is now active.`,
@@ -514,6 +519,21 @@ const ConfamHealth = () => {
               )}
             </div>
           )}
+
+          {/* Referral Code Input */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-foreground">Referral Code (optional)</label>
+            <input
+              type="text"
+              value={manualReferralCode}
+              onChange={(e) => setManualReferralCode(e.target.value.toUpperCase().slice(0, 20))}
+              placeholder="e.g. JOHN-A8XK2"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm font-mono tracking-wider placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            {manualReferralCode && (
+              <p className="text-xs text-emerald-600">Referral code will be applied to your subscription</p>
+            )}
+          </div>
 
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowPayDialog(false)}>Cancel</Button>
