@@ -127,6 +127,54 @@ export type Database = {
         }
         Relationships: []
       }
+      confam_payment_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          message: string | null
+          patient_user_id: string
+          payer_email: string | null
+          payer_name: string | null
+          payer_user_id: string | null
+          plan_type: string
+          settled_at: string | null
+          share_token: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          message?: string | null
+          patient_user_id: string
+          payer_email?: string | null
+          payer_name?: string | null
+          payer_user_id?: string | null
+          plan_type: string
+          settled_at?: string | null
+          share_token?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          message?: string | null
+          patient_user_id?: string
+          payer_email?: string | null
+          payer_name?: string | null
+          payer_user_id?: string | null
+          plan_type?: string
+          settled_at?: string | null
+          share_token?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       fixed_savings: {
         Row: {
           amount: number
