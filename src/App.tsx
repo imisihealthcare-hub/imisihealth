@@ -38,6 +38,7 @@ const App = () => (
               <Route path="/provider-auth" element={<ProviderAuth />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/dashboard/*" element={<PatientDashboard />} />
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/provider-dashboard" element={<ProviderDashboard />} />
               <Route path="/provider-dashboard/*" element={<ProviderDashboard />} />
