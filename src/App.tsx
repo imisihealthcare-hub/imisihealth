@@ -18,6 +18,7 @@ import ProviderDashboard from "./pages/ProviderDashboard";
 import Appointments from "./pages/Appointments";
 import Wallet from "./pages/Wallet";
 import ConfamHealth from "./pages/ConfamHealth";
+import PayConfamHealth from "./pages/PayConfamHealth";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,6 +46,7 @@ const App = () => (
               <Route path="/appointments" element={<Appointments />} />
               <Route path="/imisipay" element={<Wallet />} />
               <Route path="/confamhealth" element={<ConfamHealth />} />
+              <Route path="/pay/:token" element={<PayConfamHealth />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

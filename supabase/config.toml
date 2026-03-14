@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.dot-wallet]
 verify_jwt = false
+
+[functions.confam-payment-settle]
+verify_jwt = false

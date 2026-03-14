@@ -473,7 +473,110 @@ async function handleWebhook(req: Request) {
     metadata: body,
   });
 
+  // Auto-settle pending Confam Health payment requests
+  await autoSettleConfamRequests(supabaseAdmin, wallet, newBalance);
+
   return jsonResponse({ reference, status: "ACKNOWLEDGED" });
+}
+
+async function autoSettleConfamRequests(supabaseAdmin: any, wallet: any, currentBalance: number) {
+  try {
+    // Find pending payment requests for this wallet owner
+    const { data: pendingRequests } = await supabaseAdmin
+      .from("confam_payment_requests")
+      .select("*")
+      .eq("patient_user_id", wallet.user_id)
+      .eq("status", "pending")
+      .order("created_at", { ascending: true });
+
+    if (!pendingRequests || pendingRequests.length === 0) return;
+
+    let balance = currentBalance;
+
+    for (const request of pendingRequests) {
+      if (balance < request.amount) continue;
+
+      // Deduct insurance from wallet
+      balance -= request.amount;
+      await supabaseAdmin
+        .from("wallets")
+        .update({ balance })
+        .eq("id", wallet.id);
+
+      await supabaseAdmin.from("wallet_transactions").insert({
+        wallet_id: wallet.id,
+        type: "insurance_payment",
+        amount: -request.amount,
+        balance_after: balance,
+        description: `Confam Health ${request.plan_type} plan (auto-settled from bank transfer)`,
+        reference: `ins-confam-auto-${request.plan_type}-${Date.now()}`,
+        status: "completed",
+        metadata: { requestId: request.id, planType: request.plan_type, autoSettled: true },
+      });
+
+      // Mark request as paid
+      await supabaseAdmin
+        .from("confam_payment_requests")
+        .update({
+          status: "paid",
+          payer_name: "Bank Transfer",
+          settled_at: new Date().toISOString(),
+        })
+        .eq("id", request.id);
+
+      // Send notification to patient
+      const resendKey = Deno.env.get("RESEND_API_KEY");
+      if (resendKey) {
+        try {
+          const { Resend } = await import("https://esm.sh/resend@2.0.0");
+          const resend = new Resend(resendKey);
+
+          const { data: patientAuth } = await supabaseAdmin.auth.admin.getUserById(wallet.user_id);
+          const patientEmail = patientAuth?.user?.email;
+          const { data: patient } = await supabaseAdmin
+            .from("patients")
+            .select("full_name")
+            .eq("user_id", wallet.user_id)
+            .maybeSingle();
+
+          if (patientEmail) {
+            const planLabels: Record<string, string> = { monthly: "Monthly", quarterly: "Quarterly", biannual: "Biannual", annual: "Annual" };
+            await resend.emails.send({
+              from: "imisi Health <contact@imisihealth.com>",
+              to: [patientEmail],
+              subject: `🎉 Your Confam Health insurance has been auto-activated!`,
+              html: `
+                <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.6; color: #333;">
+                  <div style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); padding: 30px; text-align: center; border-radius: 8px 8px 0 0;">
+                    <h1 style="color: #fff; margin: 0; font-size: 22px;">🎉 Insurance Activated!</h1>
+                    <p style="color: #d1fae5; margin: 8px 0 0;">imisi Health — Confam Health</p>
+                  </div>
+                  <div style="background: #fff; padding: 30px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
+                    <p>Hello <strong>${patient?.full_name || "there"}</strong>,</p>
+                    <p>A bank transfer was received and your Confam Health <strong>${planLabels[request.plan_type] || request.plan_type}</strong> plan has been automatically activated!</p>
+                    <div style="background: #ecfdf5; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #059669;">
+                      <p style="margin: 6px 0;"><strong>Plan:</strong> ${planLabels[request.plan_type] || request.plan_type}</p>
+                      <p style="margin: 6px 0;"><strong>Amount:</strong> ₦${request.amount.toLocaleString()}</p>
+                      <p style="margin: 6px 0;"><strong>Status:</strong> ✅ Active</p>
+                    </div>
+                    <div style="text-align: center; margin-top: 25px;">
+                      <a href="https://imisihealth.lovable.app/dashboard/confamhealth" style="background: #059669; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; display: inline-block;">View My Coverage</a>
+                    </div>
+                  </div>
+                </div>
+              `,
+            });
+          }
+        } catch (e) {
+          console.error("Failed to send auto-settle notification:", e);
+        }
+      }
+
+      console.log(`Auto-settled Confam request ${request.id} for user ${wallet.user_id}`);
+    }
+  } catch (e) {
+    console.error("Auto-settle error:", e);
+  }
 }
 
 function jsonResponse(data: unknown, status = 200) {
