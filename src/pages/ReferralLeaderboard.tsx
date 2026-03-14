@@ -5,12 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Trophy, TrendingUp, Banknote, Users, ArrowLeft,
-  Medal, Crown, Star, Target, Flame, Award, Zap, Gift,
+  Medal, Crown, Star, Target, Flame, Award, Zap, Gift, Share2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
+import confetti from "canvas-confetti";
+import { toast } from "@/hooks/use-toast";
 
 interface LeaderboardEntry {
   user_id: string;
