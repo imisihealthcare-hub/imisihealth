@@ -380,12 +380,15 @@ const Marketplace = () => {
                 <span className="text-sm text-muted-foreground">
                   {filteredProviders.length} provider{filteredProviders.length !== 1 ? "s" : ""} found
                 </span>
-                <div className="hidden sm:flex border border-border rounded-lg overflow-hidden">
-                  <button onClick={() => setViewMode("grid")} className={`p-2 ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}>
+                <div className="flex border border-border rounded-lg overflow-hidden">
+                  <button onClick={() => setViewMode("grid")} className={`p-2 ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`} title="Grid view">
                     <Grid3X3 className="w-4 h-4" />
                   </button>
-                  <button onClick={() => setViewMode("list")} className={`p-2 ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}>
+                  <button onClick={() => setViewMode("list")} className={`p-2 ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`} title="List view">
                     <List className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => setViewMode("map")} className={`p-2 ${viewMode === "map" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`} title="Map view">
+                    <Map className="w-4 h-4" />
                   </button>
                 </div>
               </div>
