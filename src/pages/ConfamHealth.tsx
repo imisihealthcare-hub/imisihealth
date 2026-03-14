@@ -205,6 +205,9 @@ const ConfamHealth = () => {
   const [hasWallet, setHasWallet] = useState(false);
   const [loading, setLoading] = useState(false);
   const [paying, setPaying] = useState(false);
+  const [manualReferralCode, setManualReferralCode] = useState(
+    () => localStorage.getItem("confam_referral_code") || ""
+  );
 
   const activePlan = plans.find((p) => p.id === selectedPlan)!;
 
