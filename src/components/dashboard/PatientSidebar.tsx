@@ -21,6 +21,7 @@ import {
   FileHeart,
   LogOut,
   Home,
+  Share2,
 } from "lucide-react";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
 
