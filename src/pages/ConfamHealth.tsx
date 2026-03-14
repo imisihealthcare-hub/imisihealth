@@ -256,6 +256,7 @@ const ConfamHealth = () => {
       });
       // Clear referral code after successful purchase
       localStorage.removeItem("confam_referral_code");
+      setManualReferralCode("");
       toast({
         title: "🎉 You're Covered!",
         description: `Your Confam Health ${activePlan.label} plan is now active.`,
