@@ -229,11 +229,7 @@ const ConfamHealth = () => {
   }, [user, showPayDialog]);
 
   const handleGetCovered = () => {
-    if (!user) {
-      navigate("/patient-auth?signup=true");
-      return;
-    }
-    setShowPayDialog(true);
+    navigate("/imisipay");
   };
 
   const handlePurchase = async () => {
