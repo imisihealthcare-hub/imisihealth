@@ -127,7 +127,7 @@ const DashboardWallet = () => {
       <WalletBalanceCard wallet={wallet} onRefresh={fetchWallet} />
       <WalletQuickActions wallet={wallet} invokeWallet={invokeWallet} onSuccess={fetchWallet} />
       <WalletSavingsGoals />
-      <WalletFixedSavings />
+      <WalletFixedSavings wallet={wallet} onWalletUpdate={fetchWallet} />
       <WalletTransactions transactions={transactions} />
     </div>
   );

@@ -128,9 +128,40 @@ const WalletFixedSavings = ({ wallet, onWalletUpdate }: WalletFixedSavingsProps)
       return;
     }
 
+    if (!wallet) {
+      toast({ title: "Error", description: "Wallet not found", variant: "destructive" });
+      return;
+    }
+
+    const interest = saving.amount * (saving.interest_rate / 100);
+    const totalPayout = saving.amount + interest;
+    const newBalance = wallet.balance + totalPayout;
+
+    // Update wallet balance
+    const { error: walletError } = await supabase
+      .from("wallets")
+      .update({ balance: newBalance } as any)
+      .eq("id", wallet.id);
+
+    if (walletError) {
+      toast({ title: "Error", description: walletError.message, variant: "destructive" });
+      return;
+    }
+
+    // Record transaction
+    await supabase.from("wallet_transactions").insert({
+      wallet_id: wallet.id,
+      type: "fixed_savings_withdrawal",
+      amount: totalPayout,
+      balance_after: newBalance,
+      description: `Fixed deposit matured: "${saving.title}" (₦${saving.amount.toLocaleString()} + ₦${interest.toLocaleString()} interest)`,
+      status: "completed",
+    } as any);
+
+    // Mark deposit as withdrawn
     const { error } = await supabase
       .from("fixed_savings")
-      .update({ status: "matured" } as any)
+      .update({ status: "withdrawn" } as any)
       .eq("id", saving.id);
 
     if (error) {
@@ -138,12 +169,12 @@ const WalletFixedSavings = ({ wallet, onWalletUpdate }: WalletFixedSavingsProps)
       return;
     }
 
-    const interest = saving.amount * (saving.interest_rate / 100);
     toast({
       title: "Withdrawal Successful! 🎉",
-      description: `₦${(saving.amount + interest).toLocaleString()} (including ₦${interest.toLocaleString()} interest) is now available.`,
+      description: `₦${totalPayout.toLocaleString()} (including ₦${interest.toLocaleString()} interest) has been added to your wallet.`,
     });
     fetchSavings();
+    onWalletUpdate();
   };
 
   const getTimeProgress = (saving: FixedSaving) => {
