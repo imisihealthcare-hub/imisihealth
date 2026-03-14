@@ -349,6 +349,89 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          total_earned: number
+          total_paid_out: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          total_earned?: number
+          total_paid_out?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          total_earned?: number
+          total_paid_out?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referral_signups: {
+        Row: {
+          amount_paid: number
+          commission_amount: number
+          commission_paid: boolean
+          created_at: string
+          id: string
+          is_fully_paid: boolean
+          plan_type: string | null
+          referral_code_id: string
+          referred_name: string | null
+          referred_user_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount_paid?: number
+          commission_amount?: number
+          commission_paid?: boolean
+          created_at?: string
+          id?: string
+          is_fully_paid?: boolean
+          plan_type?: string | null
+          referral_code_id: string
+          referred_name?: string | null
+          referred_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_paid?: number
+          commission_amount?: number
+          commission_paid?: boolean
+          created_at?: string
+          id?: string
+          is_fully_paid?: boolean
+          plan_type?: string | null
+          referral_code_id?: string
+          referred_name?: string | null
+          referred_user_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_signups_referral_code_id_fkey"
+            columns: ["referral_code_id"]
+            isOneToOne: false
+            referencedRelation: "referral_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       savings_auto_deductions: {
         Row: {
           amount: number

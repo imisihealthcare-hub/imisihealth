@@ -21,6 +21,7 @@ import {
   FileHeart,
   LogOut,
   Home,
+  Share2,
 } from "lucide-react";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
 
@@ -30,6 +31,7 @@ const menuItems = [
   { title: "Confam Health", path: "/dashboard/confam-health", icon: ShieldCheck },
   { title: "imisiPay", path: "/dashboard/wallet", icon: Wallet },
   { title: "imisiRecord", path: "/dashboard/records", icon: FileHeart },
+  { title: "Referrals", path: "/dashboard/referrals", icon: Share2 },
 ];
 
 export function PatientSidebar() {
