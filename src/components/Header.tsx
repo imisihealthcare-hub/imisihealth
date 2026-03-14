@@ -156,9 +156,19 @@ const Header = () => {
                 <Link
                   key={link.label}
                   to={link.href}
-                  className="text-muted-foreground hover:text-foreground font-medium transition-colors"
+                  className={cn(
+                    "font-medium transition-colors",
+                    link.highlight
+                      ? "text-primary font-semibold flex items-center gap-1.5"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
                 >
                   {link.label}
+                  {link.highlight && (
+                    <span className="bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                      NEW
+                    </span>
+                  )}
                 </Link>
               ) : (
                 <button
