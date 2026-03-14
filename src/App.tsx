@@ -21,6 +21,7 @@ import ConfamHealth from "./pages/ConfamHealth";
 import PayConfamHealth from "./pages/PayConfamHealth";
 import ReferralLeaderboard from "./pages/ReferralLeaderboard";
 import Marketplace from "./pages/Marketplace";
+import TrackReferral from "./pages/TrackReferral";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -51,6 +52,7 @@ const App = () => (
               <Route path="/pay/:token" element={<PayConfamHealth />} />
               <Route path="/referral-leaderboard" element={<ReferralLeaderboard />} />
               <Route path="/marketplace" element={<Marketplace />} />
+              <Route path="/track-referral/:token" element={<TrackReferral />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

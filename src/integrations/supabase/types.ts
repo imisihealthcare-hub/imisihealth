@@ -306,6 +306,7 @@ export type Database = {
           receiving_provider_id: string
           referring_provider_id: string
           status: string
+          tracking_token: string
           updated_at: string
         }
         Insert: {
@@ -318,6 +319,7 @@ export type Database = {
           receiving_provider_id: string
           referring_provider_id: string
           status?: string
+          tracking_token?: string
           updated_at?: string
         }
         Update: {
@@ -330,6 +332,7 @@ export type Database = {
           receiving_provider_id?: string
           referring_provider_id?: string
           status?: string
+          tracking_token?: string
           updated_at?: string
         }
         Relationships: [
