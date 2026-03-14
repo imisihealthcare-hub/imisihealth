@@ -216,6 +216,7 @@ const ConfamHealth = () => {
     const ref = searchParams.get("ref");
     if (ref) {
       localStorage.setItem("confam_referral_code", ref);
+      setManualReferralCode(ref);
     }
   }, [searchParams]);
 
