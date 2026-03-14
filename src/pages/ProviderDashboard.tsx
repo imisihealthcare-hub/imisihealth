@@ -226,6 +226,8 @@ const ProviderDashboard = () => {
                             setActiveSection("dashboard");
                           } else if (item.path.includes("/appointments")) {
                             setActiveSection("appointments");
+                          } else if (item.path.includes("/referrals")) {
+                            setActiveSection("referrals");
                           } else if (item.path.includes("/profile")) {
                             setActiveSection("profile");
                           } else if (item.path.includes("/verification")) {
