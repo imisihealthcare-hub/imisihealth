@@ -69,7 +69,7 @@ const ProvidersSection = () => {
           <p className="text-muted-foreground text-lg max-w-3xl mx-auto mb-6">
             All providers and facilities on imisi Health are <strong className="text-foreground">verified, licensed, quality-checked and rated by real users like you</strong>, ensuring you receive reliable care when it matters most.
           </p>
-          <Button variant="outline">
+          <Button variant="outline" onClick={() => navigate('/marketplace')}>
             View All Providers
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
