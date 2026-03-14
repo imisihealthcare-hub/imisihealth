@@ -394,7 +394,15 @@ const Marketplace = () => {
               </div>
             </div>
 
-            {filteredProviders.length === 0 ? (
+            {viewMode === "map" ? (
+              <Suspense fallback={<div className="flex items-center justify-center h-96"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+                <ProviderMap
+                  providers={filteredProviders}
+                  userLocation={userLocation}
+                  onConnectNow={handleConnectNow}
+                />
+              </Suspense>
+            ) : filteredProviders.length === 0 ? (
               <div className="text-center py-20">
                 <Search className="w-12 h-12 text-muted-foreground/40 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-foreground mb-2">No providers found</h3>
