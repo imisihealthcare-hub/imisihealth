@@ -313,21 +313,11 @@ const Header = () => {
                       </Button>
                     )}
                     {isPatient && (
-                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/appointments"); }}>
-                        <Calendar className="w-4 h-4 mr-2" />
-                        My Appointments
+                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/dashboard"); }}>
+                        <User className="w-4 h-4 mr-2" />
+                        My Dashboard
                       </Button>
                     )}
-                    {isPatient && (
-                      <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/imisipay"); }}>
-                        <Wallet className="w-4 h-4 mr-2" />
-                        My Wallet
-                      </Button>
-                    )}
-                    <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/profile"); }}>
-                      <User className="w-4 h-4 mr-2" />
-                      My Profile
-                    </Button>
                   </>
                 ) : (
                   <>
