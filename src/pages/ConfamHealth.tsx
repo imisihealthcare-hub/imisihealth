@@ -520,6 +520,21 @@ const ConfamHealth = () => {
             </div>
           )}
 
+          {/* Referral Code Input */}
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-foreground">Referral Code (optional)</label>
+            <input
+              type="text"
+              value={manualReferralCode}
+              onChange={(e) => setManualReferralCode(e.target.value.toUpperCase().slice(0, 20))}
+              placeholder="e.g. JOHN-A8XK2"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm font-mono tracking-wider placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            {manualReferralCode && (
+              <p className="text-xs text-emerald-600">Referral code will be applied to your subscription</p>
+            )}
+          </div>
+
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowPayDialog(false)}>Cancel</Button>
             <Button
