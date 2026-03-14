@@ -12,6 +12,7 @@ import PatientAuth from "./pages/PatientAuth";
 import ProviderAuth from "./pages/ProviderAuth";
 import ResetPassword from "./pages/ResetPassword";
 import Profile from "./pages/Profile";
+import PatientDashboard from "./pages/PatientDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProviderDashboard from "./pages/ProviderDashboard";
 import Appointments from "./pages/Appointments";
