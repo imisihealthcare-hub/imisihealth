@@ -21,7 +21,7 @@ import {
   CreditCard, CheckCircle2, Wallet, Loader2, Brain, Eye, Ear, Scissors,
   Ambulance, Activity, XCircle, Dumbbell
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
