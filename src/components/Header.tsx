@@ -133,7 +133,7 @@ const Header = () => {
   const navLinks = [
     { label: "About", href: "/about", isRoute: true },
     { label: "How It Works", href: "#how-it-works", isRoute: false },
-    { label: "Marketplace", href: "#providers", isRoute: false },
+    { label: "Marketplace", href: "/marketplace", isRoute: true },
     { label: "Referral Program", href: "/referral-leaderboard", isRoute: true, highlight: true },
   ];
 
