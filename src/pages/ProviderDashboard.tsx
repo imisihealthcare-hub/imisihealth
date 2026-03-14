@@ -26,6 +26,7 @@ import {
   FileText,
   ExternalLink,
   Calendar,
+  ArrowRightLeft,
 } from "lucide-react";
 import {
   Sidebar,
