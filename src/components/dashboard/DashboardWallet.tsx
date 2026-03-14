@@ -7,6 +7,7 @@ import WalletQuickActions from "./wallet/WalletQuickActions";
 import WalletTransactions from "./wallet/WalletTransactions";
 import WalletOnboarding from "./wallet/WalletOnboarding";
 import WalletServiceStatus from "./wallet/WalletServiceStatus";
+import WalletSavingsGoals from "./wallet/WalletSavingsGoals";
 import { Loader2 } from "lucide-react";
 
 export interface WalletData {
