@@ -135,6 +135,7 @@ export type Database = {
           id: string
           interest_rate: number
           maturity_date: string
+          maturity_notified: boolean
           start_date: string
           status: string
           title: string
@@ -148,6 +149,7 @@ export type Database = {
           id?: string
           interest_rate?: number
           maturity_date: string
+          maturity_notified?: boolean
           start_date?: string
           status?: string
           title: string
@@ -161,6 +163,7 @@ export type Database = {
           id?: string
           interest_rate?: number
           maturity_date?: string
+          maturity_notified?: boolean
           start_date?: string
           status?: string
           title?: string
