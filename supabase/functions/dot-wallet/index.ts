@@ -13,7 +13,7 @@ async function getDotAccessToken(): Promise<string> {
   const clientSecret = Deno.env.get("DOT_CLIENT_SECRET");
 
   if (!clientId || !clientSecret) {
-    throw new Error("DOT API credentials not configured");
+    throw new Error("WALLET_CONFIG_ERROR");
   }
 
   const credentials = btoa(`${clientId}:${clientSecret}`);
@@ -29,7 +29,8 @@ async function getDotAccessToken(): Promise<string> {
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`DOT auth failed [${response.status}]: ${errorText}`);
+    console.error("DOT auth error:", errorText);
+    throw new Error("WALLET_AUTH_ERROR");
   }
 
   const data = await response.json();
@@ -91,6 +92,15 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error("Wallet error:", error);
     const message = error instanceof Error ? error.message : "Unknown error";
+    
+    // Return user-friendly errors
+    if (message === "WALLET_CONFIG_ERROR") {
+      return jsonResponse({ error: "Wallet service is being configured. Please try again later.", errorCode: "CONFIG_ERROR" }, 503);
+    }
+    if (message === "WALLET_AUTH_ERROR") {
+      return jsonResponse({ error: "Wallet service is temporarily unavailable. Please try again later.", errorCode: "AUTH_ERROR" }, 503);
+    }
+    
     return jsonResponse({ error: message }, 500);
   }
 });
@@ -140,7 +150,7 @@ async function handleCreateWallet(req: Request) {
   if (!dotResponse.ok) {
     const errorText = await dotResponse.text();
     console.error("DOT create account error:", errorText);
-    throw new Error(`Failed to create virtual account [${dotResponse.status}]: ${errorText}`);
+    throw new Error("Could not create virtual account. Please try again later.");
   }
 
   const dotData = await dotResponse.json();
@@ -204,7 +214,6 @@ async function handleTransfer(req: Request) {
 
   const supabaseAdmin = getSupabaseAdmin();
 
-  // Get user's wallet
   const { data: wallet, error: walletError } = await supabaseAdmin
     .from("wallets")
     .select("*")
@@ -221,7 +230,6 @@ async function handleTransfer(req: Request) {
 
   const transactionRef = `imisi-txn-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
-  // Submit transfer to DOT
   const token = await getDotAccessToken();
   const transferResponse = await fetch(`${DOT_BASE_URL}/api/v1/transfers/submit`, {
     method: "POST",
@@ -254,17 +262,15 @@ async function handleTransfer(req: Request) {
 
   if (!transferResponse.ok) {
     console.error("DOT transfer error:", transferData);
-    throw new Error(`Transfer failed [${transferResponse.status}]: ${JSON.stringify(transferData)}`);
+    throw new Error("Transfer could not be completed. Please try again.");
   }
 
-  // Debit wallet balance
   const newBalance = wallet.balance - amount;
   await supabaseAdmin
     .from("wallets")
     .update({ balance: newBalance })
     .eq("id", wallet.id);
 
-  // Record transaction
   const { data: transaction, error: txError } = await supabaseAdmin
     .from("wallet_transactions")
     .insert({
@@ -324,7 +330,6 @@ async function handlePayAppointment(req: Request) {
 
   const supabaseAdmin = getSupabaseAdmin();
 
-  // Get user's wallet
   const { data: wallet, error: walletError } = await supabaseAdmin
     .from("wallets")
     .select("*")
@@ -339,7 +344,6 @@ async function handlePayAppointment(req: Request) {
     return jsonResponse({ error: "Insufficient wallet balance" }, 400);
   }
 
-  // Verify the appointment belongs to this user
   const { data: patient } = await supabaseAdmin
     .from("patients")
     .select("id")
@@ -361,14 +365,12 @@ async function handlePayAppointment(req: Request) {
     return jsonResponse({ error: "Appointment not found or access denied" }, 404);
   }
 
-  // Debit wallet
   const newBalance = wallet.balance - amount;
   await supabaseAdmin
     .from("wallets")
     .update({ balance: newBalance })
     .eq("id", wallet.id);
 
-  // Record transaction
   const reference = `apt-pay-${appointmentId.substring(0, 8)}-${Date.now()}`;
   await supabaseAdmin.from("wallet_transactions").insert({
     wallet_id: wallet.id,
@@ -395,7 +397,6 @@ async function handlePayInsurance(req: Request) {
 
   const supabaseAdmin = getSupabaseAdmin();
 
-  // Get user's wallet
   const { data: wallet, error: walletError } = await supabaseAdmin
     .from("wallets")
     .select("*")
@@ -410,14 +411,12 @@ async function handlePayInsurance(req: Request) {
     return jsonResponse({ error: "Insufficient wallet balance" }, 400);
   }
 
-  // Debit wallet
   const newBalance = wallet.balance - amount;
   await supabaseAdmin
     .from("wallets")
     .update({ balance: newBalance })
     .eq("id", wallet.id);
 
-  // Record transaction
   const reference = `ins-${planType}-${Date.now()}`;
   await supabaseAdmin.from("wallet_transactions").insert({
     wallet_id: wallet.id,
@@ -434,7 +433,6 @@ async function handlePayInsurance(req: Request) {
 }
 
 async function handleWebhook(req: Request) {
-  // Handle DOT payment notification webhook
   const body = await req.json();
   console.log("DOT webhook received:", JSON.stringify(body));
 
@@ -446,7 +444,6 @@ async function handleWebhook(req: Request) {
 
   const supabaseAdmin = getSupabaseAdmin();
 
-  // Find wallet by external ID
   const { data: wallet } = await supabaseAdmin
     .from("wallets")
     .select("*")
@@ -458,14 +455,12 @@ async function handleWebhook(req: Request) {
     return jsonResponse({ reference, status: "ACKNOWLEDGED" });
   }
 
-  // Credit wallet
   const newBalance = (wallet.balance || 0) + Number(amount);
   await supabaseAdmin
     .from("wallets")
     .update({ balance: newBalance })
     .eq("id", wallet.id);
 
-  // Record transaction
   await supabaseAdmin.from("wallet_transactions").insert({
     wallet_id: wallet.id,
     type: "credit",
