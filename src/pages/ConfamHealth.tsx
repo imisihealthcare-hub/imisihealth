@@ -27,6 +27,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import DashboardFAB from "@/components/DashboardFAB";
 
 type PlanId = "monthly" | "quarterly" | "biannual" | "annual";
 const plans: { id: PlanId; label: string; price: number; period: string; save?: string; overallLimit: string; inpatientDays: string }[] = [
@@ -565,6 +566,7 @@ const ConfamHealth = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <DashboardFAB />
     </div>
   );
 };

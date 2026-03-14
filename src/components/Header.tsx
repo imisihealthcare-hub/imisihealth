@@ -39,7 +39,7 @@ const solutions = [
   { 
     label: "imisiRecord", 
     description: "Secure digital health record for storing and sharing medical history across providers",
-    href: "#", 
+    href: "/dashboard/records", 
     icon: FileHeart,
     iconBg: "bg-rose-500"
   },
