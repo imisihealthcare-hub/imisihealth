@@ -20,6 +20,7 @@ import Wallet from "./pages/Wallet";
 import ConfamHealth from "./pages/ConfamHealth";
 import PayConfamHealth from "./pages/PayConfamHealth";
 import ReferralLeaderboard from "./pages/ReferralLeaderboard";
+import Marketplace from "./pages/Marketplace";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
