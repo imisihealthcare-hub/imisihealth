@@ -29,7 +29,11 @@ import {
   Grid3X3,
   List,
   MessageCircle,
+  Map,
 } from "lucide-react";
+import { lazy, Suspense } from "react";
+
+const ProviderMap = lazy(() => import("@/components/marketplace/ProviderMap"));
 import {
   Select,
   SelectContent,
