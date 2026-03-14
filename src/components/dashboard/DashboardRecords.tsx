@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import {
   FileHeart, Shield, Share2, Lock, Bot, ClipboardList,
-  Pill, FlaskConical, Stethoscope, Heart,
+  Pill, FlaskConical, Stethoscope, Heart, AlertTriangle, UserPlus,
 } from "lucide-react";
 
 const recordCategories = [
@@ -20,7 +23,23 @@ const recordCategories = [
 
 const DashboardRecords = () => {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [consentEnabled, setConsentEnabled] = useState(false);
+  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const checkPatientProfile = async () => {
+      if (!user) return;
+      const { data } = await supabase
+        .from('patients')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      setHasProfile(!!data);
+    };
+    checkPatientProfile();
+  }, [user]);
 
   const handleConsentToggle = (checked: boolean) => {
     setConsentEnabled(checked);
