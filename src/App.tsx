@@ -18,6 +18,7 @@ import ProviderDashboard from "./pages/ProviderDashboard";
 import Appointments from "./pages/Appointments";
 import Wallet from "./pages/Wallet";
 import ConfamHealth from "./pages/ConfamHealth";
+import PayConfamHealth from "./pages/PayConfamHealth";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
