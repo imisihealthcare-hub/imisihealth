@@ -167,9 +167,9 @@ const Marketplace = () => {
   }, []);
 
   const allProviders: ProviderDisplay[] = useMemo(() => {
-    // Merge DB providers (priority) with static fallback, dedup by name
+    // Merge DB providers (priority) with directory providers, dedup by name
     const dbNames = new Set(dbProviders.map((p) => p.name.toLowerCase()));
-    const filtered: ProviderDisplay[] = staticProviders.map(p => ({ ...p, isFromDb: false })).filter((p) => !dbNames.has(p.name.toLowerCase()));
+    const filtered = directoryProviders.filter((p) => !dbNames.has(p.name.toLowerCase()));
     return [...dbProviders, ...filtered];
   }, [dbProviders]);
 
