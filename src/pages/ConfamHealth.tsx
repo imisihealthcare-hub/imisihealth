@@ -566,6 +566,7 @@ const ConfamHealth = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <DashboardFAB />
     </div>
   );
 };

@@ -468,6 +468,7 @@ const About = () => {
       </main>
       
       <Footer />
+      <DashboardFAB />
     </div>
   );
 };
