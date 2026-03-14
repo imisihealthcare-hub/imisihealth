@@ -151,13 +151,28 @@ const ReferralLeaderboard = () => {
             Earn <span className="font-semibold text-primary">5% commission</span> (₦1,320) for every user who subscribes to a full annual Confam Health plan using your code
           </p>
 
-          <div className="flex justify-center gap-3 pt-2">
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Button onClick={() => navigate("/patient-auth?signup=true")} className="bg-primary hover:bg-primary/90">
               <Zap className="h-4 w-4 mr-2" />
               Join the Program
             </Button>
             <Button variant="outline" onClick={() => navigate("/confamhealth")}>
               Learn About Confam Health
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                const url = window.location.origin + "/referral-leaderboard";
+                if (navigator.share) {
+                  navigator.share({ title: "Confam Health Referral Champions", text: "Check out the top referral champions on Imisi Health! Join and start earning.", url });
+                } else {
+                  navigator.clipboard.writeText(url);
+                  toast({ title: "Link copied!", description: "Share this link to attract more participants." });
+                }
+              }}
+            >
+              <Share2 className="h-4 w-4 mr-2" />
+              Share This Page
             </Button>
           </div>
         </div>
