@@ -29,7 +29,11 @@ import {
   Grid3X3,
   List,
   MessageCircle,
+  Map,
 } from "lucide-react";
+import { lazy, Suspense } from "react";
+
+const ProviderMap = lazy(() => import("@/components/marketplace/ProviderMap"));
 import {
   Select,
   SelectContent,
@@ -118,7 +122,7 @@ const Marketplace = () => {
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"grid" | "list" | "map">("grid");
   const [dbProviders, setDbProviders] = useState<ProviderDisplay[]>([]);
   const [loadingDb, setLoadingDb] = useState(true);
 
@@ -376,18 +380,29 @@ const Marketplace = () => {
                 <span className="text-sm text-muted-foreground">
                   {filteredProviders.length} provider{filteredProviders.length !== 1 ? "s" : ""} found
                 </span>
-                <div className="hidden sm:flex border border-border rounded-lg overflow-hidden">
-                  <button onClick={() => setViewMode("grid")} className={`p-2 ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}>
+                <div className="flex border border-border rounded-lg overflow-hidden">
+                  <button onClick={() => setViewMode("grid")} className={`p-2 ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`} title="Grid view">
                     <Grid3X3 className="w-4 h-4" />
                   </button>
-                  <button onClick={() => setViewMode("list")} className={`p-2 ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}>
+                  <button onClick={() => setViewMode("list")} className={`p-2 ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`} title="List view">
                     <List className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => setViewMode("map")} className={`p-2 ${viewMode === "map" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`} title="Map view">
+                    <Map className="w-4 h-4" />
                   </button>
                 </div>
               </div>
             </div>
 
-            {filteredProviders.length === 0 ? (
+            {viewMode === "map" ? (
+              <Suspense fallback={<div className="flex items-center justify-center h-96"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+                <ProviderMap
+                  providers={filteredProviders}
+                  userLocation={userLocation}
+                  onConnectNow={handleConnectNow}
+                />
+              </Suspense>
+            ) : filteredProviders.length === 0 ? (
               <div className="text-center py-20">
                 <Search className="w-12 h-12 text-muted-foreground/40 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-foreground mb-2">No providers found</h3>
