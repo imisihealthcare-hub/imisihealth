@@ -31,16 +31,14 @@ const Index = () => {
       <Footer />
       <ConfamHealthBanner />
 
-      {/* Floating dashboard shortcut for logged-in patients */}
-      {user && (
-        <button
-          onClick={() => navigate("/dashboard")}
-          className="fixed bottom-6 right-6 z-50 bg-primary text-primary-foreground p-4 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95"
-          aria-label="Go to Dashboard"
-        >
-          <LayoutDashboard className="w-6 h-6" />
-        </button>
-      )}
+      {/* Floating dashboard shortcut */}
+      <button
+        onClick={() => navigate(user ? "/dashboard" : "/patient-auth")}
+        className="fixed bottom-6 right-6 z-50 bg-primary text-primary-foreground p-4 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95"
+        aria-label="Go to Dashboard"
+      >
+        <LayoutDashboard className="w-6 h-6" />
+      </button>
     </div>
   );
 };
