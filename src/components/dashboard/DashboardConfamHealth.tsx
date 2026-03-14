@@ -156,6 +156,9 @@ const DashboardConfamHealth = () => {
         </CardContent>
       </Card>
 
+      {/* Payment Requests */}
+      <ConfamPaymentRequest />
+
       {/* Exclusions */}
       <Card>
         <CardHeader>
