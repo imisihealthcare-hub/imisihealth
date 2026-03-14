@@ -58,6 +58,7 @@ interface Referral {
   updated_at: string;
   receiving_provider_id: string;
   referring_provider_id: string;
+  tracking_token: string;
 }
 
 interface StatusHistoryEntry {
