@@ -30,10 +30,10 @@ import { cn } from "@/lib/utils";
 
 type PlanId = "monthly" | "quarterly" | "biannual" | "annual";
 const plans: { id: PlanId; label: string; price: number; period: string; save?: string; overallLimit: string; inpatientDays: string }[] = [
-  { id: "monthly", label: "Monthly", price: 2160, period: "/month", overallLimit: "₦33,000", inpatientDays: "Once/month (from 3rd month)" },
-  { id: "quarterly", label: "Quarterly", price: 6240, period: "/3 months", save: "Save 4%", overallLimit: "₦100,000", inpatientDays: "2 days/quarter" },
-  { id: "biannual", label: "Biannual", price: 12240, period: "/6 months", save: "Save 6%", overallLimit: "₦200,000", inpatientDays: "5 days" },
-  { id: "annual", label: "Annual", price: 24000, period: "/year", save: "Save 8%", overallLimit: "₦400,000", inpatientDays: "10 days/year" },
+  { id: "monthly", label: "Monthly", price: 2400, period: "/month", overallLimit: "₦33,000", inpatientDays: "Once/month (from 3rd month)" },
+  { id: "quarterly", label: "Quarterly", price: 6800, period: "/3 months", save: "Save 6%", overallLimit: "₦100,000", inpatientDays: "2 days/quarter" },
+  { id: "biannual", label: "Biannual", price: 13400, period: "/6 months", save: "Save 7%", overallLimit: "₦200,000", inpatientDays: "5 days" },
+  { id: "annual", label: "Annual", price: 26400, period: "/year", save: "Save 8%", overallLimit: "₦400,000", inpatientDays: "10 days/year" },
 ];
 
 const benefitCategories = [
@@ -229,11 +229,7 @@ const ConfamHealth = () => {
   }, [user, showPayDialog]);
 
   const handleGetCovered = () => {
-    if (!user) {
-      navigate("/patient-auth?signup=true");
-      return;
-    }
-    setShowPayDialog(true);
+    navigate("/imisipay");
   };
 
   const handlePurchase = async () => {
@@ -276,7 +272,7 @@ const ConfamHealth = () => {
               </div>
               <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
                 Quality Healthcare from{" "}
-                <span className="text-emerald-600 dark:text-emerald-400">₦2,160/month</span>
+                <span className="text-emerald-600 dark:text-emerald-400">₦2,400/month</span>
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-4">
                 Confam Health is a micro-health insurance plan designed for everyday Nigerians — affordable, instant, and built for the informal sector. Up to <strong className="text-foreground">₦400,000</strong> annual coverage.
