@@ -30,10 +30,10 @@ import { cn } from "@/lib/utils";
 
 type PlanId = "monthly" | "quarterly" | "biannual" | "annual";
 const plans: { id: PlanId; label: string; price: number; period: string; save?: string; overallLimit: string; inpatientDays: string }[] = [
-  { id: "monthly", label: "Monthly", price: 2160, period: "/month", overallLimit: "₦33,000", inpatientDays: "Once/month (from 3rd month)" },
-  { id: "quarterly", label: "Quarterly", price: 6240, period: "/3 months", save: "Save 4%", overallLimit: "₦100,000", inpatientDays: "2 days/quarter" },
-  { id: "biannual", label: "Biannual", price: 12240, period: "/6 months", save: "Save 6%", overallLimit: "₦200,000", inpatientDays: "5 days" },
-  { id: "annual", label: "Annual", price: 24000, period: "/year", save: "Save 8%", overallLimit: "₦400,000", inpatientDays: "10 days/year" },
+  { id: "monthly", label: "Monthly", price: 2400, period: "/month", overallLimit: "₦33,000", inpatientDays: "Once/month (from 3rd month)" },
+  { id: "quarterly", label: "Quarterly", price: 6800, period: "/3 months", save: "Save 6%", overallLimit: "₦100,000", inpatientDays: "2 days/quarter" },
+  { id: "biannual", label: "Biannual", price: 13400, period: "/6 months", save: "Save 7%", overallLimit: "₦200,000", inpatientDays: "5 days" },
+  { id: "annual", label: "Annual", price: 26400, period: "/year", save: "Save 8%", overallLimit: "₦400,000", inpatientDays: "10 days/year" },
 ];
 
 const benefitCategories = [
