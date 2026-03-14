@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Send, Bot, User, LogOut, RotateCcw, Calendar, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -51,11 +51,13 @@ const HealthAssistantChat = () => {
   const [patientLocation, setPatientLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [pendingBooking, setPendingBooking] = useState<BookingAction | null>(null);
   const [isBooking, setIsBooking] = useState(false);
+  const [providerConnectHandled, setProviderConnectHandled] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -82,6 +84,37 @@ const HealthAssistantChat = () => {
     }
   }, []);
 
+  // Handle provider connect from marketplace
+  useEffect(() => {
+    if (providerConnectHandled) return;
+    const connectParam = searchParams.get("connect");
+    const providerType = searchParams.get("provider_type");
+    const providerLocation = searchParams.get("provider_location");
+    
+    if (connectParam && user) {
+      setProviderConnectHandled(true);
+      // Auto-send a message to the health assistant about the selected provider
+      const autoMessage = `I'd like to book an appointment with ${connectParam} (${providerType || "provider"}) located at ${providerLocation || "their facility"}. Please help me schedule a visit.`;
+      
+      // Small delay to let chat history load first
+      setTimeout(() => {
+        setInput(autoMessage);
+        // Auto-trigger send
+        setTimeout(() => {
+          const sendBtn = document.querySelector('[data-auto-send]') as HTMLButtonElement;
+          if (sendBtn) sendBtn.click();
+        }, 300);
+      }, 1000);
+    } else if (connectParam && !user) {
+      setProviderConnectHandled(true);
+      // Show sign-in prompt
+      toast({
+        title: "Sign in required",
+        description: `Please sign in to connect with ${connectParam}.`,
+      });
+    }
+  }, [searchParams, user, providerConnectHandled, toast]);
+
   // Load patient profile and chat history when user is authenticated
   useEffect(() => {
     const loadPatientDataAndHistory = async () => {
@@ -94,7 +127,6 @@ const HealthAssistantChat = () => {
       }
 
       try {
-        // Fetch patient profile for personalized greeting and ID
         const { data: patientData } = await supabase
           .from("patients")
           .select("id, full_name, latitude, longitude")
@@ -105,7 +137,6 @@ const HealthAssistantChat = () => {
         setPatientName(name);
         setPatientId(patientData?.id || null);
         
-        // Use stored location if available and no GPS
         if (patientData?.latitude && patientData?.longitude && !patientLocation) {
           setPatientLocation({
             lat: Number(patientData.latitude),
@@ -113,7 +144,6 @@ const HealthAssistantChat = () => {
           });
         }
 
-        // Fetch chat history
         const { data: chatData, error: chatError } = await supabase
           .from("chat_messages")
           .select("id, role, content, created_at")
@@ -143,7 +173,6 @@ const HealthAssistantChat = () => {
     loadPatientDataAndHistory();
   }, [user]);
 
-  // Parse booking action from AI response
   const parseBookingAction = (content: string): BookingAction | null => {
     const bookingMatch = content.match(/\[BOOK_APPOINTMENT:(\{.*?\})\]/);
     if (bookingMatch) {
@@ -156,12 +185,10 @@ const HealthAssistantChat = () => {
     return null;
   };
 
-  // Remove booking action from displayed content
   const cleanMessageContent = (content: string): string => {
     return content.replace(/\[BOOK_APPOINTMENT:\{.*?\}\]/g, "").trim();
   };
 
-  // Find nearest provider and book appointment
   const executeBooking = async (booking: BookingAction): Promise<BookingResult> => {
     if (!patientId) {
       return { success: false, error: "Please complete your patient profile first" };
@@ -170,13 +197,11 @@ const HealthAssistantChat = () => {
     try {
       setIsBooking(true);
 
-      // Validate provider type
       const validProviderTypes: ProviderType[] = ["doctor", "caregiver", "hospital", "lab", "pharmacy", "chemist", "others"];
       const providerType = validProviderTypes.includes(booking.provider_type as ProviderType)
         ? (booking.provider_type as ProviderType)
         : "doctor";
 
-      // Find nearest verified provider
       const { data: providers, error: providerError } = await supabase
         .from("providers")
         .select("id, full_name, provider_type, latitude, longitude")
@@ -189,7 +214,6 @@ const HealthAssistantChat = () => {
         return { success: false, error: `No verified ${booking.provider_type}s available at this time` };
       }
 
-      // Find closest provider based on location
       let selectedProvider = providers[0];
       
       if (patientLocation && providers.length > 1) {
@@ -209,7 +233,6 @@ const HealthAssistantChat = () => {
         }
       }
 
-      // Create the appointment
       const { data: appointment, error: appointmentError } = await supabase
         .from("appointments")
         .insert({
@@ -226,14 +249,12 @@ const HealthAssistantChat = () => {
 
       if (appointmentError) throw appointmentError;
 
-      // Send confirmation notification (non-blocking)
       try {
         await supabase.functions.invoke("send-appointment-notification", {
           body: { appointmentId: appointment.id, type: "confirmation" },
         });
       } catch (notifyError) {
         console.error("Failed to send notification:", notifyError);
-        // Don't fail the booking if notification fails
       }
 
       return {
@@ -249,7 +270,6 @@ const HealthAssistantChat = () => {
     }
   };
 
-  // Handle booking confirmation
   const handleConfirmBooking = async () => {
     if (!pendingBooking) return;
 
@@ -290,18 +310,13 @@ const HealthAssistantChat = () => {
     setMessages(prev => [...prev, cancelMessage]);
   };
 
-  // Save message to database
   const saveMessage = async (role: "user" | "assistant", content: string) => {
     if (!user) return null;
 
     try {
       const { data, error } = await supabase
         .from("chat_messages")
-        .insert({
-          user_id: user.id,
-          role,
-          content,
-        })
+        .insert({ user_id: user.id, role, content })
         .select("id")
         .single();
 
@@ -314,7 +329,6 @@ const HealthAssistantChat = () => {
   };
 
   const streamChat = async (userMessages: { role: string; content: string }[]) => {
-    // Get current session for authentication
     const { data: { session } } = await supabase.auth.getSession();
     
     if (!session) {
@@ -342,7 +356,6 @@ const HealthAssistantChat = () => {
     let textBuffer = "";
     let assistantContent = "";
 
-    // Create assistant message placeholder
     const assistantId = Date.now().toString();
     setMessages(prev => [...prev, { id: assistantId, role: "assistant", content: "" }]);
 
@@ -374,14 +387,12 @@ const HealthAssistantChat = () => {
             );
           }
         } catch {
-          // Re-buffer partial JSON
           textBuffer = line + "\n" + textBuffer;
           break;
         }
       }
     }
 
-    // Final flush
     if (textBuffer.trim()) {
       for (let raw of textBuffer.split("\n")) {
         if (!raw) continue;
@@ -403,33 +414,25 @@ const HealthAssistantChat = () => {
       }
     }
 
-    // Check for booking action in the response
     const bookingAction = parseBookingAction(assistantContent);
     if (bookingAction) {
-      // Clean the message content and show booking confirmation UI
       const cleanedContent = cleanMessageContent(assistantContent);
       setMessages(prev => 
         prev.map(m => m.id === assistantId ? { ...m, content: cleanedContent } : m)
       );
       setPendingBooking(bookingAction);
       
-      // Save cleaned message to database
       if (cleanedContent) {
         const savedId = await saveMessage("assistant", cleanedContent);
         if (savedId) {
-          setMessages(prev => 
-            prev.map(m => m.id === assistantId ? { ...m, id: savedId } : m)
-          );
+          setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, id: savedId } : m));
         }
       }
     } else {
-      // Save assistant message to database and update the ID
       if (assistantContent) {
         const savedId = await saveMessage("assistant", assistantContent);
         if (savedId) {
-          setMessages(prev => 
-            prev.map(m => m.id === assistantId ? { ...m, id: savedId } : m)
-          );
+          setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, id: savedId } : m));
         }
       }
     }
@@ -441,8 +444,6 @@ const HealthAssistantChat = () => {
     if (!input.trim() || isTyping) return;
 
     const userContent = input.trim();
-    
-    // Save user message first if authenticated
     const savedUserId = await saveMessage("user", userContent);
 
     const userMessage: Message = {
@@ -457,9 +458,8 @@ const HealthAssistantChat = () => {
     setIsTyping(true);
 
     try {
-      // Prepare messages for API (exclude initial message id, include only role and content)
       const apiMessages = newMessages
-        .filter(m => m.id !== "1") // Exclude initial greeting for API
+        .filter(m => m.id !== "1")
         .map(({ role, content }) => ({ role, content }));
 
       await streamChat(apiMessages);
@@ -470,7 +470,6 @@ const HealthAssistantChat = () => {
         description: error instanceof Error ? error.message : "Please try again",
         variant: "destructive",
       });
-      // Remove the empty assistant message on error
       setMessages(prev => prev.filter(m => m.content !== ""));
     } finally {
       setIsTyping(false);
@@ -527,7 +526,6 @@ const HealthAssistantChat = () => {
             </div>
           </div>
           
-          {/* Header actions */}
           <div className="flex items-center gap-1">
             {messages.length > 1 && !isLoadingHistory && (
               <Button
@@ -572,9 +570,7 @@ const HealthAssistantChat = () => {
               >
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                    message.role === "assistant"
-                      ? "bg-primary/10"
-                      : "bg-accent/10"
+                    message.role === "assistant" ? "bg-primary/10" : "bg-accent/10"
                   }`}
                 >
                   {message.role === "assistant" ? (
@@ -628,32 +624,14 @@ const HealthAssistantChat = () => {
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
-                <Button
-                  onClick={handleConfirmBooking}
-                  disabled={isBooking}
-                  size="sm"
-                  className="flex-1"
-                >
+                <Button onClick={handleConfirmBooking} disabled={isBooking} size="sm" className="flex-1">
                   {isBooking ? (
-                    <>
-                      <Sparkles className="w-4 h-4 mr-2 animate-pulse" />
-                      Booking...
-                    </>
+                    <><Sparkles className="w-4 h-4 mr-2 animate-pulse" />Booking...</>
                   ) : (
-                    <>
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      Confirm Booking
-                    </>
+                    <><CheckCircle className="w-4 h-4 mr-2" />Confirm Booking</>
                   )}
                 </Button>
-                <Button
-                  onClick={handleCancelBooking}
-                  disabled={isBooking}
-                  variant="outline"
-                  size="sm"
-                >
-                  Cancel
-                </Button>
+                <Button onClick={handleCancelBooking} disabled={isBooking} variant="outline" size="sm">Cancel</Button>
               </div>
             </div>
           )}
@@ -667,10 +645,7 @@ const HealthAssistantChat = () => {
             {quickPrompts.map((prompt) => (
               <button
                 key={prompt}
-                onClick={() => {
-                  setInput(prompt);
-                  inputRef.current?.focus();
-                }}
+                onClick={() => { setInput(prompt); inputRef.current?.focus(); }}
                 className="px-3 py-1.5 bg-muted hover:bg-muted/80 border border-border/50 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground transition-all"
               >
                 {prompt}
@@ -683,17 +658,8 @@ const HealthAssistantChat = () => {
         {!user && !isLoadingHistory && (
           <div className="px-4 pb-2">
             <div className="bg-primary/5 rounded-lg p-3 flex items-center justify-between">
-              <p className="text-xs text-muted-foreground">
-                Sign in to save your chat history
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate("/patient-auth")}
-                className="text-xs h-7"
-              >
-                Sign in
-              </Button>
+              <p className="text-xs text-muted-foreground">Sign in to save your chat history</p>
+              <Button variant="outline" size="sm" onClick={() => navigate("/patient-auth")} className="text-xs h-7">Sign in</Button>
             </div>
           </div>
         )}
@@ -712,17 +678,14 @@ const HealthAssistantChat = () => {
               disabled={isTyping || isLoadingHistory}
             />
             <Button
+              data-auto-send
               onClick={handleSend}
               disabled={!input.trim() || isTyping || isLoadingHistory}
               variant="hero"
               size="icon"
               className="h-11 w-11 rounded-xl shrink-0"
             >
-              {isTyping ? (
-                <Sparkles className="w-4 h-4 animate-pulse" />
-              ) : (
-                <Send className="w-4 h-4" />
-              )}
+              {isTyping ? <Sparkles className="w-4 h-4 animate-pulse" /> : <Send className="w-4 h-4" />}
             </Button>
           </div>
         </div>

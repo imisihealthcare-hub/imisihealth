@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import ProviderReferralSection from "@/components/dashboard/ProviderReferralSection";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ import {
   FileText,
   ExternalLink,
   Calendar,
+  ArrowRightLeft,
 } from "lucide-react";
 import {
   Sidebar,
@@ -57,6 +59,7 @@ type ProviderData = {
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/provider-dashboard" },
   { title: "Appointments", icon: Calendar, path: "/provider-dashboard/appointments" },
+  { title: "Referrals", icon: ArrowRightLeft, path: "/provider-dashboard/referrals" },
   { title: "Profile", icon: User, path: "/provider-dashboard/profile" },
   { title: "Verification", icon: FileCheck, path: "/provider-dashboard/verification" },
   { title: "Settings", icon: Settings, path: "/provider-dashboard/settings" },
@@ -77,6 +80,7 @@ const ProviderDashboard = () => {
     // Determine active section from path
     const path = location.pathname;
     if (path.includes("/appointments")) setActiveSection("appointments");
+    else if (path.includes("/referrals")) setActiveSection("referrals");
     else if (path.includes("/profile")) setActiveSection("profile");
     else if (path.includes("/verification")) setActiveSection("verification");
     else if (path.includes("/settings")) setActiveSection("settings");
@@ -222,6 +226,8 @@ const ProviderDashboard = () => {
                             setActiveSection("dashboard");
                           } else if (item.path.includes("/appointments")) {
                             setActiveSection("appointments");
+                          } else if (item.path.includes("/referrals")) {
+                            setActiveSection("referrals");
                           } else if (item.path.includes("/profile")) {
                             setActiveSection("profile");
                           } else if (item.path.includes("/verification")) {
@@ -476,6 +482,10 @@ const ProviderDashboard = () => {
                   </Card>
                 )}
               </div>
+            )}
+
+            {activeSection === "referrals" && providerData && (
+              <ProviderReferralSection providerId={providerData.id} />
             )}
 
             {activeSection === "profile" && (

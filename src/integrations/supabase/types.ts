@@ -295,6 +295,60 @@ export type Database = {
         }
         Relationships: []
       }
+      provider_referrals: {
+        Row: {
+          created_at: string
+          id: string
+          patient_name: string
+          patient_notes: string | null
+          patient_phone: string | null
+          reason: string
+          receiving_provider_id: string
+          referring_provider_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          patient_name: string
+          patient_notes?: string | null
+          patient_phone?: string | null
+          reason: string
+          receiving_provider_id: string
+          referring_provider_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          patient_name?: string
+          patient_notes?: string | null
+          patient_phone?: string | null
+          reason?: string
+          receiving_provider_id?: string
+          referring_provider_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_referrals_receiving_provider_id_fkey"
+            columns: ["receiving_provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_referrals_referring_provider_id_fkey"
+            columns: ["referring_provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       providers: {
         Row: {
           address: string
