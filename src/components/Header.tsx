@@ -133,6 +133,7 @@ const Header = () => {
     { label: "About", href: "/about", isRoute: true },
     { label: "How It Works", href: "#how-it-works", isRoute: false },
     { label: "Marketplace", href: "#providers", isRoute: false },
+    { label: "Referral Program", href: "/referral-leaderboard", isRoute: true },
   ];
 
   return (
