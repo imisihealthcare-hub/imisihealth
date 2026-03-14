@@ -31,6 +31,15 @@ const ReferralLeaderboard = () => {
 
   useEffect(() => {
     fetchLeaderboard();
+    // Fire celebratory confetti on page load
+    const timer = setTimeout(() => {
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.3 }, colors: ["#000ec3", "#FFD700", "#C0C0C0", "#CD7F32"] });
+      setTimeout(() => {
+        confetti({ particleCount: 50, spread: 90, origin: { x: 0.2, y: 0.4 }, colors: ["#000ec3", "#FFD700"] });
+        confetti({ particleCount: 50, spread: 90, origin: { x: 0.8, y: 0.4 }, colors: ["#000ec3", "#FFD700"] });
+      }, 300);
+    }, 500);
+    return () => clearTimeout(timer);
   }, []);
 
   const fetchLeaderboard = async () => {
