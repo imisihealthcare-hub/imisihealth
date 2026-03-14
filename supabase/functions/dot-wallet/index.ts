@@ -389,7 +389,7 @@ async function handlePayAppointment(req: Request) {
 async function handlePayInsurance(req: Request) {
   const { user } = await getUserFromRequest(req);
   const body = await req.json();
-  const { planType, amount } = body;
+  const { planType, amount, referralCode } = body;
 
   if (!planType || !amount || amount <= 0) {
     return jsonResponse({ error: "Plan type and valid amount are required" }, 400);
@@ -426,10 +426,146 @@ async function handlePayInsurance(req: Request) {
     description: `Confam Health ${planType} plan purchase`,
     reference,
     status: "completed",
-    metadata: { planType, userId: user.id },
+    metadata: { planType, userId: user.id, referralCode: referralCode || null },
   });
 
+  // Process referral commission
+  if (referralCode) {
+    await processReferralCommission(supabaseAdmin, referralCode, user.id, planType, amount);
+  }
+
   return jsonResponse({ success: true, newBalance });
+}
+
+async function processReferralCommission(
+  supabaseAdmin: any,
+  code: string,
+  referredUserId: string,
+  planType: string,
+  amountPaid: number
+) {
+  try {
+    // Find the referral code
+    const { data: refCode } = await supabaseAdmin
+      .from("referral_codes")
+      .select("*")
+      .eq("code", code)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (!refCode) return;
+    // Don't allow self-referral
+    if (refCode.user_id === referredUserId) return;
+
+    // Get referred user's name
+    const { data: referredPatient } = await supabaseAdmin
+      .from("patients")
+      .select("full_name")
+      .eq("user_id", referredUserId)
+      .maybeSingle();
+
+    const cleanPlanType = planType.replace("confam-health-", "");
+    const isAnnual = cleanPlanType === "annual";
+    const ANNUAL_FEE = 26400;
+    const COMMISSION_RATE = 0.05;
+    const commissionAmount = isAnnual ? ANNUAL_FEE * COMMISSION_RATE : 0;
+
+    // Create referral signup record
+    await supabaseAdmin.from("referral_signups").insert({
+      referral_code_id: refCode.id,
+      referred_user_id: referredUserId,
+      referred_name: referredPatient?.full_name || null,
+      plan_type: cleanPlanType,
+      amount_paid: amountPaid,
+      is_fully_paid: isAnnual,
+      commission_amount: commissionAmount,
+      commission_paid: isAnnual, // auto-pay if annual
+    });
+
+    // If annual, pay commission to referrer's wallet
+    if (isAnnual && commissionAmount > 0) {
+      const { data: referrerWallet } = await supabaseAdmin
+        .from("wallets")
+        .select("*")
+        .eq("user_id", refCode.user_id)
+        .maybeSingle();
+
+      if (referrerWallet) {
+        const newReferrerBalance = (referrerWallet.balance || 0) + commissionAmount;
+        await supabaseAdmin
+          .from("wallets")
+          .update({ balance: newReferrerBalance })
+          .eq("id", referrerWallet.id);
+
+        await supabaseAdmin.from("wallet_transactions").insert({
+          wallet_id: referrerWallet.id,
+          type: "referral_commission",
+          amount: commissionAmount,
+          balance_after: newReferrerBalance,
+          description: `Referral commission — ${referredPatient?.full_name || "User"} subscribed to Annual plan`,
+          reference: `ref-comm-${Date.now()}`,
+          status: "completed",
+          metadata: { referralCodeId: refCode.id, referredUserId, planType: cleanPlanType },
+        });
+
+        // Update referral code totals
+        await supabaseAdmin
+          .from("referral_codes")
+          .update({
+            total_earned: (refCode.total_earned || 0) + commissionAmount,
+            total_paid_out: (refCode.total_paid_out || 0) + commissionAmount,
+          })
+          .eq("id", refCode.id);
+
+        // Send commission notification email to referrer
+        const resendKey = Deno.env.get("RESEND_API_KEY");
+        if (resendKey) {
+          try {
+            const { Resend } = await import("https://esm.sh/resend@2.0.0");
+            const resend = new Resend(resendKey);
+
+            const { data: referrerAuth } = await supabaseAdmin.auth.admin.getUserById(refCode.user_id);
+            const referrerEmail = referrerAuth?.user?.email;
+            const { data: referrerProfile } = await supabaseAdmin
+              .from("patients")
+              .select("full_name")
+              .eq("user_id", refCode.user_id)
+              .maybeSingle();
+
+            if (referrerEmail) {
+              await resend.emails.send({
+                from: "imisi Health <contact@imisihealth.com>",
+                to: [referrerEmail],
+                subject: `💰 You earned ₦${commissionAmount.toLocaleString()} referral commission!`,
+                html: `
+                  <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.6; color: #333;">
+                    <div style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); padding: 30px; text-align: center; border-radius: 8px 8px 0 0;">
+                      <h1 style="color: #fff; margin: 0; font-size: 22px;">💰 Commission Earned!</h1>
+                      <p style="color: #d1fae5; margin: 8px 0 0;">Confam Health Referral Program</p>
+                    </div>
+                    <div style="background: #fff; padding: 30px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
+                      <p>Hello <strong>${referrerProfile?.full_name || "there"}</strong>,</p>
+                      <p><strong>${referredPatient?.full_name || "Someone"}</strong> just subscribed to the Annual Confam Health plan using your referral code!</p>
+                      <div style="background: #ecfdf5; border-radius: 8px; padding: 20px; margin: 20px 0; border-left: 4px solid #059669;">
+                        <p style="margin: 6px 0;"><strong>Commission:</strong> ₦${commissionAmount.toLocaleString()}</p>
+                        <p style="margin: 6px 0;"><strong>Credited to:</strong> Your imisiPay wallet</p>
+                        <p style="margin: 6px 0;"><strong>Referral Code:</strong> ${code}</p>
+                      </div>
+                      <p>Keep sharing your code to earn more!</p>
+                    </div>
+                  </div>
+                `,
+              });
+            }
+          } catch (e) {
+            console.error("Failed to send referral commission email:", e);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.error("Referral commission error:", e);
+  }
 }
 
 async function handleWebhook(req: Request) {

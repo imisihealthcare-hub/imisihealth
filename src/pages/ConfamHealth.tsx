@@ -21,7 +21,7 @@ import {
   CreditCard, CheckCircle2, Wallet, Loader2, Brain, Eye, Ear, Scissors,
   Ambulance, Activity, XCircle, Dumbbell
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -196,6 +196,7 @@ async function invokeWallet(action: string, body?: Record<string, unknown>) {
 
 const ConfamHealth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { toast } = useToast();
   const [selectedPlan, setSelectedPlan] = useState<PlanId>("annual");
@@ -206,6 +207,14 @@ const ConfamHealth = () => {
   const [paying, setPaying] = useState(false);
 
   const activePlan = plans.find((p) => p.id === selectedPlan)!;
+
+  // Capture referral code from URL
+  useEffect(() => {
+    const ref = searchParams.get("ref");
+    if (ref) {
+      localStorage.setItem("confam_referral_code", ref);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (user && showPayDialog) {
@@ -235,10 +244,14 @@ const ConfamHealth = () => {
   const handlePurchase = async () => {
     setPaying(true);
     try {
+      const referralCode = localStorage.getItem("confam_referral_code") || undefined;
       await invokeWallet("pay-insurance", {
         planType: `confam-health-${selectedPlan}`,
         amount: activePlan.price,
+        referralCode,
       });
+      // Clear referral code after successful purchase
+      localStorage.removeItem("confam_referral_code");
       toast({
         title: "🎉 You're Covered!",
         description: `Your Confam Health ${activePlan.label} plan is now active.`,
