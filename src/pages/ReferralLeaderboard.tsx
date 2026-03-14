@@ -5,12 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Trophy, TrendingUp, Banknote, Users, ArrowLeft,
-  Medal, Crown, Star, Target, Flame, Award, Zap, Gift,
+  Medal, Crown, Star, Target, Flame, Award, Zap, Gift, Share2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
+import confetti from "canvas-confetti";
+import { toast } from "@/hooks/use-toast";
 
 interface LeaderboardEntry {
   user_id: string;
@@ -29,6 +31,15 @@ const ReferralLeaderboard = () => {
 
   useEffect(() => {
     fetchLeaderboard();
+    // Fire celebratory confetti on page load
+    const timer = setTimeout(() => {
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.3 }, colors: ["#000ec3", "#FFD700", "#C0C0C0", "#CD7F32"] });
+      setTimeout(() => {
+        confetti({ particleCount: 50, spread: 90, origin: { x: 0.2, y: 0.4 }, colors: ["#000ec3", "#FFD700"] });
+        confetti({ particleCount: 50, spread: 90, origin: { x: 0.8, y: 0.4 }, colors: ["#000ec3", "#FFD700"] });
+      }, 300);
+    }, 500);
+    return () => clearTimeout(timer);
   }, []);
 
   const fetchLeaderboard = async () => {
@@ -140,13 +151,28 @@ const ReferralLeaderboard = () => {
             Earn <span className="font-semibold text-primary">5% commission</span> (₦1,320) for every user who subscribes to a full annual Confam Health plan using your code
           </p>
 
-          <div className="flex justify-center gap-3 pt-2">
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Button onClick={() => navigate("/patient-auth?signup=true")} className="bg-primary hover:bg-primary/90">
               <Zap className="h-4 w-4 mr-2" />
               Join the Program
             </Button>
             <Button variant="outline" onClick={() => navigate("/confamhealth")}>
               Learn About Confam Health
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                const url = window.location.origin + "/referral-leaderboard";
+                if (navigator.share) {
+                  navigator.share({ title: "Confam Health Referral Champions", text: "Check out the top referral champions on Imisi Health! Join and start earning.", url });
+                } else {
+                  navigator.clipboard.writeText(url);
+                  toast({ title: "Link copied!", description: "Share this link to attract more participants." });
+                }
+              }}
+            >
+              <Share2 className="h-4 w-4 mr-2" />
+              Share This Page
             </Button>
           </div>
         </div>
