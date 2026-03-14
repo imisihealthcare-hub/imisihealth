@@ -1,0 +1,1 @@
+ALTER TABLE public.fixed_savings ADD COLUMN maturity_notified boolean NOT NULL DEFAULT false;
