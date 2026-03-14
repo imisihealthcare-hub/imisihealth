@@ -39,94 +39,28 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { providerDirectory, mapServiceType, mapServiceLabel, getServicesList } from "@/data/providerDirectory";
 
-// Static fallback providers for display richness
-const staticProviders = [
-  {
-    id: "h1", name: "Reddington Multispecialist Hospital", type: "hospital",
-    specialty: "Multispecialist Hospital", location: "Victoria Island, Lagos", state: "Lagos",
-    rating: 4.8, reviews: 412, availability: "24/7 Emergency", isAvailableNow: true,
-    services: ["Emergency Care", "Surgery", "ICU", "Radiology", "Pharmacy"],
-    verified: true, lat: 6.4281, lng: 3.4219, phone: "+234 1 270 1880",
-  },
-  {
-    id: "h2", name: "Evercare Hospital Lekki", type: "hospital",
-    specialty: "Tertiary Hospital", location: "Lekki Phase 1, Lagos", state: "Lagos",
-    rating: 4.9, reviews: 587, availability: "24/7 Emergency", isAvailableNow: true,
-    services: ["Cardiology", "Oncology", "Neurosurgery", "Paediatrics", "Maternity"],
-    verified: true, lat: 6.4478, lng: 3.4723, phone: "+234 1 291 0100",
-  },
-  {
-    id: "h3", name: "National Hospital Abuja", type: "hospital",
-    specialty: "Federal Tertiary Hospital", location: "Central District, Abuja", state: "FCT",
-    rating: 4.5, reviews: 892, availability: "24/7 Emergency", isAvailableNow: true,
-    services: ["Emergency Care", "Orthopaedics", "Ophthalmology", "ENT", "Dialysis"],
-    verified: true, lat: 9.0375, lng: 7.4891, phone: "+234 9 461 1111",
-  },
-  {
-    id: "h4", name: "University College Hospital", type: "hospital",
-    specialty: "Teaching Hospital", location: "Ibadan, Oyo State", state: "Oyo",
-    rating: 4.4, reviews: 723, availability: "24/7 Emergency", isAvailableNow: true,
-    services: ["General Medicine", "Surgery", "Psychiatry", "Paediatrics", "Radiology"],
-    verified: true, lat: 7.4019, lng: 3.9035, phone: "+234 2 241 1768",
-  },
-  {
-    id: "h5", name: "Lagos University Teaching Hospital", type: "hospital",
-    specialty: "Teaching Hospital", location: "Idi-Araba, Surulere, Lagos", state: "Lagos",
-    rating: 4.3, reviews: 1024, availability: "24/7 Emergency", isAvailableNow: true,
-    services: ["Emergency", "Oncology", "Cardiology", "Nephrology", "Obstetrics"],
-    verified: true, lat: 6.5095, lng: 3.3547, phone: "+234 1 580 3752",
-  },
-  {
-    id: "d1", name: "Dr. Adaeze Okoro", type: "doctor",
-    specialty: "General Physician", location: "Ikeja, Lagos", state: "Lagos",
-    rating: 4.9, reviews: 234, availability: "Available Now", isAvailableNow: true,
-    services: ["Consultation", "Health Screening", "Chronic Disease Management"],
-    verified: true, lat: 6.6018, lng: 3.3515, phone: "+234 803 123 4567",
-  },
-  {
-    id: "d2", name: "Dr. Chukwuemeka Eze", type: "doctor",
-    specialty: "Cardiologist", location: "Wuse 2, Abuja", state: "FCT",
-    rating: 4.8, reviews: 189, availability: "Next: Tomorrow 9AM", isAvailableNow: false,
-    services: ["ECG", "Echocardiography", "Cardiac Consultation", "Stress Test"],
-    verified: true, lat: 9.0765, lng: 7.4891, phone: "+234 806 234 5678",
-  },
-  {
-    id: "d3", name: "Dr. Folake Adeyemi", type: "doctor",
-    specialty: "Dermatologist", location: "Lekki, Lagos", state: "Lagos",
-    rating: 4.9, reviews: 312, availability: "Available Now", isAvailableNow: true,
-    services: ["Skin Consultation", "Acne Treatment", "Cosmetic Dermatology"],
-    verified: true, lat: 6.4478, lng: 3.4723, phone: "+234 809 345 6789",
-  },
-  {
-    id: "l1", name: "Synlab Nigeria", type: "lab",
-    specialty: "Full-Service Diagnostic Lab", location: "Yaba, Lagos", state: "Lagos",
-    rating: 4.7, reviews: 523, availability: "Open Now", isAvailableNow: true,
-    services: ["Blood Tests", "Urinalysis", "PCR Testing", "Hormonal Assays"],
-    verified: true, lat: 6.5095, lng: 3.3795, phone: "+234 1 700 7890",
-  },
-  {
-    id: "p1", name: "HealthPlus Pharmacy", type: "pharmacy",
-    specialty: "Retail & Clinical Pharmacy", location: "Ikeja City Mall, Lagos", state: "Lagos",
-    rating: 4.6, reviews: 678, availability: "Open Now", isAvailableNow: true,
-    services: ["Prescription Drugs", "OTC Medicines", "Health Supplements", "Vaccinations"],
-    verified: true, lat: 6.6187, lng: 3.3427, phone: "+234 1 700 0000",
-  },
-  {
-    id: "c1", name: "CareConnect Nigeria", type: "caregiver",
-    specialty: "Home Care Services", location: "Ikeja, Lagos", state: "Lagos",
-    rating: 4.7, reviews: 198, availability: "Available Now", isAvailableNow: true,
-    services: ["Elderly Care", "Post-Surgery Care", "Physiotherapy", "Nursing"],
-    verified: true, lat: 6.6018, lng: 3.3515, phone: "+234 812 345 6789",
-  },
-  {
-    id: "ch1", name: "Ojuelegba Chemist", type: "chemist",
-    specialty: "Patent Medicine Store", location: "Ojuelegba, Lagos", state: "Lagos",
-    rating: 4.2, reviews: 234, availability: "Open Now", isAvailableNow: true,
-    services: ["OTC Medicines", "First Aid", "Basic Health Supplies"],
-    verified: true, lat: 6.5095, lng: 3.3622, phone: "+234 803 111 2222",
-  },
-];
+// Convert PDF directory providers to display format
+const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
+  id: `dir-${i}`,
+  name: p.name,
+  type: mapServiceType(p.serviceType),
+  specialty: mapServiceLabel(p.serviceType),
+  location: `${p.address}, ${p.city}, ${p.state}`,
+  state: p.state === "ABUJA" ? "FCT" : p.state.charAt(0) + p.state.slice(1).toLowerCase(),
+  rating: 0,
+  reviews: 0,
+  availability: "Available",
+  isAvailableNow: true,
+  services: getServicesList(p.serviceType),
+  verified: true,
+  lat: 9.0820,
+  lng: 7.4914,
+  phone: "",
+  isFromDb: false,
+  tier: p.tier,
+}));
 
 function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const R = 6371;
@@ -233,9 +167,9 @@ const Marketplace = () => {
   }, []);
 
   const allProviders: ProviderDisplay[] = useMemo(() => {
-    // Merge DB providers (priority) with static fallback, dedup by name
+    // Merge DB providers (priority) with directory providers, dedup by name
     const dbNames = new Set(dbProviders.map((p) => p.name.toLowerCase()));
-    const filtered: ProviderDisplay[] = staticProviders.map(p => ({ ...p, isFromDb: false })).filter((p) => !dbNames.has(p.name.toLowerCase()));
+    const filtered = directoryProviders.filter((p) => !dbNames.has(p.name.toLowerCase()));
     return [...dbProviders, ...filtered];
   }, [dbProviders]);
 
