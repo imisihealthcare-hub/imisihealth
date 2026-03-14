@@ -29,7 +29,7 @@ const ConfamHealthBanner = () => {
 
           <p className="text-lg font-bold leading-snug mb-1">
             Enjoy fast & personalized health insurance for just{" "}
-            <span className="text-yellow-300">₦26,400</span>
+            <span className="text-yellow-300">₦26,400/year</span>
           </p>
           <p className="text-emerald-100 text-sm mb-4">
             No delays, no waiting — just access to quality care, when and how you need it.
