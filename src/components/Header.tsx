@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2, Calendar, Wallet } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -133,7 +134,7 @@ const Header = () => {
     { label: "About", href: "/about", isRoute: true },
     { label: "How It Works", href: "#how-it-works", isRoute: false },
     { label: "Marketplace", href: "#providers", isRoute: false },
-    { label: "Referral Program", href: "/referral-leaderboard", isRoute: true },
+    { label: "Referral Program", href: "/referral-leaderboard", isRoute: true, highlight: true },
   ];
 
   return (
@@ -156,9 +157,19 @@ const Header = () => {
                 <Link
                   key={link.label}
                   to={link.href}
-                  className="text-muted-foreground hover:text-foreground font-medium transition-colors"
+                  className={cn(
+                    "font-medium transition-colors",
+                    link.highlight
+                      ? "text-primary font-semibold flex items-center gap-1.5"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
                 >
                   {link.label}
+                  {link.highlight && (
+                    <span className="bg-primary text-primary-foreground text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                      NEW
+                    </span>
+                  )}
                 </Link>
               ) : (
                 <button
