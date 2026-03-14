@@ -44,7 +44,12 @@ const DURATIONS = [
   { value: "annually", label: "12 Months", months: 12, rate: 12 },
 ];
 
-const WalletFixedSavings = () => {
+interface WalletFixedSavingsProps {
+  wallet: { id: string; balance: number } | null;
+  onWalletUpdate: () => void;
+}
+
+const WalletFixedSavings = ({ wallet, onWalletUpdate }: WalletFixedSavingsProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [savings, setSavings] = useState<FixedSaving[]>([]);
