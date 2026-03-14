@@ -272,7 +272,7 @@ const ConfamHealth = () => {
               </div>
               <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 leading-tight">
                 Quality Healthcare from{" "}
-                <span className="text-emerald-600 dark:text-emerald-400">₦2,160/month</span>
+                <span className="text-emerald-600 dark:text-emerald-400">₦2,400/month</span>
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-4">
                 Confam Health is a micro-health insurance plan designed for everyday Nigerians — affordable, instant, and built for the informal sector. Up to <strong className="text-foreground">₦400,000</strong> annual coverage.
