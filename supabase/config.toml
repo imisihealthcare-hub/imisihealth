@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.flutterwave-pay]
 verify_jwt = false
+
+[functions.dot-wallet]
+verify_jwt = false
