@@ -433,7 +433,23 @@ const ProviderReferralSection = ({ providerId }: ProviderReferralSectionProps) =
                         {new Date(ref.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-xs text-muted-foreground hover:text-primary"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const url = `${window.location.origin}/track-referral/${ref.tracking_token}`;
+                          navigator.clipboard.writeText(url);
+                          toast({ title: "Tracking link copied!", description: "Share this link with the patient so they can track their referral." });
+                        }}
+                      >
+                        <Link2 className="w-3 h-3 mr-1" />
+                        Share
+                      </Button>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </div>
                   </div>
 
                   {/* Mini timeline progress bar */}
