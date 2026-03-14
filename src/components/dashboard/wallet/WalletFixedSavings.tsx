@@ -343,7 +343,7 @@ const WalletFixedSavings = ({ wallet, onWalletUpdate }: WalletFixedSavingsProps)
         <div className="space-y-3">
           {savings.map((saving) => {
             const progress = getTimeProgress(saving);
-            const isMatured = progress >= 100 || saving.status === "matured";
+            const isMatured = progress >= 100 || saving.status === "matured" || saving.status === "withdrawn";
             const interest = saving.amount * (saving.interest_rate / 100);
 
             return (
@@ -353,7 +353,7 @@ const WalletFixedSavings = ({ wallet, onWalletUpdate }: WalletFixedSavingsProps)
                   isMatured && saving.status === "active"
                     ? "border-primary/30 shadow-md"
                     : ""
-                } ${saving.status === "matured" ? "opacity-60" : ""}`}
+                } ${saving.status === "withdrawn" ? "opacity-60" : ""}`}
               >
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start justify-between">
