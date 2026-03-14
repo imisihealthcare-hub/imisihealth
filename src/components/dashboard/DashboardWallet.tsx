@@ -8,6 +8,7 @@ import WalletTransactions from "./wallet/WalletTransactions";
 import WalletOnboarding from "./wallet/WalletOnboarding";
 import WalletServiceStatus from "./wallet/WalletServiceStatus";
 import WalletSavingsGoals from "./wallet/WalletSavingsGoals";
+import WalletFixedSavings from "./wallet/WalletFixedSavings";
 import { Loader2 } from "lucide-react";
 
 export interface WalletData {
@@ -126,6 +127,7 @@ const DashboardWallet = () => {
       <WalletBalanceCard wallet={wallet} onRefresh={fetchWallet} />
       <WalletQuickActions wallet={wallet} invokeWallet={invokeWallet} onSuccess={fetchWallet} />
       <WalletSavingsGoals />
+      <WalletFixedSavings />
       <WalletTransactions transactions={transactions} />
     </div>
   );

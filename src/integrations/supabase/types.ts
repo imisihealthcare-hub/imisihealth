@@ -127,6 +127,48 @@ export type Database = {
         }
         Relationships: []
       }
+      fixed_savings: {
+        Row: {
+          amount: number
+          created_at: string
+          duration: string
+          id: string
+          interest_rate: number
+          maturity_date: string
+          start_date: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          duration?: string
+          id?: string
+          interest_rate?: number
+          maturity_date: string
+          start_date?: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          duration?: string
+          id?: string
+          interest_rate?: number
+          maturity_date?: string
+          start_date?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       patients: {
         Row: {
           address: string | null
