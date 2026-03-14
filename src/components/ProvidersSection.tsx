@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Star, MapPin, Clock, ArrowRight, Building2, FlaskConical, Pill, HeartHandshake, Wind, Ambulance, Droplets, Package, Shield } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const providers = [
   {
@@ -50,6 +51,7 @@ const productsAndServices = [
 ];
 
 const ProvidersSection = () => {
+  const navigate = useNavigate();
   return (
     <section id="providers" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto px-4">
@@ -67,7 +69,7 @@ const ProvidersSection = () => {
           <p className="text-muted-foreground text-lg max-w-3xl mx-auto mb-6">
             All providers and facilities on imisi Health are <strong className="text-foreground">verified, licensed, quality-checked and rated by real users like you</strong>, ensuring you receive reliable care when it matters most.
           </p>
-          <Button variant="outline">
+          <Button variant="outline" onClick={() => navigate('/marketplace')}>
             View All Providers
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
@@ -127,7 +129,7 @@ const ProvidersSection = () => {
         <div className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-semibold text-foreground">Healthcare Facilities</h3>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => navigate('/marketplace')}>
               View All Facilities
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
@@ -154,7 +156,7 @@ const ProvidersSection = () => {
         <div className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-semibold text-foreground">Products & Services</h3>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => navigate('/marketplace')}>
               View All Products and Services
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
