@@ -51,6 +51,32 @@ const DashboardRecords = () => {
     });
   };
 
+  if (hasProfile === false) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">imisiRecord</h1>
+          <p className="text-muted-foreground mt-1">Your AI-powered electronic medical record</p>
+        </div>
+        <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-800">
+          <CardContent className="p-8 flex flex-col items-center text-center gap-4">
+            <div className="w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center">
+              <AlertTriangle className="w-8 h-8 text-amber-600" />
+            </div>
+            <h3 className="text-xl font-semibold text-foreground">Patient Profile Required</h3>
+            <p className="text-muted-foreground max-w-md">
+              To access your health records, you need to create a patient profile first. This helps us securely link your medical data to your account.
+            </p>
+            <Button onClick={() => navigate("/dashboard")} className="mt-2">
+              <UserPlus className="w-4 h-4 mr-2" />
+              Create Patient Profile
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
