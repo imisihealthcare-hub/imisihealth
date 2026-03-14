@@ -244,10 +244,14 @@ const ConfamHealth = () => {
   const handlePurchase = async () => {
     setPaying(true);
     try {
+      const referralCode = localStorage.getItem("confam_referral_code") || undefined;
       await invokeWallet("pay-insurance", {
         planType: `confam-health-${selectedPlan}`,
         amount: activePlan.price,
+        referralCode,
       });
+      // Clear referral code after successful purchase
+      localStorage.removeItem("confam_referral_code");
       toast({
         title: "🎉 You're Covered!",
         description: `Your Confam Health ${activePlan.label} plan is now active.`,
