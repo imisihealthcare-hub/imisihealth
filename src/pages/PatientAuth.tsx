@@ -67,7 +67,7 @@ const PatientAuth = () => {
 
   useEffect(() => {
     if (!isLoading && user) {
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     }
   }, [user, isLoading, navigate]);
 
