@@ -122,7 +122,7 @@ const Marketplace = () => {
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"grid" | "list" | "map">("grid");
   const [dbProviders, setDbProviders] = useState<ProviderDisplay[]>([]);
   const [loadingDb, setLoadingDb] = useState(true);
 
