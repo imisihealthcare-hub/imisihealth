@@ -256,6 +256,56 @@ export type Database = {
         }
         Relationships: []
       }
+      savings_auto_deductions: {
+        Row: {
+          amount: number
+          created_at: string
+          frequency: string
+          goal_id: string
+          id: string
+          is_active: boolean
+          last_run_at: string | null
+          next_run_at: string
+          total_deducted: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          frequency?: string
+          goal_id: string
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          next_run_at?: string
+          total_deducted?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          frequency?: string
+          goal_id?: string
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          next_run_at?: string
+          total_deducted?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "savings_auto_deductions_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: true
+            referencedRelation: "savings_goals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       savings_goals: {
         Row: {
           category: string
