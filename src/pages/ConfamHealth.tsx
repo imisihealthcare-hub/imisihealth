@@ -276,6 +276,20 @@ const ConfamHealth = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main>
+        {/* Referral Banner */}
+        {manualReferralCode && (
+          <div className="bg-emerald-600 text-white text-center py-2 px-4 text-sm font-medium flex items-center justify-center gap-2">
+            <CheckCircle2 className="w-4 h-4" />
+            Referred by <span className="font-bold tracking-wider">{manualReferralCode}</span> ✓
+            <button
+              onClick={() => { setManualReferralCode(""); localStorage.removeItem("confam_referral_code"); }}
+              className="ml-2 underline underline-offset-2 text-emerald-100 hover:text-white text-xs"
+            >
+              Remove
+            </button>
+          </div>
+        )}
+
         {/* Hero */}
         <section className="relative pt-28 md:pt-36 pb-20 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/20 dark:to-background" />
