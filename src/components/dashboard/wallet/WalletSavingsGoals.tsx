@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Target, Trash2, TrendingUp, Calendar, Sparkles, RefreshCw, Zap } from "lucide-react";
+import { Plus, Target, Trash2, TrendingUp, Calendar, Sparkles, Zap, Trophy, PartyPopper } from "lucide-react";
 
 interface SavingsGoal {
   id: string;
@@ -53,6 +53,171 @@ const FREQUENCIES = [
   { value: "monthly", label: "Monthly" },
 ];
 
+// Confetti particle component
+const ConfettiCelebration = ({ onComplete }: { onComplete: () => void }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+
+    const colors = [
+      "#0077B6", "#00A8CC", "#7c3aed", "#f59e0b", "#10b981",
+      "#ec4899", "#f97316", "#06b6d4", "#8b5cf6", "#22c55e",
+    ];
+
+    interface Particle {
+      x: number; y: number;
+      vx: number; vy: number;
+      color: string;
+      size: number;
+      rotation: number;
+      rotationSpeed: number;
+      opacity: number;
+      shape: "rect" | "circle" | "star";
+    }
+
+    const particles: Particle[] = [];
+    for (let i = 0; i < 120; i++) {
+      particles.push({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 100,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 15,
+        vy: Math.random() * -18 - 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: Math.random() * 8 + 3,
+        rotation: Math.random() * 360,
+        rotationSpeed: (Math.random() - 0.5) * 10,
+        opacity: 1,
+        shape: ["rect", "circle", "star"][Math.floor(Math.random() * 3)] as any,
+      });
+    }
+
+    let frame = 0;
+    const maxFrames = 150;
+
+    const animate = () => {
+      frame++;
+      if (frame > maxFrames) {
+        onComplete();
+        return;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // gravity
+        p.vx *= 0.99;
+        p.rotation += p.rotationSpeed;
+        p.opacity = Math.max(0, 1 - frame / maxFrames);
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+
+        if (p.shape === "rect") {
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        } else if (p.shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // star
+          ctx.beginPath();
+          for (let j = 0; j < 5; j++) {
+            const angle = (j * 4 * Math.PI) / 5 - Math.PI / 2;
+            const r = p.size / 2;
+            if (j === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+            else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      });
+
+      requestAnimationFrame(animate);
+    };
+
+    requestAnimationFrame(animate);
+  }, [onComplete]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 w-full h-full pointer-events-none z-10"
+      style={{ borderRadius: "inherit" }}
+    />
+  );
+};
+
+// Goal completion modal
+const GoalCompletedModal = ({
+  goal,
+  open,
+  onClose,
+}: {
+  goal: SavingsGoal | null;
+  open: boolean;
+  onClose: () => void;
+}) => {
+  const [showConfetti, setShowConfetti] = useState(true);
+
+  useEffect(() => {
+    if (open) setShowConfetti(true);
+  }, [open]);
+
+  if (!goal) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-sm text-center overflow-hidden relative">
+        {showConfetti && (
+          <ConfettiCelebration onComplete={() => setShowConfetti(false)} />
+        )}
+        <div className="relative z-20 py-4">
+          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4 animate-scale-in">
+            <Trophy className="w-10 h-10 text-primary" />
+          </div>
+          <DialogHeader>
+            <DialogTitle className="text-center text-xl">
+              🎉 Goal Completed!
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4 space-y-3">
+            <div className="text-4xl">{goal.icon}</div>
+            <h3 className="text-lg font-bold text-foreground">{goal.title}</h3>
+            <div className="bg-primary/5 rounded-xl p-4 border border-primary/10">
+              <p className="text-sm text-muted-foreground mb-1">You saved</p>
+              <p className="text-3xl font-bold text-primary">
+                ₦{goal.target_amount.toLocaleString()}
+              </p>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Amazing discipline! Your healthcare savings goal has been reached. 
+              You can now use these funds for your healthcare needs.
+            </p>
+            <Button onClick={onClose} className="w-full mt-4 gap-2">
+              <PartyPopper className="w-4 h-4" />
+              Awesome!
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const WalletSavingsGoals = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -65,6 +230,8 @@ const WalletSavingsGoals = () => {
   const [addAmount, setAddAmount] = useState("");
   const [autoSaveAmount, setAutoSaveAmount] = useState("");
   const [autoSaveFrequency, setAutoSaveFrequency] = useState("weekly");
+  const [celebratingGoal, setCelebratingGoal] = useState<SavingsGoal | null>(null);
+  const [previousGoalProgress, setPreviousGoalProgress] = useState<Record<string, number>>({});
   const [newGoal, setNewGoal] = useState({
     title: "",
     target_amount: "",
@@ -87,7 +254,27 @@ const WalletSavingsGoals = () => {
         .eq("user_id", user.id),
     ]);
 
-    if (!goalsRes.error && goalsRes.data) setGoals(goalsRes.data as unknown as SavingsGoal[]);
+    if (!goalsRes.error && goalsRes.data) {
+      const newGoals = goalsRes.data as unknown as SavingsGoal[];
+      
+      // Check if any goal just reached 100%
+      newGoals.forEach((g) => {
+        const prevProgress = previousGoalProgress[g.id];
+        const currentProgress = g.target_amount > 0 ? (g.saved_amount / g.target_amount) * 100 : 0;
+        if (prevProgress !== undefined && prevProgress < 100 && currentProgress >= 100) {
+          setCelebratingGoal(g);
+        }
+      });
+
+      // Update progress tracking
+      const progressMap: Record<string, number> = {};
+      newGoals.forEach((g) => {
+        progressMap[g.id] = g.target_amount > 0 ? (g.saved_amount / g.target_amount) * 100 : 0;
+      });
+      setPreviousGoalProgress(progressMap);
+      setGoals(newGoals);
+    }
+
     if (!deductionsRes.error && deductionsRes.data) {
       const map: Record<string, AutoDeduction> = {};
       (deductionsRes.data as unknown as AutoDeduction[]).forEach((d) => {
@@ -138,7 +325,14 @@ const WalletSavingsGoals = () => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Funds Added! 💰", description: `₦${amount.toLocaleString()} added to "${goal.title}".` });
+
+    // Check if goal just completed
+    if (newSaved >= goal.target_amount && goal.saved_amount < goal.target_amount) {
+      setCelebratingGoal({ ...goal, saved_amount: newSaved });
+    } else {
+      toast({ title: "Funds Added! 💰", description: `₦${amount.toLocaleString()} added to "${goal.title}".` });
+    }
+
     setAddFundsGoalId(null);
     setAddAmount("");
     fetchGoals();
@@ -164,7 +358,6 @@ const WalletSavingsGoals = () => {
         return;
       }
     } else {
-      // Calculate next run
       const nextRun = new Date();
       if (autoSaveFrequency === "daily") nextRun.setDate(nextRun.getDate() + 1);
       else if (autoSaveFrequency === "weekly") nextRun.setDate(nextRun.getDate() + 7);
@@ -228,6 +421,13 @@ const WalletSavingsGoals = () => {
 
   return (
     <div className="space-y-4">
+      {/* Goal Completion Celebration Modal */}
+      <GoalCompletedModal
+        goal={celebratingGoal}
+        open={!!celebratingGoal}
+        onClose={() => setCelebratingGoal(null)}
+      />
+
       {/* Section Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -344,18 +544,30 @@ const WalletSavingsGoals = () => {
             const autoDeduction = autoDeductions[goal.id];
 
             return (
-              <Card key={goal.id} className={`border-border/50 transition-all ${isComplete ? "ring-2 ring-primary/20 bg-primary/5" : ""}`}>
-                <CardContent className="p-4">
+              <Card
+                key={goal.id}
+                className={`border-border/50 transition-all relative overflow-hidden ${
+                  isComplete ? "ring-2 ring-primary/20 bg-primary/5" : ""
+                }`}
+              >
+                {/* Completed shimmer effect */}
+                {isComplete && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent animate-[shimmer_3s_infinite] pointer-events-none" />
+                )}
+
+                <CardContent className="p-4 relative">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-lg">
-                        {goal.icon}
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${
+                        isComplete ? "bg-primary/20" : "bg-primary/10"
+                      }`}>
+                        {isComplete ? "🏆" : goal.icon}
                       </div>
                       <div>
                         <h4 className="font-semibold text-foreground text-sm">{goal.title}</h4>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                           <span className="text-xs text-muted-foreground capitalize">{goal.category}</span>
-                          {daysLeft !== null && (
+                          {daysLeft !== null && !isComplete && (
                             <span className="text-xs text-muted-foreground flex items-center gap-0.5">
                               <Calendar className="w-3 h-3" />
                               {daysLeft}d left
@@ -365,6 +577,12 @@ const WalletSavingsGoals = () => {
                             <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 gap-0.5">
                               <Zap className="w-2.5 h-2.5" />
                               Auto
+                            </Badge>
+                          )}
+                          {isComplete && (
+                            <Badge className="text-[10px] px-1.5 py-0 h-4 gap-0.5 bg-primary/10 text-primary border-primary/20">
+                              <Trophy className="w-2.5 h-2.5" />
+                              Completed
                             </Badge>
                           )}
                         </div>
@@ -389,9 +607,13 @@ const WalletSavingsGoals = () => {
                         ₦{goal.target_amount.toLocaleString()}
                       </span>
                     </div>
-                    <Progress value={progress} className="h-2.5" />
+                    <Progress value={Math.min(progress, 100)} className="h-2.5" />
                     <p className="text-xs text-muted-foreground mt-1">
-                      {isComplete ? "🎉 Goal reached!" : `${Math.round(progress)}% complete`}
+                      {isComplete ? (
+                        <span className="text-primary font-medium">🎉 Goal reached! Congratulations!</span>
+                      ) : (
+                        `${Math.round(progress)}% complete`
+                      )}
                     </p>
                   </div>
 
@@ -412,9 +634,9 @@ const WalletSavingsGoals = () => {
                         />
                       </div>
                       {autoDeduction.is_active && (
-                        <p className="text-[10px] text-muted-foreground mt-1 ml-5.5">
-                          Next: {new Date(autoDeduction.next_run_at).toLocaleDateString("en-NG", { 
-                            day: "numeric", month: "short", year: "numeric" 
+                        <p className="text-[10px] text-muted-foreground mt-1 pl-5">
+                          Next: {new Date(autoDeduction.next_run_at).toLocaleDateString("en-NG", {
+                            day: "numeric", month: "short", year: "numeric",
                           })}
                           {autoDeduction.total_deducted > 0 && (
                             <> · Total saved: ₦{autoDeduction.total_deducted.toLocaleString()}</>
@@ -426,7 +648,7 @@ const WalletSavingsGoals = () => {
 
                   {/* Auto-Save Setup Form */}
                   {autoSaveGoalId === goal.id && (
-                    <div className="mt-3 p-3 rounded-lg bg-muted/50 border border-border/30 space-y-3">
+                    <div className="mt-3 p-3 rounded-lg bg-muted/50 border border-border/30 space-y-3 animate-fade-in">
                       <div className="flex items-center gap-2 mb-1">
                         <Zap className="w-4 h-4 text-primary" />
                         <span className="text-sm font-medium text-foreground">Setup Auto-Save</span>
@@ -482,7 +704,7 @@ const WalletSavingsGoals = () => {
                   {!isComplete && autoSaveGoalId !== goal.id && (
                     <>
                       {addFundsGoalId === goal.id ? (
-                        <div className="flex gap-2 mt-3">
+                        <div className="flex gap-2 mt-3 animate-fade-in">
                           <Input
                             type="number"
                             placeholder="Amount"
