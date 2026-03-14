@@ -278,8 +278,8 @@ const ConfamHealth = () => {
       <main>
         {/* Referral Banner */}
         {manualReferralCode && (
-          <div className="bg-emerald-600 text-white text-center py-2 px-4 text-sm font-medium flex items-center justify-center gap-2">
-            <CheckCircle2 className="w-4 h-4" />
+          <div className="sticky top-16 z-40 bg-emerald-600 text-white text-center py-2.5 px-4 text-sm font-medium flex items-center justify-center gap-2 shadow-md">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
             Referred by <span className="font-bold tracking-wider">{manualReferralCode}</span> ✓
             <button
               onClick={() => { setManualReferralCode(""); localStorage.removeItem("confam_referral_code"); }}
