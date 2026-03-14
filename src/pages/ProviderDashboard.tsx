@@ -484,6 +484,10 @@ const ProviderDashboard = () => {
               </div>
             )}
 
+            {activeSection === "referrals" && providerData && (
+              <ProviderReferralSection providerId={providerData.id} />
+            )}
+
             {activeSection === "profile" && (
               <div className="space-y-6">
                 <Card>
