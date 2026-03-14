@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileHeart, Building2, Calendar, Wallet } from "lucide-react";
 import { useState, useEffect } from "react";
