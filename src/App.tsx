@@ -12,6 +12,7 @@ import PatientAuth from "./pages/PatientAuth";
 import ProviderAuth from "./pages/ProviderAuth";
 import ResetPassword from "./pages/ResetPassword";
 import Profile from "./pages/Profile";
+import PatientDashboard from "./pages/PatientDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProviderDashboard from "./pages/ProviderDashboard";
 import Appointments from "./pages/Appointments";
@@ -37,6 +38,7 @@ const App = () => (
               <Route path="/provider-auth" element={<ProviderAuth />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/dashboard/*" element={<PatientDashboard />} />
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/provider-dashboard" element={<ProviderDashboard />} />
               <Route path="/provider-dashboard/*" element={<ProviderDashboard />} />
