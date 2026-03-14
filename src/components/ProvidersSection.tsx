@@ -51,6 +51,7 @@ const productsAndServices = [
 ];
 
 const ProvidersSection = () => {
+  const navigate = useNavigate();
   return (
     <section id="providers" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto px-4">
