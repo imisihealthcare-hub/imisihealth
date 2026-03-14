@@ -129,7 +129,7 @@ const ProvidersSection = () => {
         <div className="mb-12">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-semibold text-foreground">Healthcare Facilities</h3>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => navigate('/marketplace')}>
               View All Facilities
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
