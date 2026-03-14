@@ -50,6 +50,7 @@ const App = () => (
               <Route path="/confamhealth" element={<ConfamHealth />} />
               <Route path="/pay/:token" element={<PayConfamHealth />} />
               <Route path="/referral-leaderboard" element={<ReferralLeaderboard />} />
+              <Route path="/marketplace" element={<Marketplace />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
