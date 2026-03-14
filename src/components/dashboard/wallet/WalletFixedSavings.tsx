@@ -362,11 +362,11 @@ const WalletFixedSavings = ({ wallet, onWalletUpdate }: WalletFixedSavingsProps)
                         <h3 className="font-semibold text-foreground text-sm">
                           {saving.title}
                         </h3>
-                        {saving.status === "matured" ? (
+                        {saving.status === "withdrawn" ? (
                           <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                            Withdrawn
+                            ✅ Withdrawn
                           </Badge>
-                        ) : isMatured ? (
+                        ) : saving.status === "matured" ? (
                           <Badge className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary border-primary/20">
                             <Unlock className="w-2.5 h-2.5 mr-0.5" />
                             Matured
