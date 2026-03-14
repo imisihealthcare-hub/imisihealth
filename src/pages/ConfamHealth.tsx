@@ -196,6 +196,7 @@ async function invokeWallet(action: string, body?: Record<string, unknown>) {
 
 const ConfamHealth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { toast } = useToast();
   const [selectedPlan, setSelectedPlan] = useState<PlanId>("annual");
@@ -206,6 +207,14 @@ const ConfamHealth = () => {
   const [paying, setPaying] = useState(false);
 
   const activePlan = plans.find((p) => p.id === selectedPlan)!;
+
+  // Capture referral code from URL
+  useEffect(() => {
+    const ref = searchParams.get("ref");
+    if (ref) {
+      localStorage.setItem("confam_referral_code", ref);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (user && showPayDialog) {
