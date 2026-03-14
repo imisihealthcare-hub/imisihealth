@@ -9,6 +9,7 @@ import {
   Scissors, Activity, CheckCircle2, XCircle,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import ConfamPaymentRequest from "./ConfamPaymentRequest";
 
 const benefitCategories = [
   {
