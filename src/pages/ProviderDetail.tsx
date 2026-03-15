@@ -17,6 +17,7 @@ import { providerDirectory, mapServiceType, mapServiceLabel, getServicesList } f
 import { useProviderRatings } from "@/hooks/useProviderRatings";
 import StarRating from "@/components/marketplace/StarRating";
 import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
+import BookAppointmentModal from "@/components/BookAppointmentModal";
 import { useToast } from "@/hooks/use-toast";
 
 interface ProviderService {
@@ -71,6 +72,7 @@ const ProviderDetail = () => {
   const [services, setServices] = useState<ProviderService[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [showRateDialog, setShowRateDialog] = useState(false);
+  const [showBookingModal, setShowBookingModal] = useState(false);
   const [isDbProvider, setIsDbProvider] = useState(false);
 
   const identifier = providerId || "";
@@ -385,7 +387,13 @@ const ProviderDetail = () => {
               {/* Connect Card */}
               <Card className="border-primary/20 bg-primary/5 sticky top-24">
                 <CardContent className="p-6 space-y-4">
-                  <Button variant="hero" className="w-full" size="lg" onClick={handleConnectNow}>
+                  {isDbProvider && (
+                    <Button className="w-full" size="lg" onClick={() => setShowBookingModal(true)}>
+                      <Calendar className="w-5 h-5 mr-2" />
+                      Book Appointment
+                    </Button>
+                  )}
+                  <Button variant={isDbProvider ? "outline" : "hero"} className="w-full" size={isDbProvider ? "default" : "lg"} onClick={handleConnectNow}>
                     <MessageCircle className="w-5 h-5 mr-2" />
                     Connect Now
                   </Button>
@@ -489,6 +497,19 @@ const ProviderDetail = () => {
           providerIdentifier={identifier}
           providerName={provider.name}
           onRated={refetchRatings}
+        />
+      )}
+      {isDbProvider && provider && (
+        <BookAppointmentModal
+          isOpen={showBookingModal}
+          onClose={() => setShowBookingModal(false)}
+          provider={{
+            id: identifier.replace("db-", ""),
+            full_name: provider.name,
+            provider_type: provider.type,
+            address: provider.location,
+            phone_number: provider.phone,
+          }}
         />
       )}
     </div>
