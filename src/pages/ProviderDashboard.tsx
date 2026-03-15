@@ -481,6 +481,10 @@ const ProviderDashboard = () => {
               </div>
             )}
 
+            {activeSection === "patient records" && providerData?.verification_status === "approved" && (
+              <ProviderPatientHealth />
+            )}
+
             {activeSection === "referrals" && providerData && (
               <ProviderReferralSection providerId={providerData.id} />
             )}
