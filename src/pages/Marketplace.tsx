@@ -13,12 +13,6 @@ import {
   Clock,
   Filter,
   Navigation,
-  Building2,
-  FlaskConical,
-  Pill,
-  HeartHandshake,
-  Stethoscope,
-  Shield,
   Phone,
   ArrowRight,
   Loader2,
@@ -32,6 +26,7 @@ import {
   Map,
   Award,
 } from "lucide-react";
+import { getProviderIcon, typeColors } from "@/lib/providerIcons";
 import { lazy, Suspense } from "react";
 
 const ProviderMap = lazy(() => import("@/components/marketplace/ProviderMap"));
