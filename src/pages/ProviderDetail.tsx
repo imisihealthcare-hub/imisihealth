@@ -9,9 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
   MapPin, Clock, Phone, ArrowLeft, Star, Verified, Award,
-  MessageCircle, Building2, Stethoscope, FlaskConical, Pill,
-  HeartHandshake, Shield, DollarSign, Calendar, Loader2, User,
+  MessageCircle, DollarSign, Calendar, Loader2, User,
 } from "lucide-react";
+import { getProviderIcon, typeColors } from "@/lib/providerIcons";
 import { supabase } from "@/integrations/supabase/client";
 import { providerDirectory, mapServiceType, mapServiceLabel, getServicesList } from "@/data/providerDirectory";
 import { useProviderRatings } from "@/hooks/useProviderRatings";
