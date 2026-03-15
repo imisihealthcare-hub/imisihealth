@@ -223,8 +223,15 @@ export type Database = {
       patients: {
         Row: {
           address: string | null
+          allergies: string | null
+          blood_group: string | null
+          chronic_conditions: string | null
           created_at: string
+          date_of_birth: string | null
           full_name: string
+          gender: string | null
+          genotype: string | null
+          height_cm: number | null
           id: string
           latitude: number | null
           longitude: number | null
@@ -235,11 +242,19 @@ export type Database = {
           phone_number: string
           updated_at: string
           user_id: string
+          weight_kg: number | null
         }
         Insert: {
           address?: string | null
+          allergies?: string | null
+          blood_group?: string | null
+          chronic_conditions?: string | null
           created_at?: string
+          date_of_birth?: string | null
           full_name: string
+          gender?: string | null
+          genotype?: string | null
+          height_cm?: number | null
           id?: string
           latitude?: number | null
           longitude?: number | null
@@ -250,11 +265,19 @@ export type Database = {
           phone_number: string
           updated_at?: string
           user_id: string
+          weight_kg?: number | null
         }
         Update: {
           address?: string | null
+          allergies?: string | null
+          blood_group?: string | null
+          chronic_conditions?: string | null
           created_at?: string
+          date_of_birth?: string | null
           full_name?: string
+          gender?: string | null
+          genotype?: string | null
+          height_cm?: number | null
           id?: string
           latitude?: number | null
           longitude?: number | null
@@ -265,6 +288,7 @@ export type Database = {
           phone_number?: string
           updated_at?: string
           user_id?: string
+          weight_kg?: number | null
         }
         Relationships: []
       }
