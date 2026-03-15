@@ -484,11 +484,10 @@ const Marketplace = () => {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1 mb-2">
-                          <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
-                          <span className="text-sm font-semibold text-foreground">{provider.rating}</span>
-                          <span className="text-xs text-muted-foreground">({provider.reviews} reviews)</span>
-                        </div>
+                        <StarRating
+                          rating={getRating(provider.id).avgRating}
+                          reviewCount={getRating(provider.id).reviewCount}
+                        />
 
                         <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
                           <MapPin className="w-3 h-3 shrink-0" />
