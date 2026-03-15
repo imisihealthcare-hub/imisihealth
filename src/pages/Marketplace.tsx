@@ -114,6 +114,7 @@ interface ProviderDisplay {
   lng: number;
   phone: string;
   isFromDb?: boolean;
+  dbServices?: { service_name: string; price: number; currency: string; duration_minutes: number }[];
 }
 
 const Marketplace = () => {
