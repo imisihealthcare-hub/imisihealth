@@ -555,14 +555,31 @@ const Marketplace = () => {
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap gap-1 mb-3">
-                          {provider.services.slice(0, 3).map((s) => (
-                            <span key={s} className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{s}</span>
-                          ))}
-                          {provider.services.length > 3 && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">+{provider.services.length - 3} more</span>
-                          )}
-                        </div>
+                        {provider.dbServices && provider.dbServices.length > 0 ? (
+                          <div className="space-y-1 mb-3">
+                            {provider.dbServices.slice(0, 2).map((s) => (
+                              <div key={s.service_name} className="flex items-center justify-between text-[10px]">
+                                <span className="text-muted-foreground truncate mr-2">{s.service_name}</span>
+                                <span className="font-medium text-foreground whitespace-nowrap">
+                                  {s.price ? `₦${Number(s.price).toLocaleString()}` : "Free"}
+                                  {s.duration_minutes ? ` · ${s.duration_minutes}min` : ""}
+                                </span>
+                              </div>
+                            ))}
+                            {provider.dbServices.length > 2 && (
+                              <span className="text-[10px] text-primary font-medium">+{provider.dbServices.length - 2} more services</span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-1 mb-3">
+                            {provider.services.slice(0, 3).map((s) => (
+                              <span key={s} className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{s}</span>
+                            ))}
+                            {provider.services.length > 3 && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">+{provider.services.length - 3} more</span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="mt-auto p-4 pt-0">
