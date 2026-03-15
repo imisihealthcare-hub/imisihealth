@@ -467,7 +467,7 @@ const BookAppointmentModal = ({
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={!date || !time || isSubmitting || !patientId || (paymentMethod === "wallet" && (!hasWallet || (walletBalance !== null && walletBalance < CONSULTATION_FEE)))}
+            disabled={!date || !time || isSubmitting || !patientId || (paymentMethod === "wallet" && (!hasWallet || (walletBalance !== null && walletBalance < consultationFee)))}
             className="flex-1"
           >
             {isSubmitting ? (
