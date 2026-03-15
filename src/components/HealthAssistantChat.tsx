@@ -99,7 +99,7 @@ function getNearbyProviders(lat: number, lng: number): NearbyProvider[] {
     "ASABA": { lat: 6.1944, lng: 6.7333 }, "JOS": { lat: 9.8965, lng: 8.8583 },
     "ILORIN": { lat: 8.4966, lng: 4.5426 }, "ABEOKUTA": { lat: 7.1607, lng: 3.3481 },
     "AKURE": { lat: 7.2526, lng: 5.2103 }, "ABA": { lat: 5.1066, lng: 7.3667 },
-    "UMUAHIA": { lat: 5.5260, lng: 7.4864 }, "UMUAHIA": { lat: 5.5260, lng: 7.4864 },
+    "UMUAHIA": { lat: 5.5260, lng: 7.4864 },
     "ONITSHA": { lat: 6.1455, lng: 6.7867 }, "NNEWI": { lat: 6.0193, lng: 6.9174 },
     "UYO": { lat: 5.0377, lng: 7.9128 }, "BAUCHI": { lat: 10.3158, lng: 9.8442 },
     "YENAGOA": { lat: 4.9267, lng: 6.2676 }, "MAKURDI": { lat: 7.7337, lng: 8.5214 },
