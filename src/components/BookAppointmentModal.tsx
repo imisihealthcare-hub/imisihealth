@@ -183,7 +183,7 @@ const BookAppointmentModal = ({
       if (paymentMethod === "wallet") {
         const payResult = await invokeWallet("pay-appointment", {
           appointmentId: insertedAppointment.id,
-          amount: CONSULTATION_FEE,
+          amount: consultationFee,
         });
 
         if (payResult?.error) {
