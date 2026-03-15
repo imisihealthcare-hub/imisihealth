@@ -72,6 +72,7 @@ const ProviderDetail = () => {
   const [services, setServices] = useState<ProviderService[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [showRateDialog, setShowRateDialog] = useState(false);
+  const [showBookingModal, setShowBookingModal] = useState(false);
   const [isDbProvider, setIsDbProvider] = useState(false);
 
   const identifier = providerId || "";
