@@ -422,7 +422,7 @@ const BookAppointmentModal = ({
           <div className="space-y-3">
             <Label>Payment Method</Label>
             <div className="bg-muted/50 rounded-lg p-3 mb-2">
-              <p className="text-sm font-medium text-foreground">Consultation Fee: ₦{CONSULTATION_FEE.toLocaleString()}</p>
+              <p className="text-sm font-medium text-foreground">Consultation Fee: ₦{consultationFee.toLocaleString()}</p>
             </div>
             <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-2">
               <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-muted/50 transition-colors">
