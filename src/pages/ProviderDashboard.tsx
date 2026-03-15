@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ProviderReferralSection from "@/components/dashboard/ProviderReferralSection";
+import ProviderPatientHealth from "@/components/dashboard/ProviderPatientHealth";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
