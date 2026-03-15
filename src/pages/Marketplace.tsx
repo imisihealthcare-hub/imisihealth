@@ -285,7 +285,7 @@ const Marketplace = () => {
     });
   };
 
-  const ProviderIcon = (type: string) => typeIcons[type] || Shield;
+  const ProviderIcon = (provider: ProviderDisplay) => getProviderIcon(provider.specialty, provider.type);
 
   return (
     <div className="min-h-screen bg-background">
