@@ -40,20 +40,7 @@ interface ReviewItem {
 
 type AvailableHours = Record<string, { enabled?: boolean; start: string; end: string }>;
 
-const typeIcons: Record<string, typeof Building2> = {
-  hospital: Building2, doctor: Stethoscope, lab: FlaskConical,
-  pharmacy: Pill, caregiver: HeartHandshake, chemist: Pill, others: Shield,
-};
-
-const typeColors: Record<string, string> = {
-  hospital: "bg-primary text-primary-foreground",
-  doctor: "bg-emerald-600 text-white",
-  lab: "bg-amber-600 text-white",
-  pharmacy: "bg-rose-600 text-white",
-  caregiver: "bg-violet-600 text-white",
-  chemist: "bg-teal-600 text-white",
-  others: "bg-muted text-foreground",
-};
+// typeIcons and typeColors imported from @/lib/providerIcons
 
 const DAY_LABELS: Record<string, string> = {
   monday: "Mon", tuesday: "Tue", wednesday: "Wed",

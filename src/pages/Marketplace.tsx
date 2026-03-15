@@ -440,7 +440,7 @@ const Marketplace = () => {
             ) : (
               <div className={viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" : "flex flex-col gap-3"}>
                 {filteredProviders.map((provider) => {
-                  const Icon = ProviderIcon(provider.type);
+                  const Icon = ProviderIcon(provider);
                   const dist = userLocation ? getDistanceKm(userLocation.lat, userLocation.lng, provider.lat, provider.lng) : null;
 
                   if (viewMode === "list") {
