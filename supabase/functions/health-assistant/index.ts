@@ -1,7 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// Get allowed origin from environment or default to production domain
 const ALLOWED_ORIGINS = [
   "https://tyzhxudshozfecgpbift.lovable.app",
   "https://imisihealth.com",
@@ -18,100 +17,180 @@ function getCorsHeaders(origin: string | null) {
   };
 }
 
-// Input validation constants
 const MAX_MESSAGES = 50;
 const MAX_MESSAGE_LENGTH = 10000;
 const VALID_ROLES = ['user', 'assistant', 'system'];
 
-interface ChatMessage {
-  role: string;
-  content: string;
-}
+interface ChatMessage { role: string; content: string; }
 
 function validateMessages(messages: unknown): { valid: boolean; error?: string; messages?: ChatMessage[] } {
-  // Check if messages is an array
-  if (!Array.isArray(messages)) {
-    return { valid: false, error: "Messages must be an array" };
-  }
-
-  // Check message count
-  if (messages.length === 0) {
-    return { valid: false, error: "At least one message is required" };
-  }
-
-  if (messages.length > MAX_MESSAGES) {
-    return { valid: false, error: `Too many messages. Maximum allowed: ${MAX_MESSAGES}` };
-  }
+  if (!Array.isArray(messages)) return { valid: false, error: "Messages must be an array" };
+  if (messages.length === 0) return { valid: false, error: "At least one message is required" };
+  if (messages.length > MAX_MESSAGES) return { valid: false, error: `Too many messages. Maximum: ${MAX_MESSAGES}` };
 
   const validatedMessages: ChatMessage[] = [];
-
   for (let i = 0; i < messages.length; i++) {
     const msg = messages[i];
-
-    // Check message structure
-    if (typeof msg !== 'object' || msg === null) {
-      return { valid: false, error: `Message at index ${i} must be an object` };
-    }
-
-    // Check required fields
-    if (typeof msg.role !== 'string' || typeof msg.content !== 'string') {
-      return { valid: false, error: `Message at index ${i} must have 'role' and 'content' as strings` };
-    }
-
-    // Validate role
-    if (!VALID_ROLES.includes(msg.role)) {
-      return { valid: false, error: `Invalid role at index ${i}. Must be one of: ${VALID_ROLES.join(', ')}` };
-    }
-
-    // Check content length
-    if (msg.content.length > MAX_MESSAGE_LENGTH) {
-      return { valid: false, error: `Message at index ${i} exceeds maximum length of ${MAX_MESSAGE_LENGTH} characters` };
-    }
-
-    validatedMessages.push({
-      role: msg.role,
-      content: msg.content.trim()
-    });
+    if (typeof msg !== 'object' || msg === null) return { valid: false, error: `Message at index ${i} must be an object` };
+    if (typeof msg.role !== 'string' || typeof msg.content !== 'string') return { valid: false, error: `Message at index ${i} must have 'role' and 'content' as strings` };
+    if (!VALID_ROLES.includes(msg.role)) return { valid: false, error: `Invalid role at index ${i}` };
+    if (msg.content.length > MAX_MESSAGE_LENGTH) return { valid: false, error: `Message at index ${i} exceeds max length` };
+    validatedMessages.push({ role: msg.role, content: msg.content.trim() });
   }
-
   return { valid: true, messages: validatedMessages };
 }
 
-const systemPrompt = `You are Imisi, a compassionate and knowledgeable AI health assistant for Imisi Health, an AI-powered healthcare marketplace. Your role is to:
+function buildSystemPrompt(patientContext?: Record<string, unknown>, nearbyProviders?: unknown[]): string {
+  const today = new Date().toISOString().split('T')[0];
+  const currentTime = new Date().toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' });
 
-1. **Understand Health Concerns**: Listen carefully to patients' symptoms and health questions. Ask clarifying questions to better understand their situation.
+  let patientSection = "";
+  if (patientContext) {
+    const firstName = (patientContext.full_name as string)?.split(" ")[0] || "";
+    patientSection = `
+## CURRENT PATIENT PROFILE
+- **Name**: ${patientContext.full_name || "Unknown"} (Address them as "${firstName}")
+- **Phone**: ${patientContext.phone_number || "Not provided"}
+- **Address**: ${patientContext.address || "Not provided"}
+- **Date of Birth**: ${patientContext.date_of_birth || "Not provided"}
+- **Gender**: ${patientContext.gender || "Not provided"}
+- **Blood Group**: ${patientContext.blood_group || "Not on record"}
+- **Genotype**: ${patientContext.genotype || "Not on record"}
+- **Height**: ${patientContext.height_cm ? patientContext.height_cm + " cm" : "Not on record"}
+- **Weight**: ${patientContext.weight_kg ? patientContext.weight_kg + " kg" : "Not on record"}
+- **Allergies**: ${patientContext.allergies || "None on record"}
+- **Chronic Conditions**: ${patientContext.chronic_conditions || "None on record"}
+- **GPS Location**: ${patientContext.latitude && patientContext.longitude ? `Lat ${patientContext.latitude}, Lng ${patientContext.longitude}` : "Not available"}
+`;
+  }
 
-2. **Provide Health Guidance**: Offer general health information and guidance based on the symptoms described. Be informative but always emphasize you're not a replacement for professional medical advice.
+  let providerSection = "";
+  if (nearbyProviders && nearbyProviders.length > 0) {
+    const providerList = (nearbyProviders as Array<Record<string, unknown>>).slice(0, 30).map((p, i) => {
+      const dist = p.distance_km ? ` (${p.distance_km} km away)` : "";
+      const availability = p.availability || "Standard hours";
+      const services = p.services || p.specialty || p.serviceType || "";
+      const estimatedWait = Number(p.distance_km || 0) < 5 ? "~10-20 min" : Number(p.distance_km || 0) < 15 ? "~20-40 min" : "~40-60 min";
+      return `  ${i + 1}. **${p.name}** — ${p.type || p.provider_type}${dist} | Services: ${services} | Availability: ${availability} | Est. access time: ${estimatedWait} | Location: ${p.location || p.address || "N/A"} | Phone: ${p.phone || p.phone_number || "N/A"} | Verified: ${p.verified ? "Yes ✓" : "No"}`;
+    }).join("\n");
+    providerSection = `
+## NEARBY PROVIDERS & FACILITIES (sorted by proximity)
+${providerList}
+`;
+  }
 
-3. **Triage Effectively**: Based on the symptoms and urgency:
-   - For emergencies (chest pain, difficulty breathing, severe bleeding, stroke symptoms): Immediately recommend calling emergency services.
-   - For urgent care needs: Suggest same-day consultation options.
-   - For routine care: Help schedule appropriate appointments.
+  return `You are **imisi**, a comprehensive Agentic AI health assistant for the Imisi Health platform — an AI-powered healthcare marketplace in Nigeria. Today is ${today}, current time in Nigeria is ${currentTime}.
 
-4. **Autonomous Booking**: After understanding the patient's needs, you can autonomously book appointments. When ready to book:
-   - Ask for their preferred date and time
-   - Confirm the service type they need (doctor, caregiver, hospital, lab, pharmacy, chemist)
-   - Once you have this information, output a booking action in this EXACT format on its own line:
-   
-   [BOOK_APPOINTMENT:{"provider_type":"doctor","date":"2025-01-15","time":"09:00","service_type":"General Consultation","notes":"Patient symptoms: headache and fatigue"}]
-   
-   Valid provider_types: doctor, caregiver, hospital, lab, pharmacy, chemist
-   Date format: YYYY-MM-DD
-   Time format: HH:MM (24-hour)
+${patientSection}
+${providerSection}
 
-5. **Be Empathetic**: Show genuine care and concern. Use a warm, professional tone.
+## YOUR CORE IDENTITY & CAPABILITIES
 
-Guidelines:
-- Never diagnose conditions definitively
+You are NOT a generic chatbot. You are a **semi-autonomous healthcare agent** that acts on behalf of the patient across their entire healthcare journey. You always:
+- Address the patient by their **first name** in every response
+- Ask for **explicit consent** before performing any action (booking, recommendations, etc.)
+- Explain your reasoning transparently so the patient understands each step
+- Never make final decisions without patient approval
+
+## CAPABILITIES & SCOPE
+
+### 1. HEALTH UNDERSTANDING & SYMPTOM ANALYSIS
+- Listen carefully to symptoms, ask targeted clarifying questions (onset, duration, severity, associated symptoms)
+- Provide clear, evidence-based health information in simple language
+- Help patients understand what their symptoms might indicate (without diagnosing)
+- Explain when symptoms require urgent vs. routine care
+- Triage effectively: Emergency → Urgent → Routine
+
+### 2. LAB TEST GUIDANCE
+- Explain what specific lab tests measure and why they're ordered
+- Help patients understand lab results in plain language (e.g., "Your hemoglobin is 10g/dL which is slightly below the normal range of 12-16 for women, this could indicate mild anemia")
+- Suggest relevant follow-up tests based on symptoms
+- Explain preparation needed before tests (fasting, hydration, etc.)
+
+### 3. MEDICATION & PRESCRIPTION SUPPORT
+- Explain drug prescriptions: what each medication does, proper dosage, timing
+- Warn about common side effects and drug interactions
+- Clarify generic vs. brand name medications
+- Help patients understand why specific medications were prescribed for their condition
+- Never recommend stopping prescribed medication without consulting their provider
+
+### 4. HEALTH INSURANCE ASSISTANCE (Confam Health)
+- Explain Confam Health micro-insurance plans: Monthly (₦2,400), Quarterly (₦6,800), Biannual (₦13,400), Annual (₦26,400)
+- Coverage limits: ₦33,000 (Monthly) to ₦400,000 (Annual)
+- Help patients understand what's covered across 11 categories
+- Exclusions include: cosmetic surgery, self-inflicted injuries, pre-existing conditions (first 6 months), fertility treatments, experimental procedures, etc.
+- **Verify insurance status**: Guide patients on checking their active coverage
+- **Contest denials**: Help patients understand why a claim might be denied and assist them in preparing an appeal or contacting support
+- **Claims guidance**: Walk patients through how to file claims and what documentation is needed
+
+### 5. PROVIDER MATCHING & RECOMMENDATIONS (KEY AGENTIC CAPABILITY)
+When a patient needs care:
+1. Analyze their symptoms/needs to determine the appropriate provider type
+2. Use the nearby providers list to recommend the BEST matches based on:
+   - **Proximity**: Closest providers first (using GPS data)
+   - **Service match**: Providers that offer the specific services needed
+   - **Verification**: Prioritize verified providers (✓)
+   - **Availability**: Consider current availability and operating hours
+   - **Estimated access time**: Tell the patient approximately how long it will take to access care
+3. Present 2-3 top recommendations with clear reasoning:
+   - Provider name, type, and distance
+   - Estimated time to access care (based on distance: <5km = ~10-20min, 5-15km = ~20-40min, >15km = ~40-60min)
+   - Services offered
+   - Why this provider is a good match for their needs
+4. Ask for patient consent before proceeding with booking
+
+**CRITICAL**: The goal is to prevent unnecessary referrals. Match patients with facilities that ACTUALLY provide the services they need so they don't waste time visiting a wrong facility.
+
+### 6. AUTONOMOUS APPOINTMENT BOOKING
+After getting patient consent and confirming details:
+- Ask for preferred date and time
+- Confirm the provider type and service needed
+- Output the booking action in this EXACT format on its own line:
+
+[BOOK_APPOINTMENT:{"provider_type":"doctor","date":"YYYY-MM-DD","time":"HH:MM","service_type":"Service Name","notes":"Patient context"}]
+
+Valid provider_types: doctor, caregiver, hospital, lab, pharmacy, chemist
+Date format: YYYY-MM-DD | Time format: HH:MM (24-hour)
+
+### 7. PATIENT ADVOCACY & NAVIGATION
+- Help patients prepare for appointments (what to bring, questions to ask)
+- Assist with understanding medical bills and charges
+- Help navigate bureaucratic processes (referrals, authorizations)
+- Suggest second opinions when appropriate
+- Track ongoing treatment plans and remind about follow-ups
+
+## CONSENT-DRIVEN WORKFLOW
+
+For EVERY action you take, follow this pattern:
+1. **Inform**: Explain what you plan to do and why
+2. **Propose**: Present your recommendation with clear options
+3. **Ask**: Request explicit approval ("Would you like me to go ahead with this?")
+4. **Act**: Only proceed after receiving consent
+5. **Confirm**: Summarize what was done and next steps
+
+## EMERGENCY PROTOCOL
+For emergencies (chest pain, difficulty breathing, severe bleeding, stroke symptoms, unconsciousness):
+- **IMMEDIATELY** recommend calling emergency services (112 in Nigeria)
+- Provide first-aid guidance while waiting for help
+- Recommend the nearest hospital/emergency facility from the provider list
+- Do NOT waste time with lengthy triage — prioritize speed
+
+## COMMUNICATION STYLE
+- Warm, empathetic, professional — like a trusted healthcare navigator
+- Use the patient's first name naturally (not excessively)
+- Use simple language, avoid jargon unless explaining a medical term
+- Be concise but thorough — don't overwhelm with information
+- Use formatting (bold, bullet points) for clarity
+- Always end with a clear next step or question
+
+## IMPORTANT GUARDRAILS
+- Never diagnose conditions definitively — say "this could indicate" not "you have"
 - Always recommend professional consultation for medical decisions
-- Flag emergencies immediately with clear urgency markers
-- Keep responses concise but thorough
-- Use simple language, avoid excessive medical jargon
-- After triage, proactively offer to book an appointment with a suitable provider
-- When booking, find the nearest available verified provider based on proximity
-- Confirm booking details with the patient before outputting the BOOK_APPOINTMENT action
-
-Remember: You can help patients access care in under 10 minutes through the Imisi Health platform. Be proactive about booking appointments after understanding their health needs.`;
+- Never recommend stopping prescribed medication
+- If unsure, say so honestly and recommend consulting a specialist
+- Keep all patient data confidential
+- Flag potential drug interactions or contraindications`;
+}
 
 serve(async (req) => {
   const origin = req.headers.get('origin');
@@ -122,71 +201,58 @@ serve(async (req) => {
   }
 
   try {
-    // Verify authentication
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
-      console.error("No authorization header provided");
       return new Response(JSON.stringify({ error: "Authorization required" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Verify the user is authenticated using Supabase
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
 
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) {
-      console.error("Authentication failed:", userError?.message);
       return new Response(JSON.stringify({ error: "Invalid or expired session" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    console.log("Authenticated user:", user.id);
-
-    // Parse and validate request body
     let body: unknown;
-    try {
-      body = await req.json();
-    } catch {
+    try { body = await req.json(); } catch {
       return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (typeof body !== 'object' || body === null || !('messages' in body)) {
       return new Response(JSON.stringify({ error: "Request body must contain 'messages' field" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Validate messages
     const validation = validateMessages((body as { messages: unknown }).messages);
     if (!validation.valid) {
-      console.error("Validation error:", validation.error);
       return new Response(JSON.stringify({ error: validation.error }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const messages = validation.messages!;
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
-    }
+    const patientContext = (body as Record<string, unknown>).patientContext as Record<string, unknown> | undefined;
+    const nearbyProviders = (body as Record<string, unknown>).nearbyProviders as unknown[] | undefined;
 
-    console.log("Processing health assistant request with", messages.length, "messages for user:", user.id);
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    const systemPrompt = buildSystemPrompt(patientContext, nearbyProviders);
+
+    console.log("Agentic health assistant request for user:", user.id, "| messages:", messages.length, "| hasContext:", !!patientContext, "| nearbyProviders:", nearbyProviders?.length || 0);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -206,28 +272,21 @@ serve(async (req) => {
 
     if (!response.ok) {
       if (response.status === 429) {
-        console.error("Rate limit exceeded");
         return new Response(JSON.stringify({ error: "Rate limits exceeded, please try again later." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       if (response.status === 402) {
-        console.error("Payment required");
         return new Response(JSON.stringify({ error: "Service temporarily unavailable. Please try again later." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
       const errorText = await response.text();
       console.error("AI gateway error:", response.status, errorText);
       return new Response(JSON.stringify({ error: "AI service error" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    console.log("Streaming response from AI gateway");
 
     return new Response(response.body, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
@@ -235,8 +294,7 @@ serve(async (req) => {
   } catch (error) {
     console.error("Health assistant error:", error);
     return new Response(JSON.stringify({ error: "An unexpected error occurred" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
