@@ -9,7 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin, CreditCard, ExternalLink, Eye, EyeOff } from "lucide-react";
+import {
+  ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin,
+  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2,
+} from "lucide-react";
 
 interface Provider {
   id: string;
@@ -26,6 +29,15 @@ interface Provider {
   updated_at: string;
 }
 
+interface AuditLogEntry {
+  id: string;
+  patient_id: string;
+  provider_id: string;
+  provider_name: string;
+  changes: Record<string, { old: unknown; new: unknown }>;
+  created_at: string;
+}
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, isLoading: authLoading } = useAuth();
@@ -38,7 +50,9 @@ const AdminDashboard = () => {
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [revealedNins, setRevealedNins] = useState<Set<string>>(new Set());
-
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [isLoadingAudit, setIsLoadingAudit] = useState(false);
+  const [activeTab, setActiveTab] = useState("pending");
   const maskNin = (nin: string) => {
     if (nin.length <= 4) return nin;
     return '*'.repeat(nin.length - 4) + nin.slice(-4);
@@ -109,6 +123,25 @@ const AdminDashboard = () => {
       fetchProviders();
     }
   }, [isAdmin]);
+
+  useEffect(() => {
+    const fetchAuditLogs = async () => {
+      if (!isAdmin || activeTab !== "audit") return;
+      setIsLoadingAudit(true);
+      const { data, error } = await supabase
+        .from("health_data_audit_log")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) {
+        console.error("Error fetching audit logs:", error);
+      } else {
+        setAuditLogs((data as AuditLogEntry[]) || []);
+      }
+      setIsLoadingAudit(false);
+    };
+    fetchAuditLogs();
+  }, [isAdmin, activeTab]);
 
   const handleStatusChange = async () => {
     if (!selectedProvider || !actionType) return;
@@ -228,12 +261,13 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        <Tabs defaultValue="pending" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-6">
+        <Tabs defaultValue="pending" className="w-full" onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-5 mb-6">
             <TabsTrigger value="all">All ({providers.length})</TabsTrigger>
             <TabsTrigger value="pending">Pending ({filterProviders("pending").length})</TabsTrigger>
             <TabsTrigger value="approved">Approved ({filterProviders("approved").length})</TabsTrigger>
             <TabsTrigger value="rejected">Rejected ({filterProviders("rejected").length})</TabsTrigger>
+            <TabsTrigger value="audit" className="gap-1"><ScrollText className="w-3 h-3" /> Audit Log</TabsTrigger>
           </TabsList>
 
           {["all", "pending", "approved", "rejected"].map((tab) => (
@@ -345,6 +379,64 @@ const AdminDashboard = () => {
               )}
             </TabsContent>
           ))}
+
+          {/* Audit Log Tab */}
+          <TabsContent value="audit">
+            {isLoadingAudit ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : auditLogs.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <ScrollText className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-muted-foreground">No health data changes have been recorded yet.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-3">
+                {auditLogs.map((log) => (
+                  <Card key={log.id}>
+                    <CardContent className="p-4">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Badge variant="outline" className="text-xs font-mono">{log.provider_name}</Badge>
+                            <span className="text-xs text-muted-foreground">updated patient health record</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Patient ID: <span className="font-mono">{log.patient_id.slice(0, 8)}…</span>
+                          </p>
+                        </div>
+                        <p className="text-xs text-muted-foreground whitespace-nowrap">
+                          {new Date(log.created_at).toLocaleString("en-NG", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}
+                        </p>
+                      </div>
+
+                      {/* Changes detail */}
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {Object.entries(log.changes).map(([field, change]) => (
+                          <div key={field} className="flex items-start gap-2 p-2 rounded bg-muted/50 text-xs">
+                            <span className="font-medium text-foreground capitalize whitespace-nowrap">
+                              {field.replace(/_/g, " ")}:
+                            </span>
+                            <span className="text-muted-foreground">
+                              <span className="line-through">{String(change.old ?? "—")}</span>
+                              {" → "}
+                              <span className="text-foreground font-medium">{String(change.new ?? "—")}</span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
       </div>
 
