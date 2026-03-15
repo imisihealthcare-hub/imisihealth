@@ -152,7 +152,7 @@ const Marketplace = () => {
               specialty: `Verified ${typeLabel}`,
               location: p.address,
               state: extractState(p.address),
-              rating: 4.5,
+              rating: 0,
               reviews: 0,
               availability: "Available",
               isAvailableNow: true,
