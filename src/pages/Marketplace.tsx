@@ -139,14 +139,48 @@ const Marketplace = () => {
       try {
         const { data, error } = await supabase
           .from("providers")
-          .select("id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status")
+          .select("id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status, available_hours")
           .eq("verification_status", "approved");
 
         if (error) throw error;
 
+        // Fetch all active services for display
+        const { data: allServices } = await supabase
+          .from("provider_services")
+          .select("provider_id, service_name, price, currency, duration_minutes")
+          .eq("is_active", true);
+
+        const servicesByProvider = new Map<string, typeof allServices>();
+        allServices?.forEach((s) => {
+          const list = servicesByProvider.get(s.provider_id) || [];
+          list.push(s);
+          servicesByProvider.set(s.provider_id, list);
+        });
+
         if (data && data.length > 0) {
           const mapped: ProviderDisplay[] = data.map((p) => {
             const typeLabel = p.provider_type.charAt(0).toUpperCase() + p.provider_type.slice(1);
+            const providerServices = servicesByProvider.get(p.id) || [];
+            const hours = p.available_hours as Record<string, any> | null;
+            const now = new Date();
+            const dayName = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][now.getDay()];
+            let isAvailable = true;
+            let availText = "Available";
+            if (hours && hours[dayName]) {
+              if (hours[dayName].enabled === false) {
+                isAvailable = false;
+                availText = "Closed Today";
+              } else {
+                const currentTime = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+                if (currentTime < hours[dayName].start || currentTime > hours[dayName].end) {
+                  isAvailable = false;
+                  availText = `Open ${hours[dayName].start} - ${hours[dayName].end}`;
+                } else {
+                  availText = `Open until ${hours[dayName].end}`;
+                }
+              }
+            }
+
             return {
               id: `db-${p.id}`,
               name: p.full_name,
@@ -156,14 +190,17 @@ const Marketplace = () => {
               state: extractState(p.address),
               rating: 0,
               reviews: 0,
-              availability: "Available",
-              isAvailableNow: true,
-              services: getDefaultServices(p.provider_type),
+              availability: availText,
+              isAvailableNow: isAvailable,
+              services: providerServices.length > 0
+                ? providerServices.map((s) => s.service_name)
+                : getDefaultServices(p.provider_type),
               verified: true,
               lat: Number(p.latitude) || 6.5244,
               lng: Number(p.longitude) || 3.3792,
               phone: p.phone_number,
               isFromDb: true,
+              dbServices: providerServices.length > 0 ? providerServices : undefined,
             };
           });
           setDbProviders(mapped);
