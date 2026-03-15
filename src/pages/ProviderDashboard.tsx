@@ -374,49 +374,49 @@ const ProviderDashboard = () => {
                 )}
 
                 {/* Quick Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                   <Card>
                     <CardHeader className="pb-2">
-                      <CardDescription>Account Status</CardDescription>
-                      <CardTitle className="text-2xl flex items-center gap-2">
+                      <CardDescription>Status</CardDescription>
+                      <CardTitle className="text-xl flex items-center gap-2">
                         {providerData.verification_status === "approved" ? (
-                          <>
-                            <CheckCircle className="w-5 h-5 text-green-500" />
-                            Active
-                          </>
+                          <><CheckCircle className="w-4 h-4 text-green-500" />Active</>
                         ) : providerData.verification_status === "rejected" ? (
-                          <>
-                            <XCircle className="w-5 h-5 text-red-500" />
-                            Inactive
-                          </>
+                          <><XCircle className="w-4 h-4 text-red-500" />Inactive</>
                         ) : (
-                          <>
-                            <Clock className="w-5 h-5 text-yellow-500" />
-                            Pending
-                          </>
+                          <><Clock className="w-4 h-4 text-yellow-500" />Pending</>
                         )}
                       </CardTitle>
                     </CardHeader>
                   </Card>
-
                   <Card>
                     <CardHeader className="pb-2">
-                      <CardDescription>Provider Type</CardDescription>
-                      <CardTitle className="text-2xl">
-                        {formatProviderType(providerData.provider_type)}
-                      </CardTitle>
+                      <CardDescription>Type</CardDescription>
+                      <CardTitle className="text-xl">{formatProviderType(providerData.provider_type)}</CardTitle>
                     </CardHeader>
                   </Card>
-
-                  <Card>
+                  <Card className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setActiveSection("appointments")}>
                     <CardHeader className="pb-2">
-                      <CardDescription>Member Since</CardDescription>
-                      <CardTitle className="text-2xl">
-                        {new Date(providerData.created_at).toLocaleDateString("en-US", {
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </CardTitle>
+                      <CardDescription>Pending Requests</CardDescription>
+                      <CardTitle className="text-2xl text-yellow-600">{appointmentCounts.pending}</CardTitle>
+                    </CardHeader>
+                  </Card>
+                  <Card className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setActiveSection("appointments")}>
+                    <CardHeader className="pb-2">
+                      <CardDescription>Upcoming</CardDescription>
+                      <CardTitle className="text-2xl text-green-600">{appointmentCounts.confirmed}</CardTitle>
+                    </CardHeader>
+                  </Card>
+                  <Card className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setActiveSection("appointments")}>
+                    <CardHeader className="pb-2">
+                      <CardDescription>Completed</CardDescription>
+                      <CardTitle className="text-2xl">{appointmentCounts.completed}</CardTitle>
+                    </CardHeader>
+                  </Card>
+                  <Card className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setActiveSection("services")}>
+                    <CardHeader className="pb-2">
+                      <CardDescription>Services</CardDescription>
+                      <CardTitle className="text-2xl">{serviceCount}</CardTitle>
                     </CardHeader>
                   </Card>
                 </div>
