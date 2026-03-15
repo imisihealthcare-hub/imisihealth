@@ -39,6 +39,15 @@ interface Provider {
   distance_km?: number;
 }
 
+interface ProviderServiceItem {
+  id: string;
+  service_name: string;
+  description: string | null;
+  price: number | null;
+  currency: string;
+  duration_minutes: number | null;
+}
+
 interface BookAppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -78,11 +87,14 @@ const BookAppointmentModal = ({
   const [paymentMethod, setPaymentMethod] = useState<string>("pay_later");
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [hasWallet, setHasWallet] = useState(false);
+  const [providerServices, setProviderServices] = useState<ProviderServiceItem[]>([]);
+  const [selectedProviderService, setSelectedProviderService] = useState<ProviderServiceItem | null>(null);
   
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const CONSULTATION_FEE = 5000; // ₦5,000 default fee
+  const DEFAULT_FEE = 5000;
+  const consultationFee = selectedProviderService?.price ?? DEFAULT_FEE;
 
   const invokeWallet = async (action: string, body?: any) => {
     const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
@@ -127,6 +139,21 @@ const BookAppointmentModal = ({
     fetchData();
   }, [user]);
 
+  // Fetch provider services
+  useEffect(() => {
+    const fetchServices = async () => {
+      if (!provider?.id) return;
+      const { data } = await supabase
+        .from("provider_services")
+        .select("id, service_name, description, price, currency, duration_minutes")
+        .eq("provider_id", provider.id)
+        .eq("is_active", true)
+        .order("price", { ascending: true });
+      setProviderServices((data || []) as ProviderServiceItem[]);
+    };
+    if (isOpen) fetchServices();
+  }, [provider?.id, isOpen]);
+
   const handleSubmit = async () => {
     if (!date || !time || !provider || !patientId) {
       toast({
@@ -145,7 +172,7 @@ const BookAppointmentModal = ({
         provider_id: provider.id,
         appointment_date: format(date, "yyyy-MM-dd"),
         appointment_time: time,
-        service_type: serviceType || "consultation",
+        service_type: selectedProviderService?.service_name || serviceType || "consultation",
         patient_notes: notes || null,
         status: "pending",
       }).select("id").single();
@@ -156,7 +183,7 @@ const BookAppointmentModal = ({
       if (paymentMethod === "wallet") {
         const payResult = await invokeWallet("pay-appointment", {
           appointmentId: insertedAppointment.id,
-          amount: CONSULTATION_FEE,
+          amount: consultationFee,
         });
 
         if (payResult?.error) {
@@ -186,7 +213,7 @@ const BookAppointmentModal = ({
         toast({
           title: paymentMethod === "wallet" ? "Appointment Booked & Paid" : "Appointment Requested",
           description: paymentMethod === "wallet"
-            ? `₦${CONSULTATION_FEE.toLocaleString()} paid from your wallet. Appointment with ${provider.full_name} confirmed.`
+            ? `₦${consultationFee.toLocaleString()} paid from your wallet. Appointment with ${provider.full_name} confirmed.`
             : `Your appointment with ${provider.full_name} has been requested.`,
         });
         onSuccess?.();
@@ -208,6 +235,7 @@ const BookAppointmentModal = ({
     setDate(undefined);
     setTime(undefined);
     setServiceType(undefined);
+    setSelectedProviderService(null);
     setNotes("");
     setPaymentMethod("pay_later");
     setIsSuccess(false);
@@ -329,18 +357,54 @@ const BookAppointmentModal = ({
           {/* Service Type */}
           <div className="space-y-2">
             <Label>Service Type</Label>
-            <Select value={serviceType} onValueChange={setServiceType}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select service type" />
-              </SelectTrigger>
-              <SelectContent>
-                {serviceTypes.map((type) => (
-                  <SelectItem key={type.value} value={type.value}>
-                    {type.label}
-                  </SelectItem>
+            {providerServices.length > 0 ? (
+              <div className="space-y-2">
+                {providerServices.map((svc) => (
+                  <div
+                    key={svc.id}
+                    onClick={() => {
+                      setSelectedProviderService(svc);
+                      setServiceType(svc.service_name);
+                    }}
+                    className={cn(
+                      "flex items-start justify-between p-3 rounded-lg border cursor-pointer transition-colors",
+                      selectedProviderService?.id === svc.id
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:bg-muted/50"
+                    )}
+                  >
+                    <div className="flex-1 min-w-0 mr-3">
+                      <h4 className="text-sm font-medium text-foreground">{svc.service_name}</h4>
+                      {svc.description && (
+                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{svc.description}</p>
+                      )}
+                      {svc.duration_minutes && (
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                          <Clock className="w-3 h-3" />
+                          {svc.duration_minutes} min
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-sm font-semibold text-foreground whitespace-nowrap">
+                      {svc.price ? `₦${svc.price.toLocaleString()}` : "Free"}
+                    </span>
+                  </div>
                 ))}
-              </SelectContent>
-            </Select>
+              </div>
+            ) : (
+              <Select value={serviceType} onValueChange={setServiceType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select service type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {serviceTypes.map((type) => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
           {/* Notes */}
@@ -358,11 +422,11 @@ const BookAppointmentModal = ({
           <div className="space-y-3">
             <Label>Payment Method</Label>
             <div className="bg-muted/50 rounded-lg p-3 mb-2">
-              <p className="text-sm font-medium text-foreground">Consultation Fee: ₦{CONSULTATION_FEE.toLocaleString()}</p>
+              <p className="text-sm font-medium text-foreground">Consultation Fee: ₦{consultationFee.toLocaleString()}</p>
             </div>
             <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-2">
               <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-muted/50 transition-colors">
-                <RadioGroupItem value="wallet" id="wallet" disabled={!hasWallet || (walletBalance !== null && walletBalance < CONSULTATION_FEE)} />
+                <RadioGroupItem value="wallet" id="wallet" disabled={!hasWallet || (walletBalance !== null && walletBalance < consultationFee)} />
                 <label htmlFor="wallet" className="flex-1 cursor-pointer">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -372,7 +436,7 @@ const BookAppointmentModal = ({
                     {hasWallet && walletBalance !== null && (
                       <span className={cn(
                         "text-xs font-medium",
-                        walletBalance >= CONSULTATION_FEE ? "text-primary" : "text-destructive"
+                        walletBalance >= consultationFee ? "text-primary" : "text-destructive"
                       )}>
                         Bal: ₦{walletBalance.toLocaleString()}
                       </span>
@@ -381,7 +445,7 @@ const BookAppointmentModal = ({
                   {!hasWallet && (
                     <p className="text-xs text-muted-foreground mt-1">No wallet found. Create one in the Wallet page.</p>
                   )}
-                  {hasWallet && walletBalance !== null && walletBalance < CONSULTATION_FEE && (
+                  {hasWallet && walletBalance !== null && walletBalance < consultationFee && (
                     <p className="text-xs text-destructive mt-1">Insufficient balance. Please fund your wallet.</p>
                   )}
                 </label>
@@ -403,7 +467,7 @@ const BookAppointmentModal = ({
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={!date || !time || isSubmitting || !patientId || (paymentMethod === "wallet" && (!hasWallet || (walletBalance !== null && walletBalance < CONSULTATION_FEE)))}
+            disabled={!date || !time || isSubmitting || !patientId || (paymentMethod === "wallet" && (!hasWallet || (walletBalance !== null && walletBalance < consultationFee)))}
             className="flex-1"
           >
             {isSubmitting ? (
@@ -412,7 +476,7 @@ const BookAppointmentModal = ({
                 {paymentMethod === "wallet" ? "Processing Payment..." : "Booking..."}
               </>
             ) : paymentMethod === "wallet" ? (
-              `Pay ₦${CONSULTATION_FEE.toLocaleString()} & Book`
+              `Pay ₦${consultationFee.toLocaleString()} & Book`
             ) : (
               "Confirm Booking"
             )}
