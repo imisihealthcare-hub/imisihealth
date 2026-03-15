@@ -93,7 +93,7 @@ const BookAppointmentModal = ({
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const CONSULTATION_FEE = 5000; // ₦5,000 default fee
+  const consultationFee = selectedProviderService?.price ?? CONSULTATION_FEE;
 
   const invokeWallet = async (action: string, body?: any) => {
     const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
