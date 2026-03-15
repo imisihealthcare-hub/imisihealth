@@ -235,6 +235,7 @@ const BookAppointmentModal = ({
     setDate(undefined);
     setTime(undefined);
     setServiceType(undefined);
+    setSelectedProviderService(null);
     setNotes("");
     setPaymentMethod("pay_later");
     setIsSuccess(false);
