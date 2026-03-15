@@ -152,6 +152,31 @@ const ProviderDashboard = () => {
     fetchProviderData();
   }, [user, navigate, toast]);
 
+  // Fetch dashboard stats
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!providerData) return;
+      const { data: appts } = await supabase
+        .from("appointments")
+        .select("status")
+        .eq("provider_id", providerData.id);
+      if (appts) {
+        setAppointmentCounts({
+          pending: appts.filter(a => a.status === "pending").length,
+          confirmed: appts.filter(a => a.status === "confirmed").length,
+          completed: appts.filter(a => a.status === "completed").length,
+          total: appts.length,
+        });
+      }
+      const { count } = await supabase
+        .from("provider_services" as any)
+        .select("id", { count: "exact", head: true })
+        .eq("provider_id", providerData.id);
+      setServiceCount(count || 0);
+    };
+    fetchStats();
+  }, [providerData]);
+
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
