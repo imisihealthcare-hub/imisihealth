@@ -556,6 +556,15 @@ const Marketplace = () => {
       </main>
       <Footer />
       <DashboardFAB />
+      {rateProvider && (
+        <RateProviderDialog
+          open={!!rateProvider}
+          onOpenChange={(open) => !open && setRateProvider(null)}
+          providerIdentifier={rateProvider.id}
+          providerName={rateProvider.name}
+          onRated={refetchRatings}
+        />
+      )}
     </div>
   );
 };
