@@ -220,6 +220,33 @@ export type Database = {
         }
         Relationships: []
       }
+      health_data_audit_log: {
+        Row: {
+          changes: Json
+          created_at: string
+          id: string
+          patient_id: string
+          provider_id: string
+          provider_name: string
+        }
+        Insert: {
+          changes?: Json
+          created_at?: string
+          id?: string
+          patient_id: string
+          provider_id: string
+          provider_name: string
+        }
+        Update: {
+          changes?: Json
+          created_at?: string
+          id?: string
+          patient_id?: string
+          provider_id?: string
+          provider_name?: string
+        }
+        Relationships: []
+      }
       patients: {
         Row: {
           address: string | null
