@@ -192,9 +192,17 @@ const ProvidersSection = () => {
                       className="w-16 h-16 rounded-xl object-cover shadow-soft"
                     />
                     <div className="flex-1">
-                      <h3 className="font-semibold text-foreground text-lg group-hover:text-primary transition-colors">
-                        {provider.name}
-                      </h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-foreground text-lg group-hover:text-primary transition-colors">
+                          {provider.name}
+                        </h3>
+                        {provider.rating > 4.0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[10px] font-semibold">
+                            <Award className="w-3 h-3" />
+                            Top Rated
+                          </span>
+                        )}
+                      </div>
                       <p className="text-muted-foreground text-sm">
                         {provider.specialty}
                       </p>
