@@ -461,7 +461,7 @@ const ProviderDashboard = () => {
                   </CardContent>
                 </Card>
 
-                {/* Coming Soon - Services */}
+                {/* Services Summary on Dashboard */}
                 {providerData.verification_status === "approved" && (
                   <Card>
                     <CardHeader>
@@ -471,18 +471,22 @@ const ProviderDashboard = () => {
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <div className="flex flex-col items-center justify-center py-12 text-center">
-                        <AlertCircle className="w-12 h-12 text-muted-foreground mb-4" />
-                        <h3 className="font-semibold text-lg mb-2">Coming Soon</h3>
-                        <p className="text-muted-foreground max-w-md">
-                          Service management features are being developed. You'll soon be able to
-                          list your services, set availability, and manage appointments.
-                        </p>
-                      </div>
+                      <Button variant="outline" onClick={() => setActiveSection("services")}>
+                        <Briefcase className="w-4 h-4 mr-2" />
+                        Manage Services
+                      </Button>
                     </CardContent>
                   </Card>
                 )}
               </div>
+            )}
+
+            {activeSection === "appointments" && providerData && (
+              <ProviderAppointments providerId={providerData.id} />
+            )}
+
+            {activeSection === "services" && providerData?.verification_status === "approved" && (
+              <ProviderServices providerId={providerData.id} />
             )}
 
             {activeSection === "patient records" && providerData?.verification_status === "approved" && (
