@@ -124,6 +124,25 @@ const AdminDashboard = () => {
     }
   }, [isAdmin]);
 
+  useEffect(() => {
+    const fetchAuditLogs = async () => {
+      if (!isAdmin || activeTab !== "audit") return;
+      setIsLoadingAudit(true);
+      const { data, error } = await supabase
+        .from("health_data_audit_log")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) {
+        console.error("Error fetching audit logs:", error);
+      } else {
+        setAuditLogs((data as AuditLogEntry[]) || []);
+      }
+      setIsLoadingAudit(false);
+    };
+    fetchAuditLogs();
+  }, [isAdmin, activeTab]);
+
   const handleStatusChange = async () => {
     if (!selectedProvider || !actionType) return;
 
