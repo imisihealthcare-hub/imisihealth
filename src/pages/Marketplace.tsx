@@ -30,6 +30,7 @@ import {
   List,
   MessageCircle,
   Map,
+  Award,
 } from "lucide-react";
 import { lazy, Suspense } from "react";
 
