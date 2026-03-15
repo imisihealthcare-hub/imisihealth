@@ -318,7 +318,6 @@ const DashboardProfile = () => {
         <Card>
           <CardContent className="pt-6 space-y-6">
             {renderPersonalFields()}
-            {renderHealthFields()}
             {renderNokFields()}
             <Button onClick={handleCreate} disabled={isSaving} className="mt-2">
               {isSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</> : "Create Health Profile"}
