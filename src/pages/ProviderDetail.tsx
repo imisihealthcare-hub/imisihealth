@@ -499,6 +499,19 @@ const ProviderDetail = () => {
           onRated={refetchRatings}
         />
       )}
+      {isDbProvider && provider && (
+        <BookAppointmentModal
+          isOpen={showBookingModal}
+          onClose={() => setShowBookingModal(false)}
+          provider={{
+            id: identifier.replace("db-", ""),
+            full_name: provider.name,
+            provider_type: provider.type,
+            address: provider.location,
+            phone_number: provider.phone,
+          }}
+        />
+      )}
     </div>
   );
 };
