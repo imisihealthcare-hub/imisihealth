@@ -130,6 +130,13 @@ Deno.serve(async (req) => {
         });
       }
 
+      // Fetch current patient data for change comparison
+      const { data: currentPatient } = await adminClient
+        .from("patients")
+        .select("blood_group, genotype, allergies, chronic_conditions, height_cm, weight_kg")
+        .eq("id", patient_id)
+        .single();
+
       const { error: updateError } = await adminClient
         .from("patients")
         .update(healthUpdates)
@@ -139,6 +146,25 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: updateError.message }), {
           status: 500,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Build changes object showing old → new values
+      const changes: Record<string, { old: unknown; new: unknown }> = {};
+      for (const [key, newVal] of Object.entries(healthUpdates)) {
+        const oldVal = currentPatient?.[key] ?? null;
+        if (oldVal !== newVal) {
+          changes[key] = { old: oldVal, new: newVal };
+        }
+      }
+
+      // Insert audit log entry
+      if (Object.keys(changes).length > 0) {
+        await adminClient.from("health_data_audit_log").insert({
+          patient_id,
+          provider_id: provider.id,
+          provider_name: provider.full_name,
+          changes,
         });
       }
 
