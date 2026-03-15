@@ -17,7 +17,7 @@ import {
 import {
   User, Loader2, Pencil, X, MapPin, Phone, Users, Mail,
   Heart, Droplets, Dna, AlertTriangle, Activity, Ruler,
-  Weight, Calendar, UserCircle, Save, FileHeart,
+  Weight, Calendar, UserCircle, Save, FileHeart, Shield,
 } from "lucide-react";
 
 type PatientData = {
