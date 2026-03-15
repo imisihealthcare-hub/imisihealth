@@ -31,6 +31,7 @@ import {
   Calendar,
   ArrowRightLeft,
   FileHeart,
+  Briefcase,
 } from "lucide-react";
 import {
   Sidebar,
