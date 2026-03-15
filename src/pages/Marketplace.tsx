@@ -452,6 +452,9 @@ const Marketplace = () => {
                           <span className={`text-xs font-medium px-2 py-1 rounded-full ${provider.isAvailableNow ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-muted text-muted-foreground"}`}>
                             {provider.availability}
                           </span>
+                          <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setRateProvider(provider)}>
+                            <Star className="w-3 h-3 mr-1" /> Rate
+                          </Button>
                           <Button size="sm" variant="hero" className="rounded-lg" onClick={() => handleConnectNow(provider)}>
                             <MessageCircle className="w-3 h-3 mr-1" />
                             Connect
