@@ -357,18 +357,54 @@ const BookAppointmentModal = ({
           {/* Service Type */}
           <div className="space-y-2">
             <Label>Service Type</Label>
-            <Select value={serviceType} onValueChange={setServiceType}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select service type" />
-              </SelectTrigger>
-              <SelectContent>
-                {serviceTypes.map((type) => (
-                  <SelectItem key={type.value} value={type.value}>
-                    {type.label}
-                  </SelectItem>
+            {providerServices.length > 0 ? (
+              <div className="space-y-2">
+                {providerServices.map((svc) => (
+                  <div
+                    key={svc.id}
+                    onClick={() => {
+                      setSelectedProviderService(svc);
+                      setServiceType(svc.service_name);
+                    }}
+                    className={cn(
+                      "flex items-start justify-between p-3 rounded-lg border cursor-pointer transition-colors",
+                      selectedProviderService?.id === svc.id
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:bg-muted/50"
+                    )}
+                  >
+                    <div className="flex-1 min-w-0 mr-3">
+                      <h4 className="text-sm font-medium text-foreground">{svc.service_name}</h4>
+                      {svc.description && (
+                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{svc.description}</p>
+                      )}
+                      {svc.duration_minutes && (
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                          <Clock className="w-3 h-3" />
+                          {svc.duration_minutes} min
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-sm font-semibold text-foreground whitespace-nowrap">
+                      {svc.price ? `₦${svc.price.toLocaleString()}` : "Free"}
+                    </span>
+                  </div>
                 ))}
-              </SelectContent>
-            </Select>
+              </div>
+            ) : (
+              <Select value={serviceType} onValueChange={setServiceType}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select service type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {serviceTypes.map((type) => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
           {/* Notes */}
