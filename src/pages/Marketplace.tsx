@@ -77,20 +77,7 @@ function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-const typeIcons: Record<string, typeof Building2> = {
-  hospital: Building2, doctor: Stethoscope, lab: FlaskConical,
-  pharmacy: Pill, caregiver: HeartHandshake, chemist: Pill, others: Shield,
-};
-
-const typeColors: Record<string, string> = {
-  hospital: "bg-primary text-primary-foreground",
-  doctor: "bg-emerald-600 text-white",
-  lab: "bg-amber-600 text-white",
-  pharmacy: "bg-rose-600 text-white",
-  caregiver: "bg-violet-600 text-white",
-  chemist: "bg-teal-600 text-white",
-  others: "bg-muted text-foreground",
-};
+// typeIcons and typeColors imported from @/lib/providerIcons
 
 interface ProviderDisplay {
   id: string;
