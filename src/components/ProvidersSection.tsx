@@ -7,8 +7,8 @@ const providers = [
     name: "Dr. Adaeze Okoro",
     specialty: "General Physician",
     location: "Lagos, Nigeria",
-    rating: 4.9,
-    reviews: 234,
+    rating: 0,
+    reviews: 0,
     availability: "Available Now",
     isAvailableNow: true,
     image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop&crop=face",
@@ -17,8 +17,8 @@ const providers = [
     name: "Dr. Chukwuemeka Eze",
     specialty: "Cardiologist",
     location: "Abuja, Nigeria",
-    rating: 4.8,
-    reviews: 189,
+    rating: 0,
+    reviews: 0,
     availability: "Next Available: Tomorrow",
     isAvailableNow: false,
     image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&h=300&fit=crop&crop=face",
@@ -27,8 +27,8 @@ const providers = [
     name: "Dr. Folake Adeyemi",
     specialty: "Dermatologist",
     location: "Port Harcourt, Nigeria",
-    rating: 4.9,
-    reviews: 312,
+    rating: 0,
+    reviews: 0,
     availability: "Available Now",
     isAvailableNow: true,
     image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=300&h=300&fit=crop&crop=face",
@@ -97,9 +97,9 @@ const ProvidersSection = () => {
                       {provider.specialty}
                     </p>
                     <div className="flex items-center gap-1 mt-1">
-                      <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                      <span className="font-medium text-foreground text-sm">{provider.rating}</span>
-                      <span className="text-muted-foreground text-sm">({provider.reviews})</span>
+                      <Star className={`w-4 h-4 ${provider.rating > 0 ? 'text-yellow-500 fill-yellow-500' : 'text-muted-foreground/30'}`} />
+                      <span className="font-medium text-foreground text-sm">{provider.rating > 0 ? provider.rating : '0.0'}</span>
+                      <span className="text-muted-foreground text-sm">({provider.reviews} reviews)</span>
                     </div>
                   </div>
                 </div>

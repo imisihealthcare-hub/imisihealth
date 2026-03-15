@@ -44,6 +44,9 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { providerDirectory, mapServiceType, mapServiceLabel, getServicesList } from "@/data/providerDirectory";
+import { useProviderRatings } from "@/hooks/useProviderRatings";
+import StarRating from "@/components/marketplace/StarRating";
+import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
 
 // Convert PDF directory providers to display format
 const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
@@ -125,6 +128,8 @@ const Marketplace = () => {
   const [viewMode, setViewMode] = useState<"grid" | "list" | "map">("grid");
   const [dbProviders, setDbProviders] = useState<ProviderDisplay[]>([]);
   const [loadingDb, setLoadingDb] = useState(true);
+  const { getRating, refetch: refetchRatings } = useProviderRatings();
+  const [rateProvider, setRateProvider] = useState<ProviderDisplay | null>(null);
 
   // Fetch verified providers from database
   useEffect(() => {
@@ -147,7 +152,7 @@ const Marketplace = () => {
               specialty: `Verified ${typeLabel}`,
               location: p.address,
               state: extractState(p.address),
-              rating: 4.5,
+              rating: 0,
               reviews: 0,
               availability: "Available",
               isAvailableNow: true,
@@ -239,12 +244,12 @@ const Marketplace = () => {
           getDistanceKm(userLocation.lat, userLocation.lng, b.lat, b.lng)
       );
     } else if (sortBy === "rating") {
-      results = [...results].sort((a, b) => b.rating - a.rating);
+      results = [...results].sort((a, b) => getRating(b.id).avgRating - getRating(a.id).avgRating);
     } else if (sortBy === "reviews") {
-      results = [...results].sort((a, b) => b.reviews - a.reviews);
+      results = [...results].sort((a, b) => getRating(b.id).reviewCount - getRating(a.id).reviewCount);
     }
     return results;
-  }, [searchQuery, selectedType, selectedState, sortBy, userLocation, allProviders]);
+  }, [searchQuery, selectedType, selectedState, sortBy, userLocation, allProviders, getRating]);
 
   const handleConnectNow = (provider: ProviderDisplay) => {
     const params = new URLSearchParams({
@@ -436,11 +441,10 @@ const Marketplace = () => {
                                 <MapPin className="w-3 h-3" /> {provider.location}
                                 {dist !== null && <span className="text-primary font-medium ml-1">({dist.toFixed(1)} km)</span>}
                               </span>
-                              <span className="flex items-center gap-1">
-                                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                                <span className="font-medium text-foreground">{provider.rating}</span>
-                                <span className="text-muted-foreground">({provider.reviews})</span>
-                              </span>
+                              <StarRating
+                                rating={getRating(provider.id).avgRating}
+                                reviewCount={getRating(provider.id).reviewCount}
+                              />
                             </div>
                           </div>
                         </div>
@@ -448,6 +452,9 @@ const Marketplace = () => {
                           <span className={`text-xs font-medium px-2 py-1 rounded-full ${provider.isAvailableNow ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-muted text-muted-foreground"}`}>
                             {provider.availability}
                           </span>
+                          <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setRateProvider(provider)}>
+                            <Star className="w-3 h-3 mr-1" /> Rate
+                          </Button>
                           <Button size="sm" variant="hero" className="rounded-lg" onClick={() => handleConnectNow(provider)}>
                             <MessageCircle className="w-3 h-3 mr-1" />
                             Connect
@@ -477,11 +484,10 @@ const Marketplace = () => {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1 mb-2">
-                          <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
-                          <span className="text-sm font-semibold text-foreground">{provider.rating}</span>
-                          <span className="text-xs text-muted-foreground">({provider.reviews} reviews)</span>
-                        </div>
+                        <StarRating
+                          rating={getRating(provider.id).avgRating}
+                          reviewCount={getRating(provider.id).reviewCount}
+                        />
 
                         <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
                           <MapPin className="w-3 h-3 shrink-0" />
@@ -516,6 +522,9 @@ const Marketplace = () => {
                             <MessageCircle className="w-3 h-3 mr-1" />
                             Connect Now
                           </Button>
+                          <Button variant="outline" size="sm" className="rounded-lg text-xs" onClick={() => setRateProvider(provider)}>
+                            <Star className="w-3 h-3" />
+                          </Button>
                           <Button variant="outline" size="sm" className="rounded-lg text-xs" onClick={() => window.open(`tel:${provider.phone}`)}>
                             <Phone className="w-3 h-3" />
                           </Button>
@@ -547,6 +556,15 @@ const Marketplace = () => {
       </main>
       <Footer />
       <DashboardFAB />
+      {rateProvider && (
+        <RateProviderDialog
+          open={!!rateProvider}
+          onOpenChange={(open) => !open && setRateProvider(null)}
+          providerIdentifier={rateProvider.id}
+          providerName={rateProvider.name}
+          onRated={refetchRatings}
+        />
+      )}
     </div>
   );
 };
