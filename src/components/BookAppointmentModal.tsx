@@ -39,6 +39,15 @@ interface Provider {
   distance_km?: number;
 }
 
+interface ProviderServiceItem {
+  id: string;
+  service_name: string;
+  description: string | null;
+  price: number | null;
+  currency: string;
+  duration_minutes: number | null;
+}
+
 interface BookAppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
