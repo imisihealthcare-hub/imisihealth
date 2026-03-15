@@ -93,7 +93,8 @@ const BookAppointmentModal = ({
   const { toast } = useToast();
   const { user } = useAuth();
 
-  const consultationFee = selectedProviderService?.price ?? CONSULTATION_FEE;
+  const DEFAULT_FEE = 5000;
+  const consultationFee = selectedProviderService?.price ?? DEFAULT_FEE;
 
   const invokeWallet = async (action: string, body?: any) => {
     const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
