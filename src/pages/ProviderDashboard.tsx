@@ -519,6 +519,10 @@ const ProviderDashboard = () => {
               <ProviderServices providerId={providerData.id} />
             )}
 
+            {activeSection === "availability" && providerData && (
+              <ProviderAvailability providerId={providerData.id} />
+            )}
+
             {activeSection === "patient records" && providerData?.verification_status === "approved" && (
               <ProviderPatientHealth />
             )}
