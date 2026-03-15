@@ -29,6 +29,15 @@ interface Provider {
   updated_at: string;
 }
 
+interface AuditLogEntry {
+  id: string;
+  patient_id: string;
+  provider_id: string;
+  provider_name: string;
+  changes: Record<string, { old: unknown; new: unknown }>;
+  created_at: string;
+}
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, isLoading: authLoading } = useAuth();
