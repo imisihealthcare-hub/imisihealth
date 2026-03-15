@@ -470,7 +470,7 @@ const Marketplace = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">{provider.name}</h3>
+                              <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors cursor-pointer" onClick={() => navigate(`/marketplace/provider/${provider.id}`)}>{provider.name}</h3>
                               {provider.verified && <Verified className="w-4 h-4 text-primary shrink-0" />}
                               {provider.isFromDb && <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border-0">Live</Badge>}
                               {getRating(provider.id).avgRating > 4.0 && (
