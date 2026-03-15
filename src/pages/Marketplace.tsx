@@ -441,11 +441,10 @@ const Marketplace = () => {
                                 <MapPin className="w-3 h-3" /> {provider.location}
                                 {dist !== null && <span className="text-primary font-medium ml-1">({dist.toFixed(1)} km)</span>}
                               </span>
-                              <span className="flex items-center gap-1">
-                                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                                <span className="font-medium text-foreground">{provider.rating}</span>
-                                <span className="text-muted-foreground">({provider.reviews})</span>
-                              </span>
+                              <StarRating
+                                rating={getRating(provider.id).avgRating}
+                                reviewCount={getRating(provider.id).reviewCount}
+                              />
                             </div>
                           </div>
                         </div>
