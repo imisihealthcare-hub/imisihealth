@@ -625,12 +625,16 @@ const HealthAssistantChat = () => {
                 }`}>
                   {message.role === "assistant" ? <Bot className="w-4 h-4 text-primary" /> : <User className="w-4 h-4 text-accent" />}
                 </div>
-                <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap ${
+                <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
                   message.role === "assistant"
                     ? "bg-card border border-border/50 text-foreground"
                     : "bg-primary text-primary-foreground"
                 }`}>
-                  {message.content || (
+                  {message.content ? (
+                    <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:my-1 [&>ul]:my-1 [&>ol]:my-1 [&>h1]:text-base [&>h2]:text-sm [&>h3]:text-sm [&>p:last-child]:mb-0 [&>p:first-child]:mt-0">
+                      <ReactMarkdown>{message.content}</ReactMarkdown>
+                    </div>
+                  ) : (
                     <div className="flex gap-1">
                       <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
                       <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
