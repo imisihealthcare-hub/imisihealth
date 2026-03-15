@@ -174,52 +174,56 @@ const ProvidersSection = () => {
 
         {/* Providers Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {providers.map((provider) => (
-            <div
-              key={provider.name}
-              className="group bg-card rounded-2xl border border-border/50 shadow-soft hover:shadow-card transition-all duration-300 overflow-hidden"
-            >
-              <div className="p-6">
-                <div className="flex items-start gap-4 mb-4">
-                  <img
-                    src={provider.image}
-                    alt={provider.name}
-                    className="w-16 h-16 rounded-xl object-cover shadow-soft"
-                  />
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-foreground text-lg group-hover:text-primary transition-colors">
-                      {provider.name}
-                    </h3>
-                    <p className="text-muted-foreground text-sm">
-                      {provider.specialty}
-                    </p>
-                    <div className="flex items-center gap-1 mt-1">
-                      <Star className={`w-4 h-4 ${provider.rating > 0 ? 'text-yellow-500 fill-yellow-500' : 'text-muted-foreground/30'}`} />
-                      <span className="font-medium text-foreground text-sm">{provider.rating > 0 ? provider.rating : '0.0'}</span>
-                      <span className="text-muted-foreground text-sm">({provider.reviews} reviews)</span>
+          {loading ? (
+            <div className="col-span-full flex justify-center py-12">
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            </div>
+          ) : (
+            topProviders.map((provider) => (
+              <div
+                key={provider.name}
+                className="group bg-card rounded-2xl border border-border/50 shadow-soft hover:shadow-card transition-all duration-300 overflow-hidden"
+              >
+                <div className="p-6">
+                  <div className="flex items-start gap-4 mb-4">
+                    <img
+                      src={provider.image}
+                      alt={provider.name}
+                      className="w-16 h-16 rounded-xl object-cover shadow-soft"
+                    />
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-foreground text-lg group-hover:text-primary transition-colors">
+                        {provider.name}
+                      </h3>
+                      <p className="text-muted-foreground text-sm">
+                        {provider.specialty}
+                      </p>
+                      <div className="mt-1">
+                        <StarRating rating={provider.rating} reviewCount={provider.reviews} />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="space-y-2 mb-5">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <MapPin className="w-4 h-4" />
-                    {provider.location}
+                  <div className="space-y-2 mb-5">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <MapPin className="w-4 h-4" />
+                      {provider.location}
+                    </div>
+                    <div className="flex items-center gap-2 text-sm">
+                      <Clock className="w-4 h-4 text-primary" />
+                      <span className={`font-medium ${provider.isAvailableNow ? 'text-green-600' : 'text-primary'}`}>
+                        {provider.availability}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Clock className="w-4 h-4 text-primary" />
-                    <span className={`font-medium ${provider.isAvailableNow ? 'text-green-600' : 'text-primary'}`}>
-                      {provider.availability}
-                    </span>
-                  </div>
-                </div>
 
-                <Button variant="hero" className="w-full">
-                  {provider.isAvailableNow ? "Connect Now" : "Schedule or Connect"}
-                </Button>
+                  <Button variant="hero" className="w-full">
+                    {provider.isAvailableNow ? "Connect Now" : "Schedule or Connect"}
+                  </Button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
 
         {/* Facilities Section */}
