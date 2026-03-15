@@ -4,6 +4,7 @@ import ProviderReferralSection from "@/components/dashboard/ProviderReferralSect
 import ProviderPatientHealth from "@/components/dashboard/ProviderPatientHealth";
 import ProviderAppointments from "@/components/dashboard/ProviderAppointments";
 import ProviderServices from "@/components/dashboard/ProviderServices";
+import ProviderAvailability from "@/components/dashboard/ProviderAvailability";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/provider-dashboard" },
   { title: "Appointments", icon: Calendar, path: "/provider-dashboard/appointments" },
   { title: "Services", icon: Briefcase, path: "/provider-dashboard/services" },
+  { title: "Availability", icon: Clock, path: "/provider-dashboard/availability" },
   { title: "Patient Records", icon: FileHeart, path: "/provider-dashboard/patient-records" },
   { title: "Referrals", icon: ArrowRightLeft, path: "/provider-dashboard/referrals" },
   { title: "Profile", icon: User, path: "/provider-dashboard/profile" },
@@ -90,6 +92,7 @@ const ProviderDashboard = () => {
     if (path.includes("/patient-records")) setActiveSection("patient records");
     else if (path.includes("/appointments")) setActiveSection("appointments");
     else if (path.includes("/services")) setActiveSection("services");
+    else if (path.includes("/availability")) setActiveSection("availability");
     else if (path.includes("/referrals")) setActiveSection("referrals");
     else if (path.includes("/profile")) setActiveSection("profile");
     else if (path.includes("/verification")) setActiveSection("verification");
@@ -514,6 +517,10 @@ const ProviderDashboard = () => {
 
             {activeSection === "services" && providerData?.verification_status === "approved" && (
               <ProviderServices providerId={providerData.id} />
+            )}
+
+            {activeSection === "availability" && providerData && (
+              <ProviderAvailability providerId={providerData.id} />
             )}
 
             {activeSection === "patient records" && providerData?.verification_status === "approved" && (

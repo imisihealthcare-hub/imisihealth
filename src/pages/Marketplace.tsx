@@ -114,6 +114,7 @@ interface ProviderDisplay {
   lng: number;
   phone: string;
   isFromDb?: boolean;
+  dbServices?: { service_name: string; price: number; currency: string; duration_minutes: number }[];
 }
 
 const Marketplace = () => {
@@ -138,14 +139,48 @@ const Marketplace = () => {
       try {
         const { data, error } = await supabase
           .from("providers")
-          .select("id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status")
+          .select("id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status, available_hours")
           .eq("verification_status", "approved");
 
         if (error) throw error;
 
+        // Fetch all active services for display
+        const { data: allServices } = await supabase
+          .from("provider_services")
+          .select("provider_id, service_name, price, currency, duration_minutes")
+          .eq("is_active", true);
+
+        type ServiceRow = { provider_id: string; service_name: string; price: number | null; currency: string; duration_minutes: number | null };
+        const servicesByProvider: Record<string, ServiceRow[]> = {};
+        allServices?.forEach((s) => {
+          if (!servicesByProvider[s.provider_id]) servicesByProvider[s.provider_id] = [];
+          servicesByProvider[s.provider_id].push(s);
+        });
+
         if (data && data.length > 0) {
           const mapped: ProviderDisplay[] = data.map((p) => {
             const typeLabel = p.provider_type.charAt(0).toUpperCase() + p.provider_type.slice(1);
+            const providerServices = servicesByProvider[p.id] || [];
+            const hours = p.available_hours as Record<string, any> | null;
+            const now = new Date();
+            const dayName = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][now.getDay()];
+            let isAvailable = true;
+            let availText = "Available";
+            if (hours && hours[dayName]) {
+              if (hours[dayName].enabled === false) {
+                isAvailable = false;
+                availText = "Closed Today";
+              } else {
+                const currentTime = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+                if (currentTime < hours[dayName].start || currentTime > hours[dayName].end) {
+                  isAvailable = false;
+                  availText = `Open ${hours[dayName].start} - ${hours[dayName].end}`;
+                } else {
+                  availText = `Open until ${hours[dayName].end}`;
+                }
+              }
+            }
+
             return {
               id: `db-${p.id}`,
               name: p.full_name,
@@ -155,14 +190,17 @@ const Marketplace = () => {
               state: extractState(p.address),
               rating: 0,
               reviews: 0,
-              availability: "Available",
-              isAvailableNow: true,
-              services: getDefaultServices(p.provider_type),
+              availability: availText,
+              isAvailableNow: isAvailable,
+              services: providerServices.length > 0
+                ? providerServices.map((s) => s.service_name)
+                : getDefaultServices(p.provider_type),
               verified: true,
               lat: Number(p.latitude) || 6.5244,
               lng: Number(p.longitude) || 3.3792,
               phone: p.phone_number,
               isFromDb: true,
+              dbServices: providerServices.length > 0 ? providerServices : undefined,
             };
           });
           setDbProviders(mapped);
@@ -517,14 +555,31 @@ const Marketplace = () => {
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap gap-1 mb-3">
-                          {provider.services.slice(0, 3).map((s) => (
-                            <span key={s} className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{s}</span>
-                          ))}
-                          {provider.services.length > 3 && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">+{provider.services.length - 3} more</span>
-                          )}
-                        </div>
+                        {provider.dbServices && provider.dbServices.length > 0 ? (
+                          <div className="space-y-1 mb-3">
+                            {provider.dbServices.slice(0, 2).map((s) => (
+                              <div key={s.service_name} className="flex items-center justify-between text-[10px]">
+                                <span className="text-muted-foreground truncate mr-2">{s.service_name}</span>
+                                <span className="font-medium text-foreground whitespace-nowrap">
+                                  {s.price ? `₦${Number(s.price).toLocaleString()}` : "Free"}
+                                  {s.duration_minutes ? ` · ${s.duration_minutes}min` : ""}
+                                </span>
+                              </div>
+                            ))}
+                            {provider.dbServices.length > 2 && (
+                              <span className="text-[10px] text-primary font-medium">+{provider.dbServices.length - 2} more services</span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-1 mb-3">
+                            {provider.services.slice(0, 3).map((s) => (
+                              <span key={s} className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{s}</span>
+                            ))}
+                            {provider.services.length > 3 && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">+{provider.services.length - 3} more</span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="mt-auto p-4 pt-0">
