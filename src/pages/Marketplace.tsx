@@ -18,7 +18,6 @@ import {
   Pill,
   HeartHandshake,
   Stethoscope,
-  Shield,
   Phone,
   ArrowRight,
   Loader2,
@@ -32,6 +31,7 @@ import {
   Map,
   Award,
 } from "lucide-react";
+import { getProviderIcon, typeColors } from "@/lib/providerIcons";
 import { lazy, Suspense } from "react";
 
 const ProviderMap = lazy(() => import("@/components/marketplace/ProviderMap"));
@@ -82,20 +82,7 @@ function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-const typeIcons: Record<string, typeof Building2> = {
-  hospital: Building2, doctor: Stethoscope, lab: FlaskConical,
-  pharmacy: Pill, caregiver: HeartHandshake, chemist: Pill, others: Shield,
-};
-
-const typeColors: Record<string, string> = {
-  hospital: "bg-primary text-primary-foreground",
-  doctor: "bg-emerald-600 text-white",
-  lab: "bg-amber-600 text-white",
-  pharmacy: "bg-rose-600 text-white",
-  caregiver: "bg-violet-600 text-white",
-  chemist: "bg-teal-600 text-white",
-  others: "bg-muted text-foreground",
-};
+// typeIcons and typeColors imported from @/lib/providerIcons
 
 interface ProviderDisplay {
   id: string;
@@ -303,7 +290,7 @@ const Marketplace = () => {
     });
   };
 
-  const ProviderIcon = (type: string) => typeIcons[type] || Shield;
+  const ProviderIcon = (provider: ProviderDisplay) => getProviderIcon(provider.specialty, provider.type);
 
   return (
     <div className="min-h-screen bg-background">
@@ -458,7 +445,7 @@ const Marketplace = () => {
             ) : (
               <div className={viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" : "flex flex-col gap-3"}>
                 {filteredProviders.map((provider) => {
-                  const Icon = ProviderIcon(provider.type);
+                  const Icon = ProviderIcon(provider);
                   const dist = userLocation ? getDistanceKm(userLocation.lat, userLocation.lng, provider.lat, provider.lng) : null;
 
                   if (viewMode === "list") {

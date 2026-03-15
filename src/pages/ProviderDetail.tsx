@@ -9,9 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
   MapPin, Clock, Phone, ArrowLeft, Star, Verified, Award,
-  MessageCircle, Building2, Stethoscope, FlaskConical, Pill,
-  HeartHandshake, Shield, DollarSign, Calendar, Loader2, User,
+  MessageCircle, DollarSign, Calendar, Loader2, User,
 } from "lucide-react";
+import { getProviderIcon, typeColors } from "@/lib/providerIcons";
 import { supabase } from "@/integrations/supabase/client";
 import { providerDirectory, mapServiceType, mapServiceLabel, getServicesList } from "@/data/providerDirectory";
 import { useProviderRatings } from "@/hooks/useProviderRatings";
@@ -40,20 +40,7 @@ interface ReviewItem {
 
 type AvailableHours = Record<string, { enabled?: boolean; start: string; end: string }>;
 
-const typeIcons: Record<string, typeof Building2> = {
-  hospital: Building2, doctor: Stethoscope, lab: FlaskConical,
-  pharmacy: Pill, caregiver: HeartHandshake, chemist: Pill, others: Shield,
-};
-
-const typeColors: Record<string, string> = {
-  hospital: "bg-primary text-primary-foreground",
-  doctor: "bg-emerald-600 text-white",
-  lab: "bg-amber-600 text-white",
-  pharmacy: "bg-rose-600 text-white",
-  caregiver: "bg-violet-600 text-white",
-  chemist: "bg-teal-600 text-white",
-  others: "bg-muted text-foreground",
-};
+// typeIcons and typeColors imported from @/lib/providerIcons
 
 const DAY_LABELS: Record<string, string> = {
   monday: "Mon", tuesday: "Tue", wednesday: "Wed",
@@ -164,7 +151,7 @@ const ProviderDetail = () => {
   }, [identifier]);
 
   const ratingData = getRating(identifier);
-  const Icon = typeIcons[provider?.type] || Shield;
+  const Icon = provider ? getProviderIcon(provider.specialty || "", provider.type) : null;
 
   const handleConnectNow = () => {
     if (!provider) return;
