@@ -228,16 +228,9 @@ const ProviderDashboard = () => {
                         onClick={() => {
                           if (item.path === "/provider-dashboard") {
                             setActiveSection("dashboard");
-                          } else if (item.path.includes("/appointments")) {
-                            setActiveSection("appointments");
-                          } else if (item.path.includes("/referrals")) {
-                            setActiveSection("referrals");
-                          } else if (item.path.includes("/profile")) {
-                            setActiveSection("profile");
-                          } else if (item.path.includes("/verification")) {
-                            setActiveSection("verification");
-                          } else if (item.path.includes("/settings")) {
-                            setActiveSection("settings");
+                          } else {
+                            const section = item.title.toLowerCase();
+                            setActiveSection(section);
                           }
                         }}
                         className={`w-full justify-start ${
