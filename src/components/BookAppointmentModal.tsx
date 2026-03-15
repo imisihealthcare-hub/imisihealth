@@ -436,7 +436,7 @@ const BookAppointmentModal = ({
                     {hasWallet && walletBalance !== null && (
                       <span className={cn(
                         "text-xs font-medium",
-                        walletBalance >= CONSULTATION_FEE ? "text-primary" : "text-destructive"
+                        walletBalance >= consultationFee ? "text-primary" : "text-destructive"
                       )}>
                         Bal: ₦{walletBalance.toLocaleString()}
                       </span>
