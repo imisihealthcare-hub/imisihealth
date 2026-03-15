@@ -4,6 +4,7 @@ import ProviderReferralSection from "@/components/dashboard/ProviderReferralSect
 import ProviderPatientHealth from "@/components/dashboard/ProviderPatientHealth";
 import ProviderAppointments from "@/components/dashboard/ProviderAppointments";
 import ProviderServices from "@/components/dashboard/ProviderServices";
+import ProviderAvailability from "@/components/dashboard/ProviderAvailability";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
