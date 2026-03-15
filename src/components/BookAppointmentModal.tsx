@@ -445,7 +445,7 @@ const BookAppointmentModal = ({
                   {!hasWallet && (
                     <p className="text-xs text-muted-foreground mt-1">No wallet found. Create one in the Wallet page.</p>
                   )}
-                  {hasWallet && walletBalance !== null && walletBalance < CONSULTATION_FEE && (
+                  {hasWallet && walletBalance !== null && walletBalance < consultationFee && (
                     <p className="text-xs text-destructive mt-1">Insufficient balance. Please fund your wallet.</p>
                   )}
                 </label>
