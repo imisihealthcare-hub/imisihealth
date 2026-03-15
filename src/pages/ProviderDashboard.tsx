@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ProviderReferralSection from "@/components/dashboard/ProviderReferralSection";
+import ProviderPatientHealth from "@/components/dashboard/ProviderPatientHealth";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import {
   ExternalLink,
   Calendar,
   ArrowRightLeft,
+  FileHeart,
 } from "lucide-react";
 import {
   Sidebar,
@@ -58,6 +60,7 @@ type ProviderData = {
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/provider-dashboard" },
+  { title: "Patient Records", icon: FileHeart, path: "/provider-dashboard/patient-records" },
   { title: "Appointments", icon: Calendar, path: "/provider-dashboard/appointments" },
   { title: "Referrals", icon: ArrowRightLeft, path: "/provider-dashboard/referrals" },
   { title: "Profile", icon: User, path: "/provider-dashboard/profile" },
@@ -79,7 +82,8 @@ const ProviderDashboard = () => {
   useEffect(() => {
     // Determine active section from path
     const path = location.pathname;
-    if (path.includes("/appointments")) setActiveSection("appointments");
+    if (path.includes("/patient-records")) setActiveSection("patient records");
+    else if (path.includes("/appointments")) setActiveSection("appointments");
     else if (path.includes("/referrals")) setActiveSection("referrals");
     else if (path.includes("/profile")) setActiveSection("profile");
     else if (path.includes("/verification")) setActiveSection("verification");
@@ -224,16 +228,9 @@ const ProviderDashboard = () => {
                         onClick={() => {
                           if (item.path === "/provider-dashboard") {
                             setActiveSection("dashboard");
-                          } else if (item.path.includes("/appointments")) {
-                            setActiveSection("appointments");
-                          } else if (item.path.includes("/referrals")) {
-                            setActiveSection("referrals");
-                          } else if (item.path.includes("/profile")) {
-                            setActiveSection("profile");
-                          } else if (item.path.includes("/verification")) {
-                            setActiveSection("verification");
-                          } else if (item.path.includes("/settings")) {
-                            setActiveSection("settings");
+                          } else {
+                            const section = item.title.toLowerCase();
+                            setActiveSection(section);
                           }
                         }}
                         className={`w-full justify-start ${
@@ -482,6 +479,10 @@ const ProviderDashboard = () => {
                   </Card>
                 )}
               </div>
+            )}
+
+            {activeSection === "patient records" && providerData?.verification_status === "approved" && (
+              <ProviderPatientHealth />
             )}
 
             {activeSection === "referrals" && providerData && (
