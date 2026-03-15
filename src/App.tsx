@@ -22,6 +22,7 @@ import PayConfamHealth from "./pages/PayConfamHealth";
 import ReferralLeaderboard from "./pages/ReferralLeaderboard";
 import Marketplace from "./pages/Marketplace";
 import ProviderDetail from "./pages/ProviderDetail";
+import TrackReferral from "./pages/TrackReferral";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
