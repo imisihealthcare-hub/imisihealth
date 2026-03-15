@@ -372,8 +372,21 @@ const DashboardProfile = () => {
                 <p className="text-xs text-muted-foreground">NIN cannot be changed</p>
               </div>
             )}
-            {renderHealthFields()}
             {renderNokFields()}
+
+            {/* Health data notice */}
+            <div className="flex items-start gap-3 p-4 rounded-lg border border-border bg-muted/30">
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                <Shield className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-foreground">Health data is managed by verified providers</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Your blood group, genotype, allergies, and other medical information are populated automatically from verified health records as you access services through imisi Health. This ensures your health data remains trustworthy and reliable.
+                </p>
+              </div>
+            </div>
+
             <div className="flex gap-3 pt-4 border-t border-border">
               <Button onClick={handleSave} disabled={isSaving}>
                 {isSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...</> : <><Save className="w-4 h-4 mr-2" /> Save Changes</>}
