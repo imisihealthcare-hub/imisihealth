@@ -244,9 +244,9 @@ const Marketplace = () => {
           getDistanceKm(userLocation.lat, userLocation.lng, b.lat, b.lng)
       );
     } else if (sortBy === "rating") {
-      results = [...results].sort((a, b) => b.rating - a.rating);
+      results = [...results].sort((a, b) => getRating(b.id).avgRating - getRating(a.id).avgRating);
     } else if (sortBy === "reviews") {
-      results = [...results].sort((a, b) => b.reviews - a.reviews);
+      results = [...results].sort((a, b) => getRating(b.id).reviewCount - getRating(a.id).reviewCount);
     }
     return results;
   }, [searchQuery, selectedType, selectedState, sortBy, userLocation, allProviders]);
