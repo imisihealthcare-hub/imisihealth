@@ -261,12 +261,13 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        <Tabs defaultValue="pending" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-6">
+        <Tabs defaultValue="pending" className="w-full" onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-5 mb-6">
             <TabsTrigger value="all">All ({providers.length})</TabsTrigger>
             <TabsTrigger value="pending">Pending ({filterProviders("pending").length})</TabsTrigger>
             <TabsTrigger value="approved">Approved ({filterProviders("approved").length})</TabsTrigger>
             <TabsTrigger value="rejected">Rejected ({filterProviders("rejected").length})</TabsTrigger>
+            <TabsTrigger value="audit" className="gap-1"><ScrollText className="w-3 h-3" /> Audit Log</TabsTrigger>
           </TabsList>
 
           {["all", "pending", "approved", "rejected"].map((tab) => (
