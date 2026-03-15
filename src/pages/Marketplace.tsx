@@ -470,7 +470,7 @@ const Marketplace = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">{provider.name}</h3>
+                              <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors cursor-pointer" onClick={() => navigate(`/marketplace/provider/${provider.id}`)}>{provider.name}</h3>
                               {provider.verified && <Verified className="w-4 h-4 text-primary shrink-0" />}
                               {provider.isFromDb && <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border-0">Live</Badge>}
                               {getRating(provider.id).avgRating > 4.0 && (
@@ -496,6 +496,9 @@ const Marketplace = () => {
                           <span className={`text-xs font-medium px-2 py-1 rounded-full ${provider.isAvailableNow ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-muted text-muted-foreground"}`}>
                             {provider.availability}
                           </span>
+                          <Button size="sm" variant="outline" className="rounded-lg" onClick={() => navigate(`/marketplace/provider/${provider.id}`)}>
+                            View Details
+                          </Button>
                           <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setRateProvider(provider)}>
                             <Star className="w-3 h-3 mr-1" /> Rate
                           </Button>
@@ -518,7 +521,7 @@ const Marketplace = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 mb-0.5">
-                              <h3 className="font-semibold text-foreground text-sm truncate group-hover:text-primary transition-colors">{provider.name}</h3>
+                              <h3 className="font-semibold text-foreground text-sm truncate group-hover:text-primary transition-colors cursor-pointer" onClick={() => navigate(`/marketplace/provider/${provider.id}`)}>{provider.name}</h3>
                               {provider.verified && <Verified className="w-3.5 h-3.5 text-primary shrink-0" />}
                               {getRating(provider.id).avgRating > 4.0 && (
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[9px] font-semibold shrink-0">
@@ -588,11 +591,11 @@ const Marketplace = () => {
                             <MessageCircle className="w-3 h-3 mr-1" />
                             Connect Now
                           </Button>
+                          <Button variant="outline" size="sm" className="rounded-lg text-xs" onClick={() => navigate(`/marketplace/provider/${provider.id}`)} title="View Details">
+                            <ArrowRight className="w-3 h-3" />
+                          </Button>
                           <Button variant="outline" size="sm" className="rounded-lg text-xs" onClick={() => setRateProvider(provider)}>
                             <Star className="w-3 h-3" />
-                          </Button>
-                          <Button variant="outline" size="sm" className="rounded-lg text-xs" onClick={() => window.open(`tel:${provider.phone}`)}>
-                            <Phone className="w-3 h-3" />
                           </Button>
                         </div>
                       </div>
