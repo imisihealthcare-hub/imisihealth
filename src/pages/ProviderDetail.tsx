@@ -151,7 +151,7 @@ const ProviderDetail = () => {
   }, [identifier]);
 
   const ratingData = getRating(identifier);
-  const Icon = typeIcons[provider?.type] || Shield;
+  const Icon = provider ? getProviderIcon(provider.specialty || "", provider.type) : null;
 
   const handleConnectNow = () => {
     if (!provider) return;
