@@ -9,7 +9,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin, CreditCard, ExternalLink, Eye, EyeOff } from "lucide-react";
+import {
+  ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin,
+  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2,
+} from "lucide-react";
 
 interface Provider {
   id: string;
