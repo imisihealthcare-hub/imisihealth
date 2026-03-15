@@ -150,11 +150,11 @@ const Marketplace = () => {
           .select("provider_id, service_name, price, currency, duration_minutes")
           .eq("is_active", true);
 
-        const servicesByProvider = new Map<string, { provider_id: string; service_name: string; price: number | null; currency: string; duration_minutes: number | null }[]>();
+        type ServiceRow = { provider_id: string; service_name: string; price: number | null; currency: string; duration_minutes: number | null };
+        const servicesByProvider: Record<string, ServiceRow[]> = {};
         allServices?.forEach((s) => {
-          const list = servicesByProvider.get(s.provider_id) || [];
-          list.push(s);
-          servicesByProvider.set(s.provider_id, list);
+          if (!servicesByProvider[s.provider_id]) servicesByProvider[s.provider_id] = [];
+          servicesByProvider[s.provider_id].push(s);
         });
 
         if (data && data.length > 0) {
