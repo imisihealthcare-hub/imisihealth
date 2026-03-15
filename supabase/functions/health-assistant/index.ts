@@ -247,21 +247,43 @@ serve(async (req) => {
     const patientContext = (body as Record<string, unknown>).patientContext as Record<string, unknown> | undefined;
     const nearbyProviders = (body as Record<string, unknown>).nearbyProviders as unknown[] | undefined;
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    // Swappable AI endpoint configuration
+    // To use a custom proprietary model, set these env vars:
+    //   CUSTOM_AI_ENDPOINT_URL  — full URL to your OpenAI-compatible completions API
+    //   CUSTOM_AI_API_KEY       — API key for your custom endpoint
+    //   CUSTOM_AI_MODEL         — model identifier (e.g. "imisi-med-llm-v1")
+    const customEndpoint = Deno.env.get("CUSTOM_AI_ENDPOINT_URL");
+    const customApiKey = Deno.env.get("CUSTOM_AI_API_KEY");
+    const customModel = Deno.env.get("CUSTOM_AI_MODEL");
+
+    const useCustomModel = customEndpoint && customApiKey;
+
+    const aiEndpoint = useCustomModel
+      ? customEndpoint
+      : "https://ai.gateway.lovable.dev/v1/chat/completions";
+
+    const aiApiKey = useCustomModel
+      ? customApiKey
+      : Deno.env.get("LOVABLE_API_KEY");
+
+    const aiModel = useCustomModel
+      ? (customModel || "default")
+      : "google/gemini-3-flash-preview";
+
+    if (!aiApiKey) throw new Error("No AI API key configured (set LOVABLE_API_KEY or CUSTOM_AI_API_KEY)");
 
     const systemPrompt = buildSystemPrompt(patientContext, nearbyProviders);
 
-    console.log("Agentic health assistant request for user:", user.id, "| messages:", messages.length, "| hasContext:", !!patientContext, "| nearbyProviders:", nearbyProviders?.length || 0);
+    console.log("Health assistant request | user:", user.id, "| model:", aiModel, "| endpoint:", useCustomModel ? "custom" : "lovable-gateway", "| messages:", messages.length);
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const response = await fetch(aiEndpoint, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        Authorization: `Bearer ${aiApiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: aiModel,
         messages: [
           { role: "system", content: systemPrompt },
           ...messages,
