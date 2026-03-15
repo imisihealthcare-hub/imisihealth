@@ -172,7 +172,7 @@ const BookAppointmentModal = ({
         provider_id: provider.id,
         appointment_date: format(date, "yyyy-MM-dd"),
         appointment_time: time,
-        service_type: serviceType || "consultation",
+        service_type: selectedProviderService?.service_name || serviceType || "consultation",
         patient_notes: notes || null,
         status: "pending",
       }).select("id").single();
