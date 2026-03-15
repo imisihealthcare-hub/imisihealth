@@ -1,8 +1,23 @@
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Clock, ArrowRight, Building2, FlaskConical, Pill, HeartHandshake, Wind, Ambulance, Droplets, Package, Shield } from "lucide-react";
+import { Star, MapPin, Clock, ArrowRight, Building2, FlaskConical, Pill, HeartHandshake, Wind, Ambulance, Droplets, Package, Shield, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { providerDirectory, mapServiceType, mapServiceLabel } from "@/data/providerDirectory";
+import StarRating from "@/components/marketplace/StarRating";
 
-const providers = [
+interface TopProvider {
+  name: string;
+  specialty: string;
+  location: string;
+  rating: number;
+  reviews: number;
+  availability: string;
+  isAvailableNow: boolean;
+  image: string;
+}
+
+const fallbackProviders: TopProvider[] = [
   {
     name: "Dr. Adaeze Okoro",
     specialty: "General Physician",
@@ -35,6 +50,12 @@ const providers = [
   },
 ];
 
+const providerImages = [
+  "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop&crop=face",
+  "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&h=300&fit=crop&crop=face",
+  "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=300&h=300&fit=crop&crop=face",
+];
+
 const facilities = [
   { name: "Hospitals", icon: Building2, count: "500+" },
   { name: "Diagnostic Labs", icon: FlaskConical, count: "1,200+" },
@@ -52,6 +73,82 @@ const productsAndServices = [
 
 const ProvidersSection = () => {
   const navigate = useNavigate();
+  const [topProviders, setTopProviders] = useState<TopProvider[]>(fallbackProviders);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTopRated = async () => {
+      try {
+        // Fetch all ratings and aggregate
+        const { data: ratings, error } = await supabase
+          .from("provider_ratings" as any)
+          .select("provider_identifier, rating");
+
+        if (error) throw error;
+        if (!ratings || ratings.length === 0) {
+          setLoading(false);
+          return;
+        }
+
+        // Aggregate ratings per provider
+        const agg: Record<string, { total: number; count: number }> = {};
+        (ratings as any[]).forEach((r) => {
+          if (!agg[r.provider_identifier]) agg[r.provider_identifier] = { total: 0, count: 0 };
+          agg[r.provider_identifier].total += r.rating;
+          agg[r.provider_identifier].count += 1;
+        });
+
+        // Sort by average rating desc, then by count desc
+        const sorted = Object.entries(agg)
+          .map(([id, val]) => ({ id, avg: val.total / val.count, count: val.count }))
+          .sort((a, b) => b.avg - a.avg || b.count - a.count)
+          .slice(0, 3);
+
+        if (sorted.length === 0) {
+          setLoading(false);
+          return;
+        }
+
+        // Look up provider names from directory and DB
+        const dirMap = new Map(providerDirectory.map((p, i) => [`dir-${i}`, p]));
+
+        const topMapped: TopProvider[] = sorted.map((item, idx) => {
+          const dirProvider = dirMap.get(item.id);
+          if (dirProvider) {
+            return {
+              name: dirProvider.name,
+              specialty: mapServiceLabel(dirProvider.serviceType),
+              location: `${dirProvider.city}, ${dirProvider.state}`,
+              rating: Math.round(item.avg * 10) / 10,
+              reviews: item.count,
+              availability: "Available",
+              isAvailableNow: true,
+              image: providerImages[idx % providerImages.length],
+            };
+          }
+          // Fallback for DB providers
+          return {
+            name: item.id.replace("db-", "").slice(0, 20),
+            specialty: "Healthcare Provider",
+            location: "Nigeria",
+            rating: Math.round(item.avg * 10) / 10,
+            reviews: item.count,
+            availability: "Available",
+            isAvailableNow: true,
+            image: providerImages[idx % providerImages.length],
+          };
+        });
+
+        setTopProviders(topMapped);
+      } catch (err) {
+        console.error("Error fetching top rated:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTopRated();
+  }, []);
   return (
     <section id="providers" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto px-4">
