@@ -518,7 +518,7 @@ const Marketplace = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 mb-0.5">
-                              <h3 className="font-semibold text-foreground text-sm truncate group-hover:text-primary transition-colors">{provider.name}</h3>
+                              <h3 className="font-semibold text-foreground text-sm truncate group-hover:text-primary transition-colors cursor-pointer" onClick={() => navigate(`/marketplace/provider/${provider.id}`)}>{provider.name}</h3>
                               {provider.verified && <Verified className="w-3.5 h-3.5 text-primary shrink-0" />}
                               {getRating(provider.id).avgRating > 4.0 && (
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[9px] font-semibold shrink-0">
