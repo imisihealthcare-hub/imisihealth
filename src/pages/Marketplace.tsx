@@ -30,6 +30,7 @@ import {
   List,
   MessageCircle,
   Map,
+  Award,
 } from "lucide-react";
 import { lazy, Suspense } from "react";
 
@@ -434,6 +435,11 @@ const Marketplace = () => {
                               <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">{provider.name}</h3>
                               {provider.verified && <Verified className="w-4 h-4 text-primary shrink-0" />}
                               {provider.isFromDb && <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border-0">Live</Badge>}
+                              {getRating(provider.id).avgRating > 4.0 && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[10px] font-semibold shrink-0">
+                                  <Award className="w-3 h-3" />Top Rated
+                                </span>
+                              )}
                             </div>
                             <p className="text-sm text-muted-foreground mb-1">{provider.specialty}</p>
                             <div className="flex items-center gap-4 text-sm">
@@ -476,6 +482,11 @@ const Marketplace = () => {
                             <div className="flex items-center gap-1.5 mb-0.5">
                               <h3 className="font-semibold text-foreground text-sm truncate group-hover:text-primary transition-colors">{provider.name}</h3>
                               {provider.verified && <Verified className="w-3.5 h-3.5 text-primary shrink-0" />}
+                              {getRating(provider.id).avgRating > 4.0 && (
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[9px] font-semibold shrink-0">
+                                  <Award className="w-2.5 h-2.5" />Top Rated
+                                </span>
+                              )}
                             </div>
                             <div className="flex items-center gap-1.5">
                               <p className="text-xs text-muted-foreground">{provider.specialty}</p>
