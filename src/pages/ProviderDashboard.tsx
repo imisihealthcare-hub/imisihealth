@@ -62,8 +62,9 @@ type ProviderData = {
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/provider-dashboard" },
-  { title: "Patient Records", icon: FileHeart, path: "/provider-dashboard/patient-records" },
   { title: "Appointments", icon: Calendar, path: "/provider-dashboard/appointments" },
+  { title: "Services", icon: Briefcase, path: "/provider-dashboard/services" },
+  { title: "Patient Records", icon: FileHeart, path: "/provider-dashboard/patient-records" },
   { title: "Referrals", icon: ArrowRightLeft, path: "/provider-dashboard/referrals" },
   { title: "Profile", icon: User, path: "/provider-dashboard/profile" },
   { title: "Verification", icon: FileCheck, path: "/provider-dashboard/verification" },
