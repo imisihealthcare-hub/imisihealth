@@ -476,7 +476,7 @@ const BookAppointmentModal = ({
                 {paymentMethod === "wallet" ? "Processing Payment..." : "Booking..."}
               </>
             ) : paymentMethod === "wallet" ? (
-              `Pay ₦${CONSULTATION_FEE.toLocaleString()} & Book`
+              `Pay ₦${consultationFee.toLocaleString()} & Book`
             ) : (
               "Confirm Booking"
             )}
