@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Send, Bot, User, LogOut, RotateCcw, Calendar, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
