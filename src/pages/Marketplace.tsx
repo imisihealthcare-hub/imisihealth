@@ -44,6 +44,9 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { providerDirectory, mapServiceType, mapServiceLabel, getServicesList } from "@/data/providerDirectory";
+import { useProviderRatings } from "@/hooks/useProviderRatings";
+import StarRating from "@/components/marketplace/StarRating";
+import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
 
 // Convert PDF directory providers to display format
 const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
