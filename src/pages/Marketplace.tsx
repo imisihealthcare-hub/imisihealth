@@ -160,7 +160,7 @@ const Marketplace = () => {
         if (data && data.length > 0) {
           const mapped: ProviderDisplay[] = data.map((p) => {
             const typeLabel = p.provider_type.charAt(0).toUpperCase() + p.provider_type.slice(1);
-            const providerServices = servicesByProvider.get(p.id) || [];
+            const providerServices = servicesByProvider[p.id] || [];
             const hours = p.available_hours as Record<string, any> | null;
             const now = new Date();
             const dayName = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][now.getDay()];
