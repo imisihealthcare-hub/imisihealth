@@ -92,6 +92,7 @@ const ProviderDashboard = () => {
     if (path.includes("/patient-records")) setActiveSection("patient records");
     else if (path.includes("/appointments")) setActiveSection("appointments");
     else if (path.includes("/services")) setActiveSection("services");
+    else if (path.includes("/availability")) setActiveSection("availability");
     else if (path.includes("/referrals")) setActiveSection("referrals");
     else if (path.includes("/profile")) setActiveSection("profile");
     else if (path.includes("/verification")) setActiveSection("verification");
