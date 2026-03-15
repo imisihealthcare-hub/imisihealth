@@ -50,7 +50,9 @@ const AdminDashboard = () => {
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [revealedNins, setRevealedNins] = useState<Set<string>>(new Set());
-
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [isLoadingAudit, setIsLoadingAudit] = useState(false);
+  const [activeTab, setActiveTab] = useState("pending");
   const maskNin = (nin: string) => {
     if (nin.length <= 4) return nin;
     return '*'.repeat(nin.length - 4) + nin.slice(-4);
