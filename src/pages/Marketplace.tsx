@@ -128,6 +128,8 @@ const Marketplace = () => {
   const [viewMode, setViewMode] = useState<"grid" | "list" | "map">("grid");
   const [dbProviders, setDbProviders] = useState<ProviderDisplay[]>([]);
   const [loadingDb, setLoadingDb] = useState(true);
+  const { getRating, refetch: refetchRatings } = useProviderRatings();
+  const [rateProvider, setRateProvider] = useState<ProviderDisplay | null>(null);
 
   // Fetch verified providers from database
   useEffect(() => {
