@@ -138,6 +138,21 @@ const BookAppointmentModal = ({
     fetchData();
   }, [user]);
 
+  // Fetch provider services
+  useEffect(() => {
+    const fetchServices = async () => {
+      if (!provider?.id) return;
+      const { data } = await supabase
+        .from("provider_services")
+        .select("id, service_name, description, price, currency, duration_minutes")
+        .eq("provider_id", provider.id)
+        .eq("is_active", true)
+        .order("price", { ascending: true });
+      setProviderServices((data || []) as ProviderServiceItem[]);
+    };
+    if (isOpen) fetchServices();
+  }, [provider?.id, isOpen]);
+
   const handleSubmit = async () => {
     if (!date || !time || !provider || !patientId) {
       toast({
