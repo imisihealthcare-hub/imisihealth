@@ -379,6 +379,64 @@ const AdminDashboard = () => {
               )}
             </TabsContent>
           ))}
+
+          {/* Audit Log Tab */}
+          <TabsContent value="audit">
+            {isLoadingAudit ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : auditLogs.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <ScrollText className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-muted-foreground">No health data changes have been recorded yet.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-3">
+                {auditLogs.map((log) => (
+                  <Card key={log.id}>
+                    <CardContent className="p-4">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Badge variant="outline" className="text-xs font-mono">{log.provider_name}</Badge>
+                            <span className="text-xs text-muted-foreground">updated patient health record</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            Patient ID: <span className="font-mono">{log.patient_id.slice(0, 8)}…</span>
+                          </p>
+                        </div>
+                        <p className="text-xs text-muted-foreground whitespace-nowrap">
+                          {new Date(log.created_at).toLocaleString("en-NG", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })}
+                        </p>
+                      </div>
+
+                      {/* Changes detail */}
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {Object.entries(log.changes).map(([field, change]) => (
+                          <div key={field} className="flex items-start gap-2 p-2 rounded bg-muted/50 text-xs">
+                            <span className="font-medium text-foreground capitalize whitespace-nowrap">
+                              {field.replace(/_/g, " ")}:
+                            </span>
+                            <span className="text-muted-foreground">
+                              <span className="line-through">{String(change.old ?? "—")}</span>
+                              {" → "}
+                              <span className="text-foreground font-medium">{String(change.new ?? "—")}</span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
       </div>
 
