@@ -213,7 +213,7 @@ const BookAppointmentModal = ({
         toast({
           title: paymentMethod === "wallet" ? "Appointment Booked & Paid" : "Appointment Requested",
           description: paymentMethod === "wallet"
-            ? `₦${CONSULTATION_FEE.toLocaleString()} paid from your wallet. Appointment with ${provider.full_name} confirmed.`
+            ? `₦${consultationFee.toLocaleString()} paid from your wallet. Appointment with ${provider.full_name} confirmed.`
             : `Your appointment with ${provider.full_name} has been requested.`,
         });
         onSuccess?.();
