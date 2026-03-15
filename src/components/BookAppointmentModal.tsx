@@ -87,6 +87,8 @@ const BookAppointmentModal = ({
   const [paymentMethod, setPaymentMethod] = useState<string>("pay_later");
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [hasWallet, setHasWallet] = useState(false);
+  const [providerServices, setProviderServices] = useState<ProviderServiceItem[]>([]);
+  const [selectedProviderService, setSelectedProviderService] = useState<ProviderServiceItem | null>(null);
   
   const { toast } = useToast();
   const { user } = useAuth();
