@@ -249,7 +249,7 @@ const Marketplace = () => {
       results = [...results].sort((a, b) => getRating(b.id).reviewCount - getRating(a.id).reviewCount);
     }
     return results;
-  }, [searchQuery, selectedType, selectedState, sortBy, userLocation, allProviders]);
+  }, [searchQuery, selectedType, selectedState, sortBy, userLocation, allProviders, getRating]);
 
   const handleConnectNow = (provider: ProviderDisplay) => {
     const params = new URLSearchParams({
