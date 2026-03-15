@@ -522,6 +522,9 @@ const Marketplace = () => {
                             <MessageCircle className="w-3 h-3 mr-1" />
                             Connect Now
                           </Button>
+                          <Button variant="outline" size="sm" className="rounded-lg text-xs" onClick={() => setRateProvider(provider)}>
+                            <Star className="w-3 h-3" />
+                          </Button>
                           <Button variant="outline" size="sm" className="rounded-lg text-xs" onClick={() => window.open(`tel:${provider.phone}`)}>
                             <Phone className="w-3 h-3" />
                           </Button>
