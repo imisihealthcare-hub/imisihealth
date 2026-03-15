@@ -97,9 +97,9 @@ const ProvidersSection = () => {
                       {provider.specialty}
                     </p>
                     <div className="flex items-center gap-1 mt-1">
-                      <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                      <span className="font-medium text-foreground text-sm">{provider.rating}</span>
-                      <span className="text-muted-foreground text-sm">({provider.reviews})</span>
+                      <Star className={`w-4 h-4 ${provider.rating > 0 ? 'text-yellow-500 fill-yellow-500' : 'text-muted-foreground/30'}`} />
+                      <span className="font-medium text-foreground text-sm">{provider.rating > 0 ? provider.rating : '0.0'}</span>
+                      <span className="text-muted-foreground text-sm">({provider.reviews} reviews)</span>
                     </div>
                   </div>
                 </div>
