@@ -156,14 +156,6 @@ const DashboardProfile = () => {
     nok_full_name: nokFullName,
     nok_address: nokAddress,
     nok_phone_number: nokPhoneNumber,
-    date_of_birth: dateOfBirth || null,
-    gender: gender || null,
-    blood_group: bloodGroup || null,
-    genotype: genotype || null,
-    allergies: allergies || null,
-    chronic_conditions: chronicConditions || null,
-    height_cm: heightCm ? parseFloat(heightCm) : null,
-    weight_kg: weightKg ? parseFloat(weightKg) : null,
   });
 
   const handleSave = async () => {
