@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ProviderReferralSection from "@/components/dashboard/ProviderReferralSection";
 import ProviderPatientHealth from "@/components/dashboard/ProviderPatientHealth";
+import ProviderAppointments from "@/components/dashboard/ProviderAppointments";
+import ProviderServices from "@/components/dashboard/ProviderServices";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -29,6 +31,7 @@ import {
   Calendar,
   ArrowRightLeft,
   FileHeart,
+  Briefcase,
 } from "lucide-react";
 import {
   Sidebar,
@@ -60,8 +63,9 @@ type ProviderData = {
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/provider-dashboard" },
-  { title: "Patient Records", icon: FileHeart, path: "/provider-dashboard/patient-records" },
   { title: "Appointments", icon: Calendar, path: "/provider-dashboard/appointments" },
+  { title: "Services", icon: Briefcase, path: "/provider-dashboard/services" },
+  { title: "Patient Records", icon: FileHeart, path: "/provider-dashboard/patient-records" },
   { title: "Referrals", icon: ArrowRightLeft, path: "/provider-dashboard/referrals" },
   { title: "Profile", icon: User, path: "/provider-dashboard/profile" },
   { title: "Verification", icon: FileCheck, path: "/provider-dashboard/verification" },
@@ -78,12 +82,14 @@ const ProviderDashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [licenseUrl, setLicenseUrl] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState("dashboard");
+  const [appointmentCounts, setAppointmentCounts] = useState({ pending: 0, confirmed: 0, completed: 0, total: 0 });
+  const [serviceCount, setServiceCount] = useState(0);
 
   useEffect(() => {
-    // Determine active section from path
     const path = location.pathname;
     if (path.includes("/patient-records")) setActiveSection("patient records");
     else if (path.includes("/appointments")) setActiveSection("appointments");
+    else if (path.includes("/services")) setActiveSection("services");
     else if (path.includes("/referrals")) setActiveSection("referrals");
     else if (path.includes("/profile")) setActiveSection("profile");
     else if (path.includes("/verification")) setActiveSection("verification");
@@ -145,6 +151,31 @@ const ProviderDashboard = () => {
 
     fetchProviderData();
   }, [user, navigate, toast]);
+
+  // Fetch dashboard stats
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!providerData) return;
+      const { data: appts } = await supabase
+        .from("appointments")
+        .select("status")
+        .eq("provider_id", providerData.id);
+      if (appts) {
+        setAppointmentCounts({
+          pending: appts.filter(a => a.status === "pending").length,
+          confirmed: appts.filter(a => a.status === "confirmed").length,
+          completed: appts.filter(a => a.status === "completed").length,
+          total: appts.length,
+        });
+      }
+      const { count } = await supabase
+        .from("provider_services" as any)
+        .select("id", { count: "exact", head: true })
+        .eq("provider_id", providerData.id);
+      setServiceCount(count || 0);
+    };
+    fetchStats();
+  }, [providerData]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -343,49 +374,49 @@ const ProviderDashboard = () => {
                 )}
 
                 {/* Quick Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                   <Card>
                     <CardHeader className="pb-2">
-                      <CardDescription>Account Status</CardDescription>
-                      <CardTitle className="text-2xl flex items-center gap-2">
+                      <CardDescription>Status</CardDescription>
+                      <CardTitle className="text-xl flex items-center gap-2">
                         {providerData.verification_status === "approved" ? (
-                          <>
-                            <CheckCircle className="w-5 h-5 text-green-500" />
-                            Active
-                          </>
+                          <><CheckCircle className="w-4 h-4 text-green-500" />Active</>
                         ) : providerData.verification_status === "rejected" ? (
-                          <>
-                            <XCircle className="w-5 h-5 text-red-500" />
-                            Inactive
-                          </>
+                          <><XCircle className="w-4 h-4 text-red-500" />Inactive</>
                         ) : (
-                          <>
-                            <Clock className="w-5 h-5 text-yellow-500" />
-                            Pending
-                          </>
+                          <><Clock className="w-4 h-4 text-yellow-500" />Pending</>
                         )}
                       </CardTitle>
                     </CardHeader>
                   </Card>
-
                   <Card>
                     <CardHeader className="pb-2">
-                      <CardDescription>Provider Type</CardDescription>
-                      <CardTitle className="text-2xl">
-                        {formatProviderType(providerData.provider_type)}
-                      </CardTitle>
+                      <CardDescription>Type</CardDescription>
+                      <CardTitle className="text-xl">{formatProviderType(providerData.provider_type)}</CardTitle>
                     </CardHeader>
                   </Card>
-
-                  <Card>
+                  <Card className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setActiveSection("appointments")}>
                     <CardHeader className="pb-2">
-                      <CardDescription>Member Since</CardDescription>
-                      <CardTitle className="text-2xl">
-                        {new Date(providerData.created_at).toLocaleDateString("en-US", {
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </CardTitle>
+                      <CardDescription>Pending Requests</CardDescription>
+                      <CardTitle className="text-2xl text-yellow-600">{appointmentCounts.pending}</CardTitle>
+                    </CardHeader>
+                  </Card>
+                  <Card className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setActiveSection("appointments")}>
+                    <CardHeader className="pb-2">
+                      <CardDescription>Upcoming</CardDescription>
+                      <CardTitle className="text-2xl text-green-600">{appointmentCounts.confirmed}</CardTitle>
+                    </CardHeader>
+                  </Card>
+                  <Card className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setActiveSection("appointments")}>
+                    <CardHeader className="pb-2">
+                      <CardDescription>Completed</CardDescription>
+                      <CardTitle className="text-2xl">{appointmentCounts.completed}</CardTitle>
+                    </CardHeader>
+                  </Card>
+                  <Card className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setActiveSection("services")}>
+                    <CardHeader className="pb-2">
+                      <CardDescription>Services</CardDescription>
+                      <CardTitle className="text-2xl">{serviceCount}</CardTitle>
                     </CardHeader>
                   </Card>
                 </div>
@@ -457,7 +488,7 @@ const ProviderDashboard = () => {
                   </CardContent>
                 </Card>
 
-                {/* Coming Soon - Services */}
+                {/* Services Summary on Dashboard */}
                 {providerData.verification_status === "approved" && (
                   <Card>
                     <CardHeader>
@@ -467,18 +498,22 @@ const ProviderDashboard = () => {
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <div className="flex flex-col items-center justify-center py-12 text-center">
-                        <AlertCircle className="w-12 h-12 text-muted-foreground mb-4" />
-                        <h3 className="font-semibold text-lg mb-2">Coming Soon</h3>
-                        <p className="text-muted-foreground max-w-md">
-                          Service management features are being developed. You'll soon be able to
-                          list your services, set availability, and manage appointments.
-                        </p>
-                      </div>
+                      <Button variant="outline" onClick={() => setActiveSection("services")}>
+                        <Briefcase className="w-4 h-4 mr-2" />
+                        Manage Services
+                      </Button>
                     </CardContent>
                   </Card>
                 )}
               </div>
+            )}
+
+            {activeSection === "appointments" && providerData && (
+              <ProviderAppointments providerId={providerData.id} />
+            )}
+
+            {activeSection === "services" && providerData?.verification_status === "approved" && (
+              <ProviderServices providerId={providerData.id} />
             )}
 
             {activeSection === "patient records" && providerData?.verification_status === "approved" && (
