@@ -17,6 +17,7 @@ import { providerDirectory, mapServiceType, mapServiceLabel, getServicesList } f
 import { useProviderRatings } from "@/hooks/useProviderRatings";
 import StarRating from "@/components/marketplace/StarRating";
 import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
+import BookAppointmentModal from "@/components/BookAppointmentModal";
 import { useToast } from "@/hooks/use-toast";
 
 interface ProviderService {
