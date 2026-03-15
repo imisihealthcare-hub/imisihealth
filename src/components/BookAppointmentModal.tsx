@@ -426,7 +426,7 @@ const BookAppointmentModal = ({
             </div>
             <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-2">
               <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-muted/50 transition-colors">
-                <RadioGroupItem value="wallet" id="wallet" disabled={!hasWallet || (walletBalance !== null && walletBalance < CONSULTATION_FEE)} />
+                <RadioGroupItem value="wallet" id="wallet" disabled={!hasWallet || (walletBalance !== null && walletBalance < consultationFee)} />
                 <label htmlFor="wallet" className="flex-1 cursor-pointer">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
