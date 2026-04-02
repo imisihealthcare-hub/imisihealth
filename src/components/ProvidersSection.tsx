@@ -36,7 +36,7 @@ const fallbackProviders: TopProvider[] = [
     reviews: 0,
     availability: "Next Available: Tomorrow",
     isAvailableNow: false,
-    image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&h=300&fit=crop&crop=face",
+    image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=300&h=300&fit=crop&crop=face",
   },
   {
     name: "Dr. Folake Adeyemi",
