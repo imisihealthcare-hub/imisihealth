@@ -79,12 +79,20 @@ const PayConfamHealth = () => {
 
   const loadRequest = async () => {
     if (!token) return;
-    const { data, error } = await supabase
-      .from("confam_payment_requests")
-      .select("*")
-      .eq("share_token", token)
-      .single();
-    if (error || !data) {
+    // Pass share_token as custom header for RLS policy
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/confam_payment_requests?share_token=eq.${encodeURIComponent(token)}&select=*`,
+      {
+        headers: {
+          "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          "x-share-token": token,
+          "Accept": "application/vnd.pgrst.object+json",
+        },
+      }
+    );
+    const data = response.ok ? await response.json() : null;
+    if (!data) {
       setLoading(false);
       return;
     }
