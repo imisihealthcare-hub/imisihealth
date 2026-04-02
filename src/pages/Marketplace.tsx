@@ -278,6 +278,14 @@ const Marketplace = () => {
     return results;
   }, [searchQuery, selectedType, selectedState, sortBy, userLocation, allProviders, getRating]);
 
+  // Reset visible count when filters change
+  useEffect(() => {
+    setVisibleCount(50);
+  }, [searchQuery, selectedType, selectedState, sortBy]);
+
+  const visibleProviders = useMemo(() => filteredProviders.slice(0, visibleCount), [filteredProviders, visibleCount]);
+  const hasMore = visibleCount < filteredProviders.length;
+
   const handleConnectNow = (provider: ProviderDisplay) => {
     const params = new URLSearchParams({
       provider_name: provider.name,
