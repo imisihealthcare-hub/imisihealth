@@ -437,7 +437,7 @@ const Marketplace = () => {
             {viewMode === "map" ? (
               <Suspense fallback={<div className="flex items-center justify-center h-96"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
                 <ProviderMap
-                  providers={filteredProviders}
+                  providers={visibleProviders}
                   userLocation={userLocation}
                   onConnectNow={handleConnectNow}
                 />
