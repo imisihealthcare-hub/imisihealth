@@ -46,7 +46,7 @@ const fallbackProviders: TopProvider[] = [
     reviews: 0,
     availability: "Available Now",
     isAvailableNow: true,
-    image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=300&h=300&fit=crop&crop=face",
+    image: "https://images.unsplash.com/photo-1551884170-09fb70a3a2ed?w=300&h=300&fit=crop&crop=face",
   },
 ];
 
