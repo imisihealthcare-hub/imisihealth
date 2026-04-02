@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { providerDirectory, mapServiceType, mapServiceLabel } from "@/data/providerDirectory";
 import StarRating from "@/components/marketplace/StarRating";
+import doctorFemale1 from "@/assets/providers/doctor-female-1.png";
+import doctorMale1 from "@/assets/providers/doctor-male-1.png";
+import doctorFemale2 from "@/assets/providers/doctor-female-2.png";
 
 interface TopProvider {
   name: string;
@@ -26,7 +29,7 @@ const fallbackProviders: TopProvider[] = [
     reviews: 0,
     availability: "Available Now",
     isAvailableNow: true,
-    image: "https://images.unsplash.com/photo-1622253694242-abeb37a33e97?w=300&h=300&fit=crop&crop=face",
+    image: doctorFemale1,
   },
   {
     name: "Dr. Chukwuemeka Eze",
@@ -36,7 +39,7 @@ const fallbackProviders: TopProvider[] = [
     reviews: 0,
     availability: "Next Available: Tomorrow",
     isAvailableNow: false,
-    image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=300&h=300&fit=crop&crop=face",
+    image: doctorMale1,
   },
   {
     name: "Dr. Folake Adeyemi",
@@ -46,15 +49,11 @@ const fallbackProviders: TopProvider[] = [
     reviews: 0,
     availability: "Available Now",
     isAvailableNow: true,
-    image: "https://images.unsplash.com/photo-1551884170-09fb70a3a2ed?w=300&h=300&fit=crop&crop=face",
+    image: doctorFemale2,
   },
 ];
 
-const providerImages = [
-  "https://images.unsplash.com/photo-1622253694242-abeb37a33e97?w=300&h=300&fit=crop&crop=face",
-  "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=300&h=300&fit=crop&crop=face",
-  "https://images.unsplash.com/photo-1551884170-09fb70a3a2ed?w=300&h=300&fit=crop&crop=face",
-];
+const providerImages = [doctorFemale1, doctorMale1, doctorFemale2];
 
 const facilities = [
   { name: "Hospitals", icon: Building2, count: "500+" },
