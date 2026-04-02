@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { providerDirectory, mapServiceType, mapServiceLabel } from "@/data/providerDirectory";
 import StarRating from "@/components/marketplace/StarRating";
+import doctorFemale1 from "@/assets/providers/doctor-female-1.png";
+import doctorMale1 from "@/assets/providers/doctor-male-1.png";
+import doctorFemale2 from "@/assets/providers/doctor-female-2.png";
 
 interface TopProvider {
   name: string;
