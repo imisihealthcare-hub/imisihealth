@@ -418,7 +418,7 @@ const Marketplace = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground">
-                  {filteredProviders.length} provider{filteredProviders.length !== 1 ? "s" : ""} found
+                  Showing {visibleProviders.length} of {filteredProviders.length} provider{filteredProviders.length !== 1 ? "s" : ""}
                 </span>
                 <div className="flex border border-border rounded-lg overflow-hidden">
                   <button onClick={() => setViewMode("grid")} className={`p-2 ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`} title="Grid view">
