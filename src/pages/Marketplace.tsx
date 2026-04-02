@@ -119,6 +119,7 @@ const Marketplace = () => {
   const [loadingDb, setLoadingDb] = useState(true);
   const { getRating, refetch: refetchRatings } = useProviderRatings();
   const [rateProvider, setRateProvider] = useState<ProviderDisplay | null>(null);
+  const [visibleCount, setVisibleCount] = useState(50);
 
   // Fetch verified providers from database
   useEffect(() => {
