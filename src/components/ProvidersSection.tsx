@@ -26,7 +26,7 @@ const fallbackProviders: TopProvider[] = [
     reviews: 0,
     availability: "Available Now",
     isAvailableNow: true,
-    image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop&crop=face",
+    image: "https://images.unsplash.com/photo-1622253694242-abeb37a33e97?w=300&h=300&fit=crop&crop=face",
   },
   {
     name: "Dr. Chukwuemeka Eze",
