@@ -51,9 +51,9 @@ const fallbackProviders: TopProvider[] = [
 ];
 
 const providerImages = [
-  "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop&crop=face",
-  "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&h=300&fit=crop&crop=face",
-  "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=300&h=300&fit=crop&crop=face",
+  "https://images.unsplash.com/photo-1622253694242-abeb37a33e97?w=300&h=300&fit=crop&crop=face",
+  "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=300&h=300&fit=crop&crop=face",
+  "https://images.unsplash.com/photo-1551884170-09fb70a3a2ed?w=300&h=300&fit=crop&crop=face",
 ];
 
 const facilities = [
