@@ -119,6 +119,7 @@ const Marketplace = () => {
   const [loadingDb, setLoadingDb] = useState(true);
   const { getRating, refetch: refetchRatings } = useProviderRatings();
   const [rateProvider, setRateProvider] = useState<ProviderDisplay | null>(null);
+  const [visibleCount, setVisibleCount] = useState(50);
 
   // Fetch verified providers from database
   useEffect(() => {
@@ -277,6 +278,14 @@ const Marketplace = () => {
     return results;
   }, [searchQuery, selectedType, selectedState, sortBy, userLocation, allProviders, getRating]);
 
+  // Reset visible count when filters change
+  useEffect(() => {
+    setVisibleCount(50);
+  }, [searchQuery, selectedType, selectedState, sortBy]);
+
+  const visibleProviders = useMemo(() => filteredProviders.slice(0, visibleCount), [filteredProviders, visibleCount]);
+  const hasMore = visibleCount < filteredProviders.length;
+
   const handleConnectNow = (provider: ProviderDisplay) => {
     const params = new URLSearchParams({
       provider_name: provider.name,
@@ -409,7 +418,7 @@ const Marketplace = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground">
-                  {filteredProviders.length} provider{filteredProviders.length !== 1 ? "s" : ""} found
+                  Showing {visibleProviders.length} of {filteredProviders.length} provider{filteredProviders.length !== 1 ? "s" : ""}
                 </span>
                 <div className="flex border border-border rounded-lg overflow-hidden">
                   <button onClick={() => setViewMode("grid")} className={`p-2 ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`} title="Grid view">
@@ -428,7 +437,7 @@ const Marketplace = () => {
             {viewMode === "map" ? (
               <Suspense fallback={<div className="flex items-center justify-center h-96"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
                 <ProviderMap
-                  providers={filteredProviders}
+                  providers={visibleProviders}
                   userLocation={userLocation}
                   onConnectNow={handleConnectNow}
                 />
@@ -444,7 +453,7 @@ const Marketplace = () => {
               </div>
             ) : (
               <div className={viewMode === "grid" ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" : "flex flex-col gap-3"}>
-                {filteredProviders.map((provider) => {
+                {visibleProviders.map((provider) => {
                   const Icon = ProviderIcon(provider);
                   const dist = userLocation ? getDistanceKm(userLocation.lat, userLocation.lng, provider.lat, provider.lng) : null;
 
@@ -589,6 +598,20 @@ const Marketplace = () => {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {viewMode !== "map" && hasMore && (
+              <div className="flex justify-center mt-8">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="rounded-xl gap-2"
+                  onClick={() => setVisibleCount((c) => c + 50)}
+                >
+                  Load More Providers ({filteredProviders.length - visibleCount} remaining)
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
               </div>
             )}
           </div>
