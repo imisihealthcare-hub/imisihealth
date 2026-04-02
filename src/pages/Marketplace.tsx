@@ -600,6 +600,20 @@ const Marketplace = () => {
                 })}
               </div>
             )}
+
+            {viewMode !== "map" && hasMore && (
+              <div className="flex justify-center mt-8">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="rounded-xl gap-2"
+                  onClick={() => setVisibleCount((c) => c + 50)}
+                >
+                  Load More Providers ({filteredProviders.length - visibleCount} remaining)
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
           </div>
         </section>
 
