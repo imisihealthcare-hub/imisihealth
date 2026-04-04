@@ -429,7 +429,7 @@ const Marketplace = () => {
                 </Button>
               </div>
               {locationError && <p className="text-sm text-destructive mt-2 text-center">{locationError}</p>}
-              {userLocation && <p className="text-xs text-muted-foreground mt-2 text-center">📍 Showing providers sorted by distance from your location</p>}
+              {userLocation && <p className="text-xs text-muted-foreground mt-2 text-center">📍 Showing top 50 closest providers with estimated cab travel time</p>}
             </div>
           </div>
         </section>
