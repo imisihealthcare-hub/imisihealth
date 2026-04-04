@@ -82,6 +82,37 @@ function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function formatDistance(km: number): string {
+  if (km < 1) return `${Math.round(km * 1000)} m`;
+  if (km < 10) return `${km.toFixed(1)} km`;
+  return `${Math.round(km)} km`;
+}
+
+function estimateCabTime(km: number): string {
+  // Average cab speed in Nigerian urban areas: ~25 km/h (accounting for traffic)
+  const avgSpeedKmH = 25;
+  const minutes = Math.round((km / avgSpeedKmH) * 60);
+  if (minutes < 1) return "< 1 min";
+  if (minutes < 60) return `~${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remainMins = minutes % 60;
+  return remainMins > 0 ? `~${hours}h ${remainMins}m` : `~${hours}h`;
+}
+
+async function getLocationByIP(): Promise<{ lat: number; lng: number } | null> {
+  try {
+    const res = await fetch("https://ipapi.co/json/", { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data.latitude && data.longitude) {
+      return { lat: data.latitude, lng: data.longitude };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 // typeIcons and typeColors imported from @/lib/providerIcons
 
 interface ProviderDisplay {
