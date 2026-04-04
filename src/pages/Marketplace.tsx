@@ -547,10 +547,16 @@ const Marketplace = () => {
                               )}
                             </div>
                             <p className="text-sm text-muted-foreground mb-1">{provider.specialty}</p>
-                            <div className="flex items-center gap-4 text-sm">
+                            <div className="flex items-center gap-4 text-sm flex-wrap">
                               <span className="flex items-center gap-1 text-muted-foreground">
                                 <MapPin className="w-3 h-3" /> {provider.location}
-                                {dist !== null && <span className="text-primary font-medium ml-1">({dist.toFixed(1)} km)</span>}
+                              </span>
+                              {dist !== null && (
+                                <span className="inline-flex items-center gap-1.5 text-primary font-medium">
+                                  <Navigation className="w-3 h-3" />
+                                  {formatDistance(dist)} · 🚕 {estimateCabTime(dist)}
+                                </span>
+                              )}
                               </span>
                               <StarRating
                                 rating={getRating(provider.id).avgRating}
