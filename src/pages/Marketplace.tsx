@@ -614,15 +614,18 @@ const Marketplace = () => {
                           reviewCount={getRating(provider.id).reviewCount}
                         />
 
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
                           <MapPin className="w-3 h-3 shrink-0" />
                           <span className="truncate">{provider.location}</span>
-                          {dist !== null && (
-                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0 bg-primary/10 text-primary border-0">
-                              {dist.toFixed(1)} km
-                            </Badge>
-                          )}
                         </div>
+                        {dist !== null && (
+                          <div className="flex items-center gap-1.5 text-xs mb-2">
+                            <Navigation className="w-3 h-3 text-primary shrink-0" />
+                            <span className="text-primary font-medium">{formatDistance(dist)}</span>
+                            <span className="text-muted-foreground">·</span>
+                            <span className="text-muted-foreground">🚕 {estimateCabTime(dist)}</span>
+                          </div>
+                        )}
 
                         <div className="flex items-center gap-1.5 text-xs mb-3">
                           <Clock className="w-3 h-3 text-primary" />
