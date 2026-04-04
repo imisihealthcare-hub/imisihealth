@@ -557,7 +557,6 @@ const Marketplace = () => {
                                   {formatDistance(dist)} · 🚕 {estimateCabTime(dist)}
                                 </span>
                               )}
-                              </span>
                               <StarRating
                                 rating={getRating(provider.id).avgRating}
                                 reviewCount={getRating(provider.id).reviewCount}
