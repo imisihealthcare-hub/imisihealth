@@ -82,6 +82,37 @@ function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function formatDistance(km: number): string {
+  if (km < 1) return `${Math.round(km * 1000)} m`;
+  if (km < 10) return `${km.toFixed(1)} km`;
+  return `${Math.round(km)} km`;
+}
+
+function estimateCabTime(km: number): string {
+  // Average cab speed in Nigerian urban areas: ~25 km/h (accounting for traffic)
+  const avgSpeedKmH = 25;
+  const minutes = Math.round((km / avgSpeedKmH) * 60);
+  if (minutes < 1) return "< 1 min";
+  if (minutes < 60) return `~${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remainMins = minutes % 60;
+  return remainMins > 0 ? `~${hours}h ${remainMins}m` : `~${hours}h`;
+}
+
+async function getLocationByIP(): Promise<{ lat: number; lng: number } | null> {
+  try {
+    const res = await fetch("https://ipapi.co/json/", { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data.latitude && data.longitude) {
+      return { lat: data.latitude, lng: data.longitude };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 // typeIcons and typeColors imported from @/lib/providerIcons
 
 interface ProviderDisplay {
@@ -209,33 +240,73 @@ const Marketplace = () => {
     return [...dbProviders, ...filtered];
   }, [dbProviders]);
 
-  const requestLocation = () => {
+  const requestLocation = async () => {
     setLocating(true);
     setLocationError("");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setLocating(false);
-        setSortBy("distance");
-      },
-      () => {
-        setLocationError("Unable to get your location. Please enable location services.");
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    
+    // Try browser geolocation first
+    const tryBrowserGeo = (): Promise<{ lat: number; lng: number } | null> =>
+      new Promise((resolve) => {
+        if (!("geolocation" in navigator)) {
+          resolve(null);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+        );
+      });
+
+    let loc = await tryBrowserGeo();
+    
+    // Fallback to IP-based geolocation
+    if (!loc) {
+      loc = await getLocationByIP();
+    }
+
+    if (loc) {
+      setUserLocation(loc);
+      setSortBy("distance");
+      setLocating(false);
+      toast({
+        title: "📍 Location found",
+        description: "Showing providers closest to you with estimated travel times.",
+      });
+    } else {
+      setLocationError("Unable to detect your location. Please check your browser's location permissions and try again.");
+      setLocating(false);
+    }
   };
 
+  // Auto-detect location on mount
   useEffect(() => {
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    const autoDetect = async () => {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+            setSortBy("distance");
+          },
+          async () => {
+            // Silent IP fallback on mount
+            const ipLoc = await getLocationByIP();
+            if (ipLoc) {
+              setUserLocation(ipLoc);
+              setSortBy("distance");
+            }
+          },
+          { timeout: 10000, maximumAge: 300000 }
+        );
+      } else {
+        const ipLoc = await getLocationByIP();
+        if (ipLoc) {
+          setUserLocation(ipLoc);
           setSortBy("distance");
-        },
-        () => {}
-      );
-    }
+        }
+      }
+    };
+    autoDetect();
   }, []);
 
   const categories = useMemo(() => [
@@ -358,7 +429,7 @@ const Marketplace = () => {
                 </Button>
               </div>
               {locationError && <p className="text-sm text-destructive mt-2 text-center">{locationError}</p>}
-              {userLocation && <p className="text-xs text-muted-foreground mt-2 text-center">📍 Showing providers sorted by distance from your location</p>}
+              {userLocation && <p className="text-xs text-muted-foreground mt-2 text-center">📍 Showing top 50 closest providers with estimated cab travel time</p>}
             </div>
           </div>
         </section>
@@ -476,11 +547,16 @@ const Marketplace = () => {
                               )}
                             </div>
                             <p className="text-sm text-muted-foreground mb-1">{provider.specialty}</p>
-                            <div className="flex items-center gap-4 text-sm">
+                            <div className="flex items-center gap-4 text-sm flex-wrap">
                               <span className="flex items-center gap-1 text-muted-foreground">
                                 <MapPin className="w-3 h-3" /> {provider.location}
-                                {dist !== null && <span className="text-primary font-medium ml-1">({dist.toFixed(1)} km)</span>}
                               </span>
+                              {dist !== null && (
+                                <span className="inline-flex items-center gap-1.5 text-primary font-medium">
+                                  <Navigation className="w-3 h-3" />
+                                  {formatDistance(dist)} · 🚕 {estimateCabTime(dist)}
+                                </span>
+                              )}
                               <StarRating
                                 rating={getRating(provider.id).avgRating}
                                 reviewCount={getRating(provider.id).reviewCount}
@@ -537,15 +613,18 @@ const Marketplace = () => {
                           reviewCount={getRating(provider.id).reviewCount}
                         />
 
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
                           <MapPin className="w-3 h-3 shrink-0" />
                           <span className="truncate">{provider.location}</span>
-                          {dist !== null && (
-                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0 bg-primary/10 text-primary border-0">
-                              {dist.toFixed(1)} km
-                            </Badge>
-                          )}
                         </div>
+                        {dist !== null && (
+                          <div className="flex items-center gap-1.5 text-xs mb-2">
+                            <Navigation className="w-3 h-3 text-primary shrink-0" />
+                            <span className="text-primary font-medium">{formatDistance(dist)}</span>
+                            <span className="text-muted-foreground">·</span>
+                            <span className="text-muted-foreground">🚕 {estimateCabTime(dist)}</span>
+                          </div>
+                        )}
 
                         <div className="flex items-center gap-1.5 text-xs mb-3">
                           <Clock className="w-3 h-3 text-primary" />
