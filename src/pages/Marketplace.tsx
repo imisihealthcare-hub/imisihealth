@@ -240,33 +240,73 @@ const Marketplace = () => {
     return [...dbProviders, ...filtered];
   }, [dbProviders]);
 
-  const requestLocation = () => {
+  const requestLocation = async () => {
     setLocating(true);
     setLocationError("");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setLocating(false);
-        setSortBy("distance");
-      },
-      () => {
-        setLocationError("Unable to get your location. Please enable location services.");
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    
+    // Try browser geolocation first
+    const tryBrowserGeo = (): Promise<{ lat: number; lng: number } | null> =>
+      new Promise((resolve) => {
+        if (!("geolocation" in navigator)) {
+          resolve(null);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+        );
+      });
+
+    let loc = await tryBrowserGeo();
+    
+    // Fallback to IP-based geolocation
+    if (!loc) {
+      loc = await getLocationByIP();
+    }
+
+    if (loc) {
+      setUserLocation(loc);
+      setSortBy("distance");
+      setLocating(false);
+      toast({
+        title: "📍 Location found",
+        description: "Showing providers closest to you with estimated travel times.",
+      });
+    } else {
+      setLocationError("Unable to detect your location. Please check your browser's location permissions and try again.");
+      setLocating(false);
+    }
   };
 
+  // Auto-detect location on mount
   useEffect(() => {
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    const autoDetect = async () => {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+            setSortBy("distance");
+          },
+          async () => {
+            // Silent IP fallback on mount
+            const ipLoc = await getLocationByIP();
+            if (ipLoc) {
+              setUserLocation(ipLoc);
+              setSortBy("distance");
+            }
+          },
+          { timeout: 10000, maximumAge: 300000 }
+        );
+      } else {
+        const ipLoc = await getLocationByIP();
+        if (ipLoc) {
+          setUserLocation(ipLoc);
           setSortBy("distance");
-        },
-        () => {}
-      );
-    }
+        }
+      }
+    };
+    autoDetect();
   }, []);
 
   const categories = useMemo(() => [
