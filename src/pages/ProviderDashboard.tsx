@@ -5,6 +5,7 @@ import ProviderPatientHealth from "@/components/dashboard/ProviderPatientHealth"
 import ProviderAppointments from "@/components/dashboard/ProviderAppointments";
 import ProviderServices from "@/components/dashboard/ProviderServices";
 import ProviderAvailability from "@/components/dashboard/ProviderAvailability";
+import XPAQueueDashboard from "@/components/dashboard/xpa/XPAQueueDashboard";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import {
   ArrowRightLeft,
   FileHeart,
   Briefcase,
+  Stethoscope,
 } from "lucide-react";
 import {
   Sidebar,
@@ -64,6 +66,7 @@ type ProviderData = {
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/provider-dashboard" },
+  { title: "xPA Console", icon: Stethoscope, path: "/provider-dashboard/xpa" },
   { title: "Appointments", icon: Calendar, path: "/provider-dashboard/appointments" },
   { title: "Services", icon: Briefcase, path: "/provider-dashboard/services" },
   { title: "Availability", icon: Clock, path: "/provider-dashboard/availability" },
@@ -89,7 +92,8 @@ const ProviderDashboard = () => {
 
   useEffect(() => {
     const path = location.pathname;
-    if (path.includes("/patient-records")) setActiveSection("patient records");
+    if (path.includes("/xpa")) setActiveSection("xpa console");
+    else if (path.includes("/patient-records")) setActiveSection("patient records");
     else if (path.includes("/appointments")) setActiveSection("appointments");
     else if (path.includes("/services")) setActiveSection("services");
     else if (path.includes("/availability")) setActiveSection("availability");
@@ -509,6 +513,14 @@ const ProviderDashboard = () => {
                   </Card>
                 )}
               </div>
+            )}
+
+            {activeSection === "xpa console" && providerData?.verification_status === "approved" && (
+              <XPAQueueDashboard
+                providerId={providerData.id}
+                providerName={providerData.full_name}
+                providerType={providerData.provider_type}
+              />
             )}
 
             {activeSection === "appointments" && providerData && (

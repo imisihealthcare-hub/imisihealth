@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.confam-payment-settle]
 verify_jwt = false
+
+[functions.consultation-assistant]
+verify_jwt = true
