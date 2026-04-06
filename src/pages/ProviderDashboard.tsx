@@ -5,6 +5,7 @@ import ProviderPatientHealth from "@/components/dashboard/ProviderPatientHealth"
 import ProviderAppointments from "@/components/dashboard/ProviderAppointments";
 import ProviderServices from "@/components/dashboard/ProviderServices";
 import ProviderAvailability from "@/components/dashboard/ProviderAvailability";
+import XPAQueueDashboard from "@/components/dashboard/xpa/XPAQueueDashboard";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import {
   ArrowRightLeft,
   FileHeart,
   Briefcase,
+  Stethoscope,
 } from "lucide-react";
 import {
   Sidebar,
@@ -64,6 +66,7 @@ type ProviderData = {
 
 const menuItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/provider-dashboard" },
+  { title: "xPA Console", icon: Stethoscope, path: "/provider-dashboard/xpa" },
   { title: "Appointments", icon: Calendar, path: "/provider-dashboard/appointments" },
   { title: "Services", icon: Briefcase, path: "/provider-dashboard/services" },
   { title: "Availability", icon: Clock, path: "/provider-dashboard/availability" },
