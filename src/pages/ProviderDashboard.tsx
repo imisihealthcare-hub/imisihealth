@@ -92,7 +92,8 @@ const ProviderDashboard = () => {
 
   useEffect(() => {
     const path = location.pathname;
-    if (path.includes("/patient-records")) setActiveSection("patient records");
+    if (path.includes("/xpa")) setActiveSection("xpa console");
+    else if (path.includes("/patient-records")) setActiveSection("patient records");
     else if (path.includes("/appointments")) setActiveSection("appointments");
     else if (path.includes("/services")) setActiveSection("services");
     else if (path.includes("/availability")) setActiveSection("availability");
@@ -512,6 +513,14 @@ const ProviderDashboard = () => {
                   </Card>
                 )}
               </div>
+            )}
+
+            {activeSection === "xpa console" && providerData?.verification_status === "approved" && (
+              <XPAQueueDashboard
+                providerId={providerData.id}
+                providerName={providerData.full_name}
+                providerType={providerData.provider_type}
+              />
             )}
 
             {activeSection === "appointments" && providerData && (
