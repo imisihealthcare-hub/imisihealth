@@ -74,6 +74,22 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
   const [streamingContent, setStreamingContent] = useState("");
   const resultsEndRef = useRef<HTMLDivElement>(null);
 
+  // Voice dictation for Chief Complaint
+  const chiefComplaintSTT = useSpeechToText({
+    language,
+    onTranscript: useCallback((text: string) => {
+      setChiefComplaint(prev => prev ? prev + " " + text : text);
+    }, []),
+  });
+
+  // Voice dictation for Consultation Notes
+  const consultationNotesSTT = useSpeechToText({
+    language,
+    onTranscript: useCallback((text: string) => {
+      setConsultationNotes(prev => prev ? prev + " " + text : text);
+    }, []),
+  });
+
   const getAge = (dob: string | null) => {
     if (!dob) return null;
     return Math.floor((Date.now() - new Date(dob).getTime()) / 31557600000);
