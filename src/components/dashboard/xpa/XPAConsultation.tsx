@@ -361,7 +361,20 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
           {/* Consultation Notes */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm">Consultation Notes</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm">Consultation Notes</CardTitle>
+                {consultationNotesSTT.isSupported && (
+                  <Button
+                    variant={consultationNotesSTT.isListening ? "destructive" : "outline"}
+                    size="sm"
+                    className="h-7 gap-1 text-xs"
+                    onClick={consultationNotesSTT.toggle}
+                  >
+                    {consultationNotesSTT.isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+                    {consultationNotesSTT.isListening ? "Stop" : "Dictate"}
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-3">
               <Textarea
@@ -371,6 +384,11 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
                 rows={8}
                 className="text-sm"
               />
+              {consultationNotesSTT.isListening && consultationNotesSTT.interimTranscript && (
+                <p className="text-xs text-muted-foreground italic animate-pulse">
+                  🎙️ {consultationNotesSTT.interimTranscript}
+                </p>
+              )}
               <div className="flex items-center gap-2">
                 <Languages className="w-4 h-4 text-muted-foreground" />
                 <Select value={language} onValueChange={setLanguage}>
