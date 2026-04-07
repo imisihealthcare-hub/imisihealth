@@ -327,7 +327,20 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
           {/* Chief Complaint */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm">Chief Complaint</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm">Chief Complaint</CardTitle>
+                {chiefComplaintSTT.isSupported && (
+                  <Button
+                    variant={chiefComplaintSTT.isListening ? "destructive" : "outline"}
+                    size="sm"
+                    className="h-7 gap-1 text-xs"
+                    onClick={chiefComplaintSTT.toggle}
+                  >
+                    {chiefComplaintSTT.isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+                    {chiefComplaintSTT.isListening ? "Stop" : "Dictate"}
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent>
               <Textarea
@@ -337,6 +350,11 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
                 rows={3}
                 className="text-sm"
               />
+              {chiefComplaintSTT.isListening && chiefComplaintSTT.interimTranscript && (
+                <p className="text-xs text-muted-foreground mt-1 italic animate-pulse">
+                  🎙️ {chiefComplaintSTT.interimTranscript}
+                </p>
+              )}
             </CardContent>
           </Card>
 
