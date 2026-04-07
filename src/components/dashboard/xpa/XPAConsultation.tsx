@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -10,9 +10,10 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Stethoscope, FileText, Pill, ArrowRightLeft,
   Loader2, Send, AlertTriangle, Heart, Clock, Brain,
-  Download, Languages, CheckCircle,
+  Download, Languages, CheckCircle, Mic, MicOff,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { useSpeechToText } from "@/hooks/useSpeechToText";
 
 interface PatientData {
   id: string;
