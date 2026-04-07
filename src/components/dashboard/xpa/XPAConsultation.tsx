@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -10,9 +10,10 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Stethoscope, FileText, Pill, ArrowRightLeft,
   Loader2, Send, AlertTriangle, Heart, Clock, Brain,
-  Download, Languages, CheckCircle,
+  Download, Languages, CheckCircle, Mic, MicOff,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { useSpeechToText } from "@/hooks/useSpeechToText";
 
 interface PatientData {
   id: string;
@@ -72,6 +73,22 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
   const [freeformMessages, setFreeformMessages] = useState<Array<{ role: string; content: string }>>([]);
   const [streamingContent, setStreamingContent] = useState("");
   const resultsEndRef = useRef<HTMLDivElement>(null);
+
+  // Voice dictation for Chief Complaint
+  const chiefComplaintSTT = useSpeechToText({
+    language,
+    onTranscript: useCallback((text: string) => {
+      setChiefComplaint(prev => prev ? prev + " " + text : text);
+    }, []),
+  });
+
+  // Voice dictation for Consultation Notes
+  const consultationNotesSTT = useSpeechToText({
+    language,
+    onTranscript: useCallback((text: string) => {
+      setConsultationNotes(prev => prev ? prev + " " + text : text);
+    }, []),
+  });
 
   const getAge = (dob: string | null) => {
     if (!dob) return null;
@@ -310,7 +327,20 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
           {/* Chief Complaint */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm">Chief Complaint</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm">Chief Complaint</CardTitle>
+                {chiefComplaintSTT.isSupported && (
+                  <Button
+                    variant={chiefComplaintSTT.isListening ? "destructive" : "outline"}
+                    size="sm"
+                    className="h-7 gap-1 text-xs"
+                    onClick={chiefComplaintSTT.toggle}
+                  >
+                    {chiefComplaintSTT.isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+                    {chiefComplaintSTT.isListening ? "Stop" : "Dictate"}
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent>
               <Textarea
@@ -320,13 +350,31 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
                 rows={3}
                 className="text-sm"
               />
+              {chiefComplaintSTT.isListening && chiefComplaintSTT.interimTranscript && (
+                <p className="text-xs text-muted-foreground mt-1 italic animate-pulse">
+                  🎙️ {chiefComplaintSTT.interimTranscript}
+                </p>
+              )}
             </CardContent>
           </Card>
 
           {/* Consultation Notes */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm">Consultation Notes</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm">Consultation Notes</CardTitle>
+                {consultationNotesSTT.isSupported && (
+                  <Button
+                    variant={consultationNotesSTT.isListening ? "destructive" : "outline"}
+                    size="sm"
+                    className="h-7 gap-1 text-xs"
+                    onClick={consultationNotesSTT.toggle}
+                  >
+                    {consultationNotesSTT.isListening ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+                    {consultationNotesSTT.isListening ? "Stop" : "Dictate"}
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-3">
               <Textarea
@@ -336,6 +384,11 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
                 rows={8}
                 className="text-sm"
               />
+              {consultationNotesSTT.isListening && consultationNotesSTT.interimTranscript && (
+                <p className="text-xs text-muted-foreground italic animate-pulse">
+                  🎙️ {consultationNotesSTT.interimTranscript}
+                </p>
+              )}
               <div className="flex items-center gap-2">
                 <Languages className="w-4 h-4 text-muted-foreground" />
                 <Select value={language} onValueChange={setLanguage}>
