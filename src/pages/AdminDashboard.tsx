@@ -39,6 +39,12 @@ interface AuditLogEntry {
   created_at: string;
 }
 
+interface ProviderStatusResponse {
+  ok: boolean;
+  message?: string;
+  error?: string;
+}
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, isLoading: authLoading } = useAuth();
@@ -151,7 +157,7 @@ const AdminDashboard = () => {
 
     try {
       // Call edge function to update status and send email
-      const { error } = await supabase.functions.invoke('update-provider-status', {
+      const { data, error } = await supabase.functions.invoke<ProviderStatusResponse>('update-provider-status', {
         body: {
           providerId: selectedProvider.id,
           newStatus,
@@ -160,6 +166,9 @@ const AdminDashboard = () => {
       });
 
       if (error) throw error;
+      if (!data?.ok) {
+        throw new Error(data?.error || "Failed to update provider status");
+      }
 
       // Update local state
       setProviders(prev => prev.map(p => 
@@ -170,7 +179,7 @@ const AdminDashboard = () => {
 
       toast({
         title: "Status Updated",
-        description: `Provider has been ${newStatus}. Email notification sent.`,
+        description: data.message || `Provider has been ${newStatus}. Email notification sent.`,
       });
 
       setSelectedProvider(null);
