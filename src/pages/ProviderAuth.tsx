@@ -263,7 +263,36 @@ const ProviderAuth = () => {
     }
   };
 
-  if (isLoading) {
+  const handleGoogleSignIn = async () => {
+    setIsGoogleLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+
+      if (result.error) {
+        toast({
+          title: "Google sign-in failed",
+          description: result.error.message || "Could not sign in with Google. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (result.redirected) {
+        return;
+      }
+    } catch (error: any) {
+      toast({
+        title: "Google sign-in failed",
+        description: error?.message || "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
