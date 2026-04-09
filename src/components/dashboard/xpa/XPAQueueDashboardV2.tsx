@@ -121,6 +121,36 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
           setLastConsultationMap(map);
         }
       }
+
+      // Fetch last imisi triage message for each patient (from their health assistant chat)
+      const userIds = [...new Set(normalized.map((a: any) => a.patient?.user_id).filter(Boolean))];
+      if (userIds.length > 0) {
+        const patientUserIdMap: Record<string, string> = {};
+        for (const a of normalized) {
+          if (a.patient?.user_id && a.patient?.id) {
+            patientUserIdMap[a.patient.user_id] = a.patient.id;
+          }
+        }
+        
+        const { data: chatMsgs } = await supabase
+          .from("chat_messages")
+          .select("user_id, content, role, created_at")
+          .in("user_id", userIds)
+          .eq("role", "user")
+          .order("created_at", { ascending: false })
+          .limit(userIds.length * 2);
+        
+        if (chatMsgs) {
+          const tMap: Record<string, string> = {};
+          for (const msg of chatMsgs as any[]) {
+            const pId = patientUserIdMap[msg.user_id];
+            if (pId && !tMap[pId]) {
+              tMap[pId] = msg.content.substring(0, 120) + (msg.content.length > 120 ? "..." : "");
+            }
+          }
+          setTriageMap(tMap);
+        }
+      }
     }
     setIsLoading(false);
   }, [providerId, toast]);
