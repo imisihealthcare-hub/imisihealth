@@ -49,6 +49,7 @@ interface XPAConsultationProps {
   appointment: QueueAppointment;
   providerName: string;
   providerType: string;
+  providerId: string;
   onComplete: () => void;
   onBack: () => void;
 }
