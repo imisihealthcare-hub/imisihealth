@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { format } from "date-fns";
+import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,10 +11,13 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Stethoscope, FileText, Pill, ArrowRightLeft,
   Loader2, Send, AlertTriangle, Heart, Clock, Brain,
-  Download, Languages, CheckCircle, Mic, MicOff,
+  Download, Languages, CheckCircle, Mic, MicOff, History, Save,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useSpeechToText } from "@/hooks/useSpeechToText";
+import XPAConsultationHistory from "./XPAConsultationHistory";
+import XPAPrescriptionWallet from "./XPAPrescriptionWallet";
+import XPAHmoPreAuth from "./XPAHmoPreAuth";
 
 interface PatientData {
   id: string;
