@@ -671,6 +671,10 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
                 </div>
               </Card>
             </TabsContent>
+
+            <TabsContent value="history" className="mt-3">
+              <XPAConsultationHistory patientId={p?.id} patientName={p?.full_name || "Patient"} />
+            </TabsContent>
           </Tabs>
         </div>
       </div>
