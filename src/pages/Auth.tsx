@@ -65,7 +65,28 @@ const Auth = () => {
 
   useEffect(() => {
     if (!isLoading && user) {
-      navigate("/", { replace: true });
+      if (isAdminLogin) {
+        // Check admin role before redirecting
+        const checkAdmin = async () => {
+          const [adminRes, superRes] = await Promise.all([
+            supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' as any }),
+            supabase.rpc('has_role', { _user_id: user.id, _role: 'super_admin' as any }),
+          ]);
+          if (adminRes.data === true || superRes.data === true) {
+            navigate("/admin", { replace: true });
+          } else {
+            toast({
+              title: "Access Denied",
+              description: "This account does not have admin privileges.",
+              variant: "destructive",
+            });
+            supabase.auth.signOut();
+          }
+        };
+        checkAdmin();
+      } else {
+        navigate("/", { replace: true });
+      }
     }
   }, [user, isLoading, navigate]);
 
