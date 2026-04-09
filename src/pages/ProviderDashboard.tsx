@@ -89,6 +89,7 @@ const ProviderDashboard = () => {
   const [activeSection, setActiveSection] = useState("dashboard");
   const [appointmentCounts, setAppointmentCounts] = useState({ pending: 0, confirmed: 0, completed: 0, total: 0 });
   const [serviceCount, setServiceCount] = useState(0);
+  const [isUploadingLicense, setIsUploadingLicense] = useState(false);
 
   useEffect(() => {
     const path = location.pathname;
