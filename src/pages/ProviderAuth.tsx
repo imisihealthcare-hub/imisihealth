@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Lock, User, ArrowLeft, Loader2, MapPin, Upload, Phone } from "lucide-react";
+import { Mail, User, ArrowLeft, Loader2, MapPin, Upload, Phone } from "lucide-react";
+import { PasswordInput } from "@/components/PasswordInput";
 import imisiAuthLogo from "@/assets/imisi-auth-logo.jpg";
 import { z } from "zod";
 import {
@@ -368,18 +369,13 @@ const ProviderAuth = () => {
 
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Create a password"
-                      className="pl-10"
-                      disabled={isSubmitting}
-                    />
-                  </div>
+                  <PasswordInput
+                    id="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Create a password"
+                    disabled={isSubmitting}
+                  />
                   {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
                 </div>
               </>
@@ -407,17 +403,13 @@ const ProviderAuth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your password"
-                      className="pl-10"
-                      disabled={isSubmitting}
-                    />
-                  </div>
+                  <PasswordInput
+                    id="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    disabled={isSubmitting}
+                  />
                   {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
                 </div>
               </>
