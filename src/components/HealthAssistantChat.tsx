@@ -20,6 +20,7 @@ interface Message {
 
 interface BookingAction {
   provider_type: string;
+  provider_name?: string;
   date: string;
   time: string;
   service_type: string;
@@ -307,22 +308,36 @@ const HealthAssistantChat = () => {
       const providerType = validProviderTypes.includes(booking.provider_type as ProviderType)
         ? (booking.provider_type as ProviderType) : "doctor";
 
-      // Try exact provider type first, then fall back to any verified provider
-      let { data: providers, error: providerError } = await supabase
-        .from("providers")
-        .select("id, full_name, provider_type, latitude, longitude")
-        .eq("verification_status", "approved")
-        .eq("provider_type", providerType);
+      // If a specific provider name was requested, try to match it first
+      let providers: { id: string; full_name: string; provider_type: string; latitude: number | null; longitude: number | null }[] | null = null;
 
-      if (providerError) throw providerError;
+      if (booking.provider_name) {
+        const { data, error } = await supabase
+          .from("providers")
+          .select("id, full_name, provider_type, latitude, longitude")
+          .eq("verification_status", "approved")
+          .ilike("full_name", `%${booking.provider_name}%`);
+        if (error) throw error;
+        providers = data;
+      }
 
-      // Fallback: if no providers of the exact type, try any verified provider
+      // If no name match or no name provided, try by provider type
+      if (!providers || providers.length === 0) {
+        const { data, error } = await supabase
+          .from("providers")
+          .select("id, full_name, provider_type, latitude, longitude")
+          .eq("verification_status", "approved")
+          .eq("provider_type", providerType);
+        if (error) throw error;
+        providers = data;
+      }
+
+      // Final fallback: any verified provider
       if (!providers || providers.length === 0) {
         const { data: fallbackProviders, error: fallbackError } = await supabase
           .from("providers")
           .select("id, full_name, provider_type, latitude, longitude")
           .eq("verification_status", "approved");
-
         if (fallbackError) throw fallbackError;
         providers = fallbackProviders;
       }

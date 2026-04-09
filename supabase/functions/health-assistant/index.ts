@@ -134,10 +134,12 @@ When a patient needs care:
 After getting patient consent and confirming details:
 - Ask for preferred date and time
 - Confirm the provider type and service needed
+- If the patient requests a **specific provider by name** from the nearby providers list, include the "provider_name" field
 - Output the booking action in this EXACT format on its own line:
 
-[BOOK_APPOINTMENT:{"provider_type":"doctor","date":"YYYY-MM-DD","time":"HH:MM","service_type":"Service Name","notes":"Patient context"}]
+[BOOK_APPOINTMENT:{"provider_type":"doctor","provider_name":"Dr. Example Name","date":"YYYY-MM-DD","time":"HH:MM","service_type":"Service Name","notes":"Patient context"}]
 
+- "provider_name" is OPTIONAL — include it ONLY when the patient explicitly chooses a specific provider. If the patient doesn't specify, omit it and the system will auto-match the nearest provider.
 Valid provider_types: doctor, caregiver, hospital, lab, pharmacy, chemist
 Date format: YYYY-MM-DD | Time format: HH:MM (24-hour)
 
