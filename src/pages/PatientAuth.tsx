@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -261,19 +262,28 @@ const PatientAuth = () => {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/`,
-        },
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
       });
-      if (error) {
+
+      if (result.error) {
         toast({
-          title: "Google sign in failed",
-          description: error.message,
+          title: "Google sign-in failed",
+          description: result.error.message || "Could not sign in with Google. Please try again.",
           variant: "destructive",
         });
+        return;
       }
+
+      if (result.redirected) {
+        return;
+      }
+    } catch (error: any) {
+      toast({
+        title: "Google sign-in failed",
+        description: error?.message || "An unexpected error occurred.",
+        variant: "destructive",
+      });
     } finally {
       setIsGoogleLoading(false);
     }
