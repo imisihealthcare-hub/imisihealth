@@ -112,6 +112,9 @@ Deno.serve(async (req) => {
     if (message === "WALLET_AUTH_ERROR") {
       return jsonResponse({ error: "Wallet service is temporarily unavailable. Please try again later.", errorCode: "AUTH_ERROR" }, 503);
     }
+    if (message === "Unauthorized" || message === "Missing authorization header") {
+      return jsonResponse({ error: "Unauthorized", errorCode: "UNAUTHORIZED" }, 401);
+    }
     
     return jsonResponse({ error: message }, 500);
   }
