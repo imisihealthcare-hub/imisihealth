@@ -317,7 +317,7 @@ const HealthAssistantChat = () => {
           .select("id, full_name, provider_type, latitude, longitude")
           .eq("verification_status", "approved")
           .ilike("full_name", `%${booking.provider_name}%`);
-        providerError = error;
+        if (error) throw error;
         providers = data;
       }
 
