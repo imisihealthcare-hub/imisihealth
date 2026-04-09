@@ -359,6 +359,8 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
           </Card>
 
           {/* Chief Complaint */}
+          {/* HMO Pre-Auth Status */}
+          <XPAHmoPreAuth patientId={p?.id} serviceType={appointment.service_type} />
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
