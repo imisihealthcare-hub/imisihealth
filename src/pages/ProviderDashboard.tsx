@@ -763,6 +763,13 @@ const ProviderDashboard = () => {
             )}
           </main>
         </div>
+
+        {/* xPA Floating Chat Agent */}
+        <XPAChatPopup
+          providerName={providerData.full_name}
+          providerType={providerData.provider_type}
+          providerId={providerData.id}
+        />
       </div>
     </SidebarProvider>
   );
