@@ -423,7 +423,6 @@ const PatientAuth = () => {
 
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
-                  <div className="relative">
                   <PasswordInput
                     id="password"
                     value={password}
