@@ -348,7 +348,7 @@ const XPAChatPopup = ({
                     onClick={toggleListening}
                     className={`p-2 rounded-full transition-colors flex-shrink-0 ${
                       isListening
-                        ? "bg-red-500/10 text-red-500 animate-pulse"
+                        ? "bg-destructive/10 text-destructive animate-pulse"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted"
                     }`}
                     aria-label={isListening ? "Stop recording" : "Start recording"}
