@@ -973,6 +973,34 @@ const XPAChatPopup = ({
                     </button>
                   ))}
                 </div>
+                {/* Completed patients section */}
+                {completedPatients.length > 0 && (
+                  <div>
+                    <button
+                      onClick={() => setShowCompleted(!showCompleted)}
+                      className="text-[11px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 w-full"
+                    >
+                      {showCompleted ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                      <CheckCircle2 className="w-3 h-3 text-primary" />
+                      Completed today ({completedPatients.length})
+                    </button>
+                    {showCompleted && (
+                      <div className="mt-1.5 space-y-1 max-h-32 overflow-y-auto">
+                        {completedPatients.map((cp, i) => (
+                          <div key={i} className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-muted/50 text-[11px]">
+                            <div className="flex items-center gap-1.5">
+                              <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" />
+                              <span className="font-medium text-foreground">{cp.name}</span>
+                            </div>
+                            <span className="text-muted-foreground">
+                              {cp.service || "Consultation"} · {new Date(cp.completedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
