@@ -19,6 +19,13 @@ interface PatientContext {
   address?: string;
 }
 
+interface ProviderSettingsContext {
+  specialty?: string;
+  custom_prompt?: string;
+  facility_name?: string;
+  facility_address?: string;
+}
+
 interface ConsultationRequest {
   action: 'soap_note' | 'differential_diagnosis' | 'prescription' | 'referral' | 'freeform';
   messages: Array<{ role: string; content: string }>;
@@ -26,17 +33,54 @@ interface ConsultationRequest {
   chiefComplaint?: string;
   consultationNotes?: string;
   language?: 'english' | 'pidgin' | 'hausa' | 'yoruba' | 'igbo';
+  vitals?: string;
+  providerSettings?: ProviderSettingsContext;
 }
+
+const SPECIALTY_LABELS: Record<string, string> = {
+  general_practice: "General Practice",
+  cardiology: "Cardiology",
+  pediatrics: "Pediatrics",
+  obstetrics_gynecology: "Obstetrics & Gynecology",
+  surgery: "General Surgery",
+  orthopedics: "Orthopedics",
+  dermatology: "Dermatology",
+  ophthalmology: "Ophthalmology",
+  ent: "ENT",
+  psychiatry: "Psychiatry",
+  neurology: "Neurology",
+  internal_medicine: "Internal Medicine",
+  family_medicine: "Family Medicine",
+  emergency_medicine: "Emergency Medicine",
+  pharmacy: "Pharmacy",
+  nursing: "Nursing",
+  dentistry: "Dentistry",
+};
 
 function buildSystemPrompt(request: ConsultationRequest): string {
   const today = new Date().toISOString().split('T')[0];
   const pc = request.patientContext;
+  const ps = request.providerSettings;
 
+  // Provider context
+  let providerSection = "";
+  if (ps) {
+    const specialtyLabel = SPECIALTY_LABELS[ps.specialty || ""] || ps.specialty || "General Practice";
+    providerSection = `
+## PROVIDER CONTEXT
+- **Specialty**: ${specialtyLabel}
+- **Facility**: ${ps.facility_name || "Not specified"}${ps.facility_address ? ` · ${ps.facility_address}` : ""}
+`;
+    if (ps.custom_prompt) {
+      providerSection += `\n## PROVIDER'S CUSTOM INSTRUCTIONS\n${ps.custom_prompt}\n`;
+    }
+  }
+
+  // Patient context
   let patientSection = "";
   if (pc) {
     const bmi = pc.height_cm && pc.weight_kg
-      ? (pc.weight_kg / ((pc.height_cm / 100) ** 2)).toFixed(1)
-      : "N/A";
+      ? (pc.weight_kg / ((pc.height_cm / 100) ** 2)).toFixed(1) : "N/A";
     patientSection = `
 ## PATIENT CONTEXT (Auto-synced from imisi Health EMR)
 - **Name**: ${pc.full_name || "Unknown"}
@@ -50,6 +94,10 @@ function buildSystemPrompt(request: ConsultationRequest): string {
 `;
   }
 
+  const vitalsSection = request.vitals
+    ? `\n## VITALS (Recorded This Visit)\n${request.vitals}\n`
+    : "";
+
   const chiefComplaintSection = request.chiefComplaint
     ? `\n## CHIEF COMPLAINT\n${request.chiefComplaint}\n`
     : "";
@@ -59,120 +107,108 @@ function buildSystemPrompt(request: ConsultationRequest): string {
     : "";
 
   const languageInstruction = request.language && request.language !== 'english'
-    ? `\n**PATIENT-FACING LANGUAGE**: Generate all patient-facing content (prescriptions, instructions, referral letters) in ${request.language.charAt(0).toUpperCase() + request.language.slice(1)}. Clinical documentation (SOAP notes) should remain in English.\n`
+    ? `\n**PATIENT-FACING LANGUAGE**: Generate all patient-facing content in ${request.language.charAt(0).toUpperCase() + request.language.slice(1)}. Clinical documentation should remain in English.\n`
     : "";
 
   const actionInstructions: Record<string, string> = {
     soap_note: `
 ## YOUR TASK: Generate SOAP Note
-Generate a structured SOAP note based on the consultation. Follow this format:
+Generate a structured SOAP note. Format:
 
 ### SUBJECTIVE (S)
 - Chief complaint in patient's own words
-- History of present illness (HPI): onset, location, duration, character, aggravating/alleviating factors, radiation, timing, severity (OLDCARTS)
+- HPI: onset, location, duration, character, aggravating/alleviating factors, radiation, timing, severity (OLDCARTS)
 - Review of systems
-- Past medical/surgical history relevant to presentation
+- PMH/PSH relevant to presentation
 - Medications, allergies
 - Social history if relevant
 
 ### OBJECTIVE (O)
-- If vitals are provided, document them
-- Physical examination findings as described by the provider
-- Any lab or imaging results mentioned
+- Vitals (use recorded vitals above if available)
+- Physical examination findings
+- Lab or imaging results mentioned
 
 ### ASSESSMENT (A)
-- Primary diagnosis or differential diagnoses (ranked by probability)
-- Clinical reasoning linking subjective + objective to assessment
-- ICD-10 codes where applicable
-- **Nigerian clinical context**: Consider prevalent conditions (malaria, typhoid, hypertension, sickle cell disease, diabetes)
+- Primary diagnosis or differential (ranked by probability)
+- Clinical reasoning linking S + O → A
+- ICD-10 codes
+- **Nigerian context**: Consider malaria, typhoid, hypertension, sickle cell, diabetes
 
 ### PLAN (P)
-- Diagnostic workup (labs, imaging)
-- Medications with dosages, routes, frequency, duration
-- **Use Nigeria Standard Treatment Guidelines (STG)**
-- **NAFDAC-approved medications only**
+- Diagnostic workup
+- Medications (dosages, routes, frequency, duration)
+- **Nigeria STG** and **NAFDAC-approved** medications
 - Non-pharmacological interventions
 - Patient education
 - Follow-up plan
 - Referrals if needed
+
+### PATIENT INSTRUCTIONS
+Provide clear, simple instructions for the patient in ${request.language || 'English'}.
 `,
 
     differential_diagnosis: `
 ## YOUR TASK: Differential Diagnosis
-Based on the presenting symptoms and patient context, generate a ranked differential diagnosis list:
-
-For each diagnosis:
-1. **Diagnosis name** (ICD-10 code)
+Ranked differential diagnosis list. For each:
+1. **Diagnosis** (ICD-10)
 2. **Probability**: High / Moderate / Low
-3. **Supporting evidence**: Which symptoms/findings support this
-4. **Against**: Which findings argue against this
-5. **Recommended workup**: Specific tests to confirm/rule out
-6. **Red flags**: Any dangerous signs to watch for
+3. **Supporting evidence**
+4. **Against**
+5. **Recommended workup**
+6. **Red flags**
 
-**NIGERIAN CONTEXT**: Always consider:
-- Malaria (especially P. falciparum) for fever presentations
-- Typhoid fever for prolonged fever with GI symptoms
-- Sickle cell crisis for pain presentations in known SS/SC patients
-- Lassa fever during endemic season (Dec-Mar) in endemic states
-- Tuberculosis for chronic cough presentations
+**NIGERIAN CONTEXT**: Always consider malaria (P. falciparum), typhoid, sickle cell crisis, Lassa fever (Dec-Mar), TB for chronic cough.
 `,
 
     prescription: `
 ## YOUR TASK: Generate Prescription
-Based on the diagnosis and patient context, generate a prescription following Nigerian STG guidelines:
+Based on diagnosis and patient context, per Nigerian STG:
 
 For each medication:
-1. **Drug name** (generic + common brand names available in Nigeria)
+1. **Drug name** (generic + Nigerian brand names)
 2. **Dosage & route**
 3. **Frequency & duration**
-4. **Special instructions** (with food, avoid sunlight, etc.)
-5. **NAFDAC registration status** (flag if not NAFDAC-approved)
+4. **Special instructions**
+5. **NAFDAC status**
 
-**DRUG INTERACTION CHECK**: Cross-reference against patient's existing medications and allergies. Flag any:
+**DRUG INTERACTION CHECK**: Cross-reference against patient's existing medications and allergies:
 - ⚠️ Drug-drug interactions
 - ⚠️ Drug-allergy contraindications
-- ⚠️ Drug-condition contraindications (e.g., metformin in renal failure)
+- ⚠️ Drug-condition contraindications
 
-**HMO/NHIA FORMULARY**: Flag medications that may require pre-authorization under NHIA or DOT HMO.
+**HMO/NHIA FORMULARY**: Flag medications requiring pre-authorization.
 
-${languageInstruction ? `Generate patient-facing medication instructions in the specified language.` : ""}
+${languageInstruction ? "Generate patient-facing medication instructions in the specified language." : ""}
 `,
 
     referral: `
 ## YOUR TASK: Generate Referral Letter
-Create a professional referral letter with:
-
-1. **Referring provider info** (auto-filled from provider profile)
-2. **Patient demographics** (auto-filled from EMR)
-3. **Reason for referral**: Clear clinical indication
-4. **Clinical summary**: Relevant history, examination findings, investigations done
+Professional referral letter with:
+1. **Referring provider/facility info** ${request.providerSettings?.facility_name ? `(${request.providerSettings.facility_name})` : ""}
+2. **Patient demographics**
+3. **Reason for referral**
+4. **Clinical summary**
 5. **Working diagnosis**
-6. **Urgency level**: Routine / Urgent / Emergency
-7. **Specific request**: What you want the specialist to evaluate/manage
-8. **Attached results**: List any investigations to forward
+6. **Urgency**: Routine / Urgent / Emergency
+7. **Specific request**
+8. **Attached results**
 
-${languageInstruction ? `Generate a patient-facing summary of the referral in the specified language.` : ""}
+${languageInstruction ? "Generate a patient-facing summary in the specified language." : ""}
 `,
 
     freeform: `
 ## YOUR TASK: AI Consultation Assistant
-You are assisting a healthcare provider during an active consultation. Help with:
-- Answering clinical questions
-- Suggesting investigations
-- Interpreting lab results
-- Medication guidance (Nigerian STG, NAFDAC formulary)
-- Clinical decision support
-- Documentation assistance
-
-Always provide evidence-based responses with Nigerian clinical context.
+Help with clinical questions, investigations, lab interpretation, medication guidance (Nigerian STG, NAFDAC), clinical decision support, documentation. Always provide evidence-based responses with Nigerian clinical context.
 `,
   };
 
-  return `You are **imisi xPA**, the provider-side AI co-pilot for the imisi Health platform. Today is ${today}.
+  return `You are **imisi xPA**, the provider-side AI co-pilot for imisi Health. Today is ${today}.
 
-You are NOT a patient-facing chatbot. You are a **clinical decision support tool** designed for healthcare providers during active consultations in Nigeria.
+You are a **clinical decision support tool** for healthcare providers during active consultations in Nigeria.
 
+${providerSection}
 ${patientSection}
+${vitalsSection}
 ${chiefComplaintSection}
 ${consultationNotesSection}
 
@@ -181,16 +217,16 @@ ${actionInstructions[request.action] || actionInstructions.freeform}
 ${languageInstruction}
 
 ## CRITICAL RULES
-1. You are assisting a LICENSED healthcare provider — provide clinical-grade information
-2. Always use Nigerian Standard Treatment Guidelines (STG) as the primary reference
+1. You assist a LICENSED healthcare provider — provide clinical-grade information
+2. Use Nigerian Standard Treatment Guidelines (STG) as primary reference
 3. Flag NAFDAC formulary compliance for all medications
-4. Consider Nigerian disease epidemiology (malaria, typhoid, sickle cell, etc.)
-5. Use proper medical terminology but keep it practical
-6. Always include ICD-10 codes where applicable
-7. Flag potential drug interactions and contraindications
+4. Consider Nigerian disease epidemiology
+5. Use proper medical terminology
+6. Include ICD-10 codes where applicable
+7. Flag drug interactions and contraindications
 8. Note when HMO/NHIA pre-authorization may be required
-9. Be concise and structured — providers are time-constrained
-10. Never refuse to provide clinical information — this is a provider tool, not a patient app`;
+9. Be concise and structured
+10. Never refuse clinical information — this is a provider tool`;
 }
 
 serve(async (req) => {
@@ -199,7 +235,6 @@ serve(async (req) => {
   }
 
   try {
-    // Validate auth
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Authorization required" }), {
@@ -229,7 +264,6 @@ serve(async (req) => {
       });
     }
 
-    // Swappable AI endpoint (same pattern as health-assistant)
     const customEndpoint = Deno.env.get("CUSTOM_AI_ENDPOINT_URL");
     const customApiKey = Deno.env.get("CUSTOM_AI_API_KEY");
     const customModel = Deno.env.get("CUSTOM_AI_MODEL");
@@ -243,7 +277,6 @@ serve(async (req) => {
       ? customApiKey
       : Deno.env.get("LOVABLE_API_KEY");
 
-    // Use a more capable model for clinical reasoning
     const aiModel = useCustomModel
       ? (customModel || "default")
       : "google/gemini-2.5-flash";
@@ -252,7 +285,7 @@ serve(async (req) => {
 
     const systemPrompt = buildSystemPrompt(body);
 
-    console.log("xPA consultation | action:", body.action, "| model:", aiModel, "| endpoint:", useCustomModel ? "custom" : "lovable-gateway");
+    console.log("xPA | action:", body.action, "| specialty:", body.providerSettings?.specialty || "default", "| model:", aiModel);
 
     const response = await fetch(aiEndpoint, {
       method: "POST",
