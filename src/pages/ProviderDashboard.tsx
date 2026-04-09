@@ -675,7 +675,27 @@ const ProviderDashboard = () => {
                           <ExternalLink className="w-4 h-4 text-muted-foreground" />
                         </a>
                       ) : (
-                        <p className="text-muted-foreground">No documents uploaded</p>
+                        <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                          <input
+                            id="license-upload"
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            onChange={handleLicenseUpload}
+                            className="hidden"
+                            disabled={isUploadingLicense}
+                          />
+                          <label htmlFor="license-upload" className="cursor-pointer flex flex-col items-center gap-2">
+                            {isUploadingLicense ? (
+                              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                            ) : (
+                              <FileCheck className="w-8 h-8 text-muted-foreground" />
+                            )}
+                            <span className="text-sm font-medium">
+                              {isUploadingLicense ? "Uploading..." : "Upload your license document"}
+                            </span>
+                            <span className="text-xs text-muted-foreground">PDF, JPG, PNG (max 10MB)</span>
+                          </label>
+                        </div>
                       )}
                     </div>
                   </CardContent>
