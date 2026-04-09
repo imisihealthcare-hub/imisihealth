@@ -470,7 +470,11 @@ const XPAChatPopup = ({
         },
       ]);
 
-      // Remove from queue and clear active patient
+      // Move to completed list and clear active patient
+      setCompletedPatients((prev) => [
+        { name: activePatient.patient.full_name, service: activePatient.service_type, completedAt: new Date().toISOString() },
+        ...prev,
+      ]);
       setPatientQueue((prev) => prev.filter((q) => q.appointmentId !== activePatient.appointmentId));
       setActivePatient(null);
       setShowVitals(false);
