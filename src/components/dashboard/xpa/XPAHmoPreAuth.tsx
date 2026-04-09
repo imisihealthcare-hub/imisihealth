@@ -39,7 +39,7 @@ const XPAHmoPreAuth = ({ patientId, serviceType }: XPAHmoPreAuthProps) => {
   }
 
   return (
-    <Card className={`border-${hmoStatus.preAuthStatus === 'approved' ? 'green' : hmoStatus.preAuthStatus === 'denied' ? 'red' : 'yellow'}-200`}>
+    <Card className={hmoStatus.preAuthStatus === 'approved' ? 'border-green-200' : hmoStatus.preAuthStatus === 'denied' ? 'border-red-200' : 'border-yellow-200'}>
       <CardContent className="p-3 space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

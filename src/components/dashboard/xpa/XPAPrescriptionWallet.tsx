@@ -43,10 +43,10 @@ const XPAPrescriptionWallet = ({
 
       if (!patient) throw new Error("Patient not found");
 
-      // Check if patient has a wallet
+      // Check if patient has a wallet and get current balance
       const { data: wallet } = await supabase
         .from("wallets")
-        .select("id")
+        .select("id, balance")
         .eq("user_id", patient.user_id)
         .single();
 
@@ -60,11 +60,15 @@ const XPAPrescriptionWallet = ({
         return;
       }
 
+      const chargeAmount = parseFloat(amount);
+      const balanceAfter = wallet.balance - chargeAmount;
+
       // Create a wallet transaction (debit request) for the prescription
       const { error } = await supabase.from("wallet_transactions").insert({
         wallet_id: wallet.id,
         type: "prescription_charge",
-        amount: parseFloat(amount),
+        amount: chargeAmount,
+        balance_after: balanceAfter,
         description: description,
         status: "pending",
         metadata: {
