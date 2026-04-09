@@ -1025,6 +1025,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      provider_has_appointment_with_patient: {
+        Args: { _patient_id: string; _provider_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "super_admin"
