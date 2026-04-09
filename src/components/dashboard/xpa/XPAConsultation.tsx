@@ -77,6 +77,8 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
   const [freeformInput, setFreeformInput] = useState("");
   const [freeformMessages, setFreeformMessages] = useState<Array<{ role: string; content: string }>>([]);
   const [streamingContent, setStreamingContent] = useState("");
+  const [savedNoteIds, setSavedNoteIds] = useState<Set<number>>(new Set());
+  const [isSaving, setIsSaving] = useState(false);
   const resultsEndRef = useRef<HTMLDivElement>(null);
 
   // Voice dictation for Chief Complaint
