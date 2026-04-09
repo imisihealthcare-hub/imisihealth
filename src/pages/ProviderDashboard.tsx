@@ -89,6 +89,7 @@ const ProviderDashboard = () => {
   const [activeSection, setActiveSection] = useState("dashboard");
   const [appointmentCounts, setAppointmentCounts] = useState({ pending: 0, confirmed: 0, completed: 0, total: 0 });
   const [serviceCount, setServiceCount] = useState(0);
+  const [isUploadingLicense, setIsUploadingLicense] = useState(false);
 
   useEffect(() => {
     const path = location.pathname;
@@ -187,6 +188,47 @@ const ProviderDashboard = () => {
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
+  };
+
+  const handleLicenseUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user || !providerData) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Please upload a file smaller than 10MB", variant: "destructive" });
+      return;
+    }
+
+    setIsUploadingLicense(true);
+    const fileExt = file.name.split('.').pop();
+    const filePath = `${user.id}/license.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('provider-licenses')
+      .upload(filePath, file, { upsert: true });
+
+    if (uploadError) {
+      toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
+      setIsUploadingLicense(false);
+      return;
+    }
+
+    const { error: updateError } = await supabase
+      .from('providers')
+      .update({ license_url: filePath })
+      .eq('id', providerData.id);
+
+    if (updateError) {
+      toast({ title: "Update failed", description: updateError.message, variant: "destructive" });
+    } else {
+      const { data: urlData } = await supabase.storage
+        .from('provider-licenses')
+        .createSignedUrl(filePath, 3600);
+      if (urlData) setLicenseUrl(urlData.signedUrl);
+      setProviderData({ ...providerData, license_url: filePath });
+      toast({ title: "License uploaded", description: "Your document has been uploaded successfully." });
+    }
+    setIsUploadingLicense(false);
   };
 
   const getVerificationBadge = (status: string) => {
@@ -633,7 +675,27 @@ const ProviderDashboard = () => {
                           <ExternalLink className="w-4 h-4 text-muted-foreground" />
                         </a>
                       ) : (
-                        <p className="text-muted-foreground">No documents uploaded</p>
+                        <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
+                          <input
+                            id="license-upload"
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            onChange={handleLicenseUpload}
+                            className="hidden"
+                            disabled={isUploadingLicense}
+                          />
+                          <label htmlFor="license-upload" className="cursor-pointer flex flex-col items-center gap-2">
+                            {isUploadingLicense ? (
+                              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                            ) : (
+                              <FileCheck className="w-8 h-8 text-muted-foreground" />
+                            )}
+                            <span className="text-sm font-medium">
+                              {isUploadingLicense ? "Uploading..." : "Upload your license document"}
+                            </span>
+                            <span className="text-xs text-muted-foreground">PDF, JPG, PNG (max 10MB)</span>
+                          </label>
+                        </div>
                       )}
                     </div>
                   </CardContent>
