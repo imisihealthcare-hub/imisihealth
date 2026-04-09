@@ -11,8 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import {
   ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin,
-  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2,
+  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2, ShieldAlert,
 } from "lucide-react";
+import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
 
 interface Provider {
   id: string;
@@ -42,6 +43,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, isLoading: authLoading } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
   const [providers, setProviders] = useState<Provider[]>([]);
   const [isLoadingProviders, setIsLoadingProviders] = useState(true);
@@ -77,17 +79,15 @@ const AdminDashboard = () => {
         return;
       }
 
-      const { data, error } = await supabase.rpc('has_role', {
-        _user_id: user.id,
-        _role: 'admin'
-      });
+      const [adminRes, superRes] = await Promise.all([
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' as any }),
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'super_admin' as any }),
+      ]);
 
-      if (error) {
-        console.error("Error checking admin status:", error);
-        setIsAdmin(false);
-      } else {
-        setIsAdmin(data === true);
-      }
+      const hasAdmin = adminRes.data === true;
+      const hasSuperAdmin = superRes.data === true;
+      setIsAdmin(hasAdmin || hasSuperAdmin);
+      setIsSuperAdmin(hasSuperAdmin);
       setIsCheckingAdmin(false);
     };
 
@@ -262,12 +262,15 @@ const AdminDashboard = () => {
         </div>
 
         <Tabs defaultValue="pending" className="w-full" onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-5 mb-6">
+          <TabsList className={`grid w-full mb-6 ${isSuperAdmin ? 'grid-cols-6' : 'grid-cols-5'}`}>
             <TabsTrigger value="all">All ({providers.length})</TabsTrigger>
             <TabsTrigger value="pending">Pending ({filterProviders("pending").length})</TabsTrigger>
             <TabsTrigger value="approved">Approved ({filterProviders("approved").length})</TabsTrigger>
             <TabsTrigger value="rejected">Rejected ({filterProviders("rejected").length})</TabsTrigger>
             <TabsTrigger value="audit" className="gap-1"><ScrollText className="w-3 h-3" /> Audit Log</TabsTrigger>
+            {isSuperAdmin && (
+              <TabsTrigger value="admins" className="gap-1"><ShieldAlert className="w-3 h-3" /> Admins</TabsTrigger>
+            )}
           </TabsList>
 
           {["all", "pending", "approved", "rejected"].map((tab) => (
@@ -437,6 +440,12 @@ const AdminDashboard = () => {
               </div>
             )}
           </TabsContent>
+          {/* Admin Management Tab (super_admin only) */}
+          {isSuperAdmin && (
+            <TabsContent value="admins">
+              <AdminUserManagement />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
 
