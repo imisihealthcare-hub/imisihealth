@@ -77,7 +77,7 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
   const [freeformInput, setFreeformInput] = useState("");
   const [freeformMessages, setFreeformMessages] = useState<Array<{ role: string; content: string }>>([]);
   const [streamingContent, setStreamingContent] = useState("");
-  const [savedNoteIds, setSavedNoteIds] = useState<Set<number>>(new Set());
+  const [savedNoteIds, setSavedNoteIds] = useState<Set<string>>(new Set());
   const [isSaving, setIsSaving] = useState(false);
   const resultsEndRef = useRef<HTMLDivElement>(null);
 
@@ -176,8 +176,13 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
               setStreamingContent(fullContent);
             }
           } catch {
-            buffer = line + "\n" + buffer;
-            break;
+            // Only re-buffer if this was the last line (no more newlines ahead = incomplete chunk)
+            if (buffer.length === 0) {
+              buffer = line;
+              break;
+            }
+            // Otherwise skip the malformed line to avoid infinite loop
+            console.warn("Skipping malformed SSE line:", line);
           }
         }
       }
@@ -261,7 +266,8 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
         metadata: result.action === 'prescription' ? { raw_content: result.content.substring(0, 2000) } : {},
       });
       if (error) throw error;
-      setSavedNoteIds(prev => new Set(prev).add(idx));
+      const uniqueKey = `${result.action}_${result.timestamp.getTime()}`;
+      setSavedNoteIds(prev => new Set(prev).add(uniqueKey));
       toast({ title: `${actionLabels[result.action].label} saved to patient records ✓` });
     } catch (err: any) {
       toast({ title: "Failed to save", description: err.message, variant: "destructive" });
@@ -570,7 +576,7 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
                             <span className="text-[10px] text-muted-foreground">
                               {format(result.timestamp, "h:mm a")}
                             </span>
-                            {savedNoteIds.has(idx) ? (
+                            {savedNoteIds.has(`${result.action}_${result.timestamp.getTime()}`) ? (
                               <Badge variant="outline" className="text-[10px] gap-1">
                                 <CheckCircle className="w-3 h-3" /> Saved
                               </Badge>
