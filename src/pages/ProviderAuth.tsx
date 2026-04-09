@@ -61,7 +61,7 @@ const ProviderAuth = () => {
   
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [user, setUser] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   
   const navigate = useNavigate();
   const { toast } = useToast();
