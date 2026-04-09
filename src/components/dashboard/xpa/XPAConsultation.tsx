@@ -566,10 +566,20 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
                             <Icon className="w-4 h-4 text-primary" />
                             {label}
                           </CardTitle>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <span className="text-[10px] text-muted-foreground">
                               {format(result.timestamp, "h:mm a")}
                             </span>
+                            {savedNoteIds.has(idx) ? (
+                              <Badge variant="outline" className="text-[10px] gap-1">
+                                <CheckCircle className="w-3 h-3" /> Saved
+                              </Badge>
+                            ) : (
+                              <Button variant="outline" size="sm" onClick={() => saveToEMR(result, idx)} disabled={isSaving}>
+                                {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Save className="w-3.5 h-3.5 mr-1" />}
+                                Save
+                              </Button>
+                            )}
                             <Button variant="ghost" size="sm" onClick={() => exportToPDF(result)}>
                               <Download className="w-3.5 h-3.5 mr-1" />
                               Export
@@ -581,6 +591,17 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
                         <div className="prose prose-sm dark:prose-invert max-w-none">
                           <ReactMarkdown>{result.content}</ReactMarkdown>
                         </div>
+                        {/* Prescription wallet integration */}
+                        {result.action === 'prescription' && (
+                          <div className="mt-4 pt-4 border-t">
+                            <XPAPrescriptionWallet
+                              patientId={p?.id}
+                              patientName={p?.full_name || "Patient"}
+                              prescriptionContent={result.content}
+                              appointmentId={appointment.id}
+                            />
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   );
