@@ -64,7 +64,7 @@ interface AIResult {
 
 const CONSULTATION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/consultation-assistant`;
 
-const XPAConsultation = ({ appointment, providerName, providerType, onComplete, onBack }: XPAConsultationProps) => {
+const XPAConsultation = ({ appointment, providerName, providerType, providerId, onComplete, onBack }: XPAConsultationProps) => {
   const { toast } = useToast();
   const p = appointment.patient;
   const [consultationNotes, setConsultationNotes] = useState("");
