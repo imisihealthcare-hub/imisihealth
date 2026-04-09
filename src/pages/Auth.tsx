@@ -597,13 +597,21 @@ const Auth = () => {
           </div>
 
           {!isSignUp && (
-            <div className="mt-4 text-center">
+            <div className="mt-4 text-center space-y-2">
               <button
                 type="button"
                 onClick={() => navigate("/reset-password")}
-                className="text-sm text-muted-foreground hover:text-primary"
+                className="text-sm text-muted-foreground hover:text-primary block mx-auto"
               >
                 Forgot your password?
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsAdminLogin(!isAdminLogin)}
+                className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1 mx-auto"
+              >
+                <ShieldAlert className="w-3 h-3" />
+                {isAdminLogin ? "Back to patient sign in" : "Sign in as Admin"}
               </button>
             </div>
           )}
