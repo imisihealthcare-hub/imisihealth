@@ -5,12 +5,19 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 interface UpdateStatusRequest {
   providerId: string;
   newStatus: "approved" | "rejected";
   notes?: string;
+}
+
+interface ApiResponse {
+  ok: boolean;
+  message?: string;
+  error?: string;
 }
 
 // HTML escape function to prevent injection attacks
@@ -25,10 +32,16 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => htmlEscapes[char] || char);
 }
 
+function respond(payload: ApiResponse): Response {
+  return new Response(JSON.stringify(payload), {
+    status: 200,
+    headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
+}
+
 const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
@@ -39,7 +52,7 @@ const handler = async (req: Request): Promise<Response> => {
     // Get the authorization header to verify the user is authenticated
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      throw new Error("No authorization header");
+      return respond({ ok: false, error: "No authorization header" });
     }
 
     // Create Supabase client with auth header for user verification
@@ -50,34 +63,51 @@ const handler = async (req: Request): Promise<Response> => {
     // Get the authenticated user
     const { data: { user }, error: userError } = await supabaseAuth.auth.getUser();
     if (userError || !user) {
-      throw new Error("Unauthorized");
+      console.error("User auth failed:", userError);
+      return respond({ ok: false, error: "Unauthorized" });
     }
 
-    // Create service role client for database operations
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Verify user is an admin using the has_role function
-    const { data: isAdmin, error: roleError } = await supabaseAdmin.rpc('has_role', {
-      _user_id: user.id,
-      _role: 'admin'
-    });
+    const [adminRoleResult, superAdminRoleResult] = await Promise.all([
+      supabaseAdmin.rpc("has_role", {
+        _user_id: user.id,
+        _role: "admin",
+      }),
+      supabaseAdmin.rpc("has_role", {
+        _user_id: user.id,
+        _role: "super_admin",
+      }),
+    ]);
 
-    if (roleError || !isAdmin) {
-      console.error("Admin check failed:", roleError);
-      throw new Error("Unauthorized - Admin access required");
+    const isAdmin = adminRoleResult.data === true || superAdminRoleResult.data === true;
+
+    if (adminRoleResult.error || superAdminRoleResult.error || !isAdmin) {
+      console.error("Admin check failed:", {
+        adminRoleError: adminRoleResult.error,
+        superAdminRoleError: superAdminRoleResult.error,
+        userId: user.id,
+      });
+      return respond({ ok: false, error: "Unauthorized - Admin access required" });
     }
 
-    const { providerId, newStatus, notes }: UpdateStatusRequest = await req.json();
+    let requestBody: UpdateStatusRequest;
+    try {
+      requestBody = await req.json();
+    } catch {
+      return respond({ ok: false, error: "Invalid JSON payload" });
+    }
+
+    const { providerId, newStatus, notes } = requestBody;
 
     if (!providerId || !newStatus) {
-      throw new Error("Missing required fields: providerId and newStatus");
+      return respond({ ok: false, error: "Missing required fields: providerId and newStatus" });
     }
 
     if (!["approved", "rejected"].includes(newStatus)) {
-      throw new Error("Invalid status. Must be 'approved' or 'rejected'");
+      return respond({ ok: false, error: "Invalid status. Must be 'approved' or 'rejected'" });
     }
 
-    // Get the provider details before updating
     const { data: provider, error: providerError } = await supabaseAdmin
       .from("providers")
       .select("*, user_id")
@@ -86,20 +116,18 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (providerError || !provider) {
       console.error("Provider fetch error:", providerError);
-      throw new Error("Provider not found");
+      return respond({ ok: false, error: "Provider not found" });
     }
 
-    // Get the user's email from auth.users
     const { data: authUser, error: authUserError } = await supabaseAdmin.auth.admin.getUserById(provider.user_id);
     
     if (authUserError || !authUser?.user) {
       console.error("Auth user fetch error:", authUserError);
-      throw new Error("Could not fetch user email");
+      return respond({ ok: false, error: "Could not fetch user email" });
     }
 
     const userEmail = authUser.user.email;
 
-    // Update the provider status
     const { error: updateError } = await supabaseAdmin
       .from("providers")
       .update({
@@ -111,12 +139,11 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (updateError) {
       console.error("Update error:", updateError);
-      throw new Error("Failed to update provider status");
+      return respond({ ok: false, error: "Failed to update provider status" });
     }
 
     console.log(`Provider ${providerId} status updated to ${newStatus}`);
 
-    // Send email notification if Resend API key is configured
     if (resendApiKey && userEmail) {
       try {
         const resend = new Resend(resendApiKey);
@@ -127,7 +154,6 @@ const handler = async (req: Request): Promise<Response> => {
           ? "Congratulations! Your provider application has been approved. You can now access all provider features on IMISI Health."
           : "Unfortunately, your provider application has been rejected.";
 
-        // Sanitize user-provided content to prevent HTML injection
         const safeProviderName = escapeHtml(provider.full_name);
         const safeNotes = notes ? escapeHtml(notes) : null;
 
@@ -188,31 +214,21 @@ const handler = async (req: Request): Promise<Response> => {
         console.log("Email sent successfully:", emailResponse);
       } catch (emailError: any) {
         console.error("Failed to send email:", emailError);
-        // Don't throw - email failure shouldn't prevent status update
       }
     } else {
       console.log("Email notification skipped - Resend API key not configured or no user email");
     }
 
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: `Provider status updated to ${newStatus}` 
-      }),
-      {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return respond({
+      ok: true,
+      message: `Provider status updated to ${newStatus}`,
+    });
   } catch (error: any) {
     console.error("Error in update-provider-status function:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: error.message.includes("Unauthorized") ? 401 : 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return respond({
+      ok: false,
+      error: error?.message || "Unexpected error while updating provider status",
+    });
   }
 };
 
