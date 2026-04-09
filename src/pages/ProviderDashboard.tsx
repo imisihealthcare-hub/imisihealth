@@ -190,6 +190,47 @@ const ProviderDashboard = () => {
     navigate("/");
   };
 
+  const handleLicenseUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user || !providerData) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Please upload a file smaller than 10MB", variant: "destructive" });
+      return;
+    }
+
+    setIsUploadingLicense(true);
+    const fileExt = file.name.split('.').pop();
+    const filePath = `${user.id}/license.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('provider-licenses')
+      .upload(filePath, file, { upsert: true });
+
+    if (uploadError) {
+      toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
+      setIsUploadingLicense(false);
+      return;
+    }
+
+    const { error: updateError } = await supabase
+      .from('providers')
+      .update({ license_url: filePath })
+      .eq('id', providerData.id);
+
+    if (updateError) {
+      toast({ title: "Update failed", description: updateError.message, variant: "destructive" });
+    } else {
+      const { data: urlData } = await supabase.storage
+        .from('provider-licenses')
+        .createSignedUrl(filePath, 3600);
+      if (urlData) setLicenseUrl(urlData.signedUrl);
+      setProviderData({ ...providerData, license_url: filePath });
+      toast({ title: "License uploaded", description: "Your document has been uploaded successfully." });
+    }
+    setIsUploadingLicense(false);
+  };
+
   const getVerificationBadge = (status: string) => {
     switch (status) {
       case "approved":
