@@ -309,7 +309,7 @@ const PatientAuth = () => {
                 : "Sign in to access your healthcare services"}
           </p>
 
-          {isSignUp && (
+          {isSignUp && !isAdminLogin && (
             <div className="flex items-center justify-center gap-2 mb-6">
               <div className={`w-3 h-3 rounded-full ${step >= 1 ? 'bg-primary' : 'bg-muted'}`} />
               <div className="w-8 h-0.5 bg-muted" />
