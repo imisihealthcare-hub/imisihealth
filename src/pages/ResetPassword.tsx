@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Lock, ArrowLeft, Loader2, CheckCircle, Mail } from "lucide-react";
+import { ArrowLeft, Loader2, CheckCircle, Mail } from "lucide-react";
+import { PasswordInput } from "@/components/PasswordInput";
 import imisiAuthLogo from "@/assets/imisi-auth-logo.jpg";
 import { z } from "zod";
 
