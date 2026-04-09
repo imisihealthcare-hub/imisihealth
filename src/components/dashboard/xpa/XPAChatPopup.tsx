@@ -47,8 +47,8 @@ const XPAChatPopup = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  const { isListening, toggleListening, isSupported: speechSupported } = useSpeechToText({
-    onResult: (text) => setInput((prev) => (prev ? prev + " " + text : text)),
+  const { isListening, toggle: toggleListening, isSupported: speechSupported } = useSpeechToText({
+    onTranscript: (text) => setInput((prev) => (prev ? prev + " " + text : text)),
   });
 
   const scrollToBottom = useCallback(() => {
