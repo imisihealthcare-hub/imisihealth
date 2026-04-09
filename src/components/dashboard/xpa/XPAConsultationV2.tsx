@@ -601,7 +601,7 @@ const XPAConsultationV2 = ({
                     <FileText className="w-12 h-12 text-muted-foreground/20 mb-4" />
                     <h3 className="font-semibold text-sm">Live SOAP Preview</h3>
                     <p className="text-xs text-muted-foreground max-w-sm mt-1">
-                      Start typing consultation notes. xPA will automatically generate a SOAP note as you type.
+                      Start typing consultation notes. imisi xPA will automatically generate a SOAP note as you type.
                       {!hasInput && " Enter at least a chief complaint or notes to begin."}
                     </p>
                   </CardContent>
@@ -700,7 +700,7 @@ const XPAConsultationV2 = ({
                     <div className="flex flex-col items-center justify-center h-full text-center py-8">
                       <Stethoscope className="w-8 h-8 text-muted-foreground/20 mb-2" />
                       <p className="text-xs text-muted-foreground">
-                        Ask xPA clinical questions — drug interactions, guidelines, investigations...
+                        Ask imisi xPA clinical questions — drug interactions, guidelines, investigations...
                       </p>
                     </div>
                   )}
@@ -733,7 +733,7 @@ const XPAConsultationV2 = ({
                   <Textarea
                     value={freeformInput}
                     onChange={(e) => setFreeformInput(e.target.value)}
-                    placeholder="Ask xPA..."
+                    placeholder="Ask imisi xPA..."
                     rows={1}
                     className="text-xs resize-none"
                     onKeyDown={(e) => {

@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Loader2, Users, Clock, Play, Phone,
   Calendar, AlertTriangle, Stethoscope, X, Activity,
-  Shield, Heart, User,
+  Shield, Heart, User, MessageSquare,
 } from "lucide-react";
 import XPAConsultationV2 from "./XPAConsultationV2";
 
@@ -26,6 +26,7 @@ interface PatientData {
   chronic_conditions: string | null;
   height_cm: number | null;
   weight_kg: number | null;
+  user_id: string;
 }
 
 interface QueueAppointment {
@@ -63,6 +64,7 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
   const [activeTabId, setActiveTabId] = useState<string>("queue");
   const [providerSettings, setProviderSettings] = useState<ProviderSettings | null>(null);
   const [lastConsultationMap, setLastConsultationMap] = useState<Record<string, string>>({});
+  const [triageMap, setTriageMap] = useState<Record<string, string>>({});
 
   const fetchQueue = useCallback(async () => {
     setIsLoading(true);
@@ -75,7 +77,7 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
         patient_notes, provider_notes,
         patient:patients(id, full_name, phone_number, address, date_of_birth,
           gender, blood_group, genotype, allergies, chronic_conditions,
-          height_cm, weight_kg)
+          height_cm, weight_kg, user_id)
       `)
       .eq("provider_id", providerId)
       .eq("appointment_date", today)
@@ -117,6 +119,36 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
             }
           }
           setLastConsultationMap(map);
+        }
+      }
+
+      // Fetch last imisi triage message for each patient (from their health assistant chat)
+      const userIds = [...new Set(normalized.map((a: any) => a.patient?.user_id).filter(Boolean))];
+      if (userIds.length > 0) {
+        const patientUserIdMap: Record<string, string> = {};
+        for (const a of normalized) {
+          if (a.patient?.user_id && a.patient?.id) {
+            patientUserIdMap[a.patient.user_id] = a.patient.id;
+          }
+        }
+        
+        const { data: chatMsgs } = await supabase
+          .from("chat_messages")
+          .select("user_id, content, role, created_at")
+          .in("user_id", userIds)
+          .eq("role", "user")
+          .order("created_at", { ascending: false })
+          .limit(userIds.length * 2);
+        
+        if (chatMsgs) {
+          const tMap: Record<string, string> = {};
+          for (const msg of chatMsgs as any[]) {
+            const pId = patientUserIdMap[msg.user_id];
+            if (pId && !tMap[pId]) {
+              tMap[pId] = msg.content.substring(0, 120) + (msg.content.length > 120 ? "..." : "");
+            }
+          }
+          setTriageMap(tMap);
         }
       }
     }
@@ -268,6 +300,7 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
                 const isConfirmed = apt.status === "confirmed";
                 const isActive = activeConsultations.some(a => a.id === apt.id);
                 const lastSummary = p?.id ? lastConsultationMap[p.id] : null;
+                const triageSummary = p?.id ? triageMap[p.id] : null;
 
                 return (
                   <Card
@@ -330,6 +363,16 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
                             {apt.patient_notes && (
                               <p className="text-xs p-2 bg-muted rounded-md">
                                 <span className="font-medium">CC:</span> {apt.patient_notes}
+                              </p>
+                            )}
+
+                            {/* imisi triage summary */}
+                            {triageSummary && (
+                              <p className="text-xs p-2 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
+                                <span className="font-medium text-blue-700 dark:text-blue-400 flex items-center gap-1">
+                                  <MessageSquare className="w-3 h-3" /> imisi triage:
+                                </span>
+                                <span className="text-muted-foreground"> {triageSummary}</span>
                               </p>
                             )}
 

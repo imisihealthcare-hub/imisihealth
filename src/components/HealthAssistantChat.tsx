@@ -330,6 +330,14 @@ const HealthAssistantChat = () => {
         if (providersWithDistance.length > 0) selectedProvider = providersWithDistance[0];
       }
 
+      // Build triage summary from recent conversation for xPA handoff
+      const recentUserMessages = messages
+        .filter(m => m.role === "user")
+        .slice(-5)
+        .map(m => m.content)
+        .join(" | ");
+      const triageSummary = recentUserMessages ? `[imisi triage] ${recentUserMessages.substring(0, 500)}` : undefined;
+
       const { data: appointment, error: appointmentError } = await supabase
         .from("appointments")
         .insert({
@@ -339,6 +347,7 @@ const HealthAssistantChat = () => {
           appointment_time: booking.time,
           service_type: booking.service_type,
           notes: booking.notes,
+          patient_notes: triageSummary || null,
           status: "pending",
         })
         .select("id")
