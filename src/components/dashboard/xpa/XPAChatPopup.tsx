@@ -156,6 +156,7 @@ const XPAChatPopup = ({
   const [vitalsForm, setVitalsForm] = useState<VitalsFormData>(emptyVitals);
   const [savingVitals, setSavingVitals] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
+  const [showCompleteDialog, setShowCompleteDialog] = useState(false);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -727,7 +728,7 @@ const XPAChatPopup = ({
                 )}
                 {activePatient && (
                   <button
-                    onClick={completeConsultation}
+                    onClick={() => setShowCompleteDialog(true)}
                     disabled={isCompleting}
                     className="p-1.5 rounded-md hover:bg-green-500/30 transition-colors"
                     title="Complete consultation"
@@ -994,7 +995,7 @@ const XPAChatPopup = ({
                   )}
                   {activePatient && (
                     <button
-                      onClick={completeConsultation}
+                      onClick={() => setShowCompleteDialog(true)}
                       disabled={isCompleting}
                       className="text-[10px] text-green-600 hover:text-green-700 transition-colors flex items-center gap-0.5 font-medium"
                     >
@@ -1010,6 +1011,55 @@ const XPAChatPopup = ({
                   <p className="text-[10px] text-muted-foreground">AI-assisted · Always verify clinically</p>
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Complete Consultation Confirmation Dialog */}
+      {showCompleteDialog && activePatient && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <CheckCircle2 className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-foreground text-sm">Complete Consultation?</h3>
+                <p className="text-xs text-muted-foreground">{activePatient.patient.full_name}</p>
+              </div>
+            </div>
+            <div className="text-xs text-muted-foreground space-y-1.5">
+              <p>This will:</p>
+              <ul className="list-disc list-inside space-y-0.5">
+                <li>Send a consultation summary to the patient's imisi assistant</li>
+                <li>Save clinical notes to records</li>
+                <li>Mark the appointment as completed</li>
+                <li>Remove the patient from today's queue</li>
+              </ul>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowCompleteDialog(false)}
+                className="flex-1"
+                disabled={isCompleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={async () => {
+                  setShowCompleteDialog(false);
+                  await completeConsultation();
+                }}
+                disabled={isCompleting}
+                className="flex-1 gap-1"
+              >
+                {isCompleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                Complete
+              </Button>
             </div>
           </div>
         </div>
