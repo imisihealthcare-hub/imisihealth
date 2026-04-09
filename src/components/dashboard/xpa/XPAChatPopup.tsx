@@ -9,6 +9,7 @@ import {
   Stethoscope, X, Send, Loader2, Mic, MicOff, Bot, User,
   Minimize2, Maximize2, Sparkles, Pin, Check, UserCheck,
   Activity, Heart, Thermometer, Wind, ChevronDown, ChevronUp, SendHorizonal,
+  CheckCircle2,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useSpeechToText } from "@/hooks/useSpeechToText";
