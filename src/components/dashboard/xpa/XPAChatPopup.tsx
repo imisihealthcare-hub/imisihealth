@@ -6,16 +6,20 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import {
   Stethoscope, X, Send, Loader2, Mic, MicOff, Bot, User,
-  Minimize2, Maximize2, Sparkles,
+  Minimize2, Maximize2, Sparkles, Pin, Check,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useSpeechToText } from "@/hooks/useSpeechToText";
+
+type AIAction = "soap_note" | "differential_diagnosis" | "prescription" | "referral" | "freeform";
 
 interface Message {
   id: string;
   role: "assistant" | "user";
   content: string;
   timestamp: Date;
+  detectedAction?: AIAction;
+  saved?: boolean;
 }
 
 interface XPAChatPopupProps {
@@ -31,6 +35,69 @@ interface XPAChatPopupProps {
   } | null;
 }
 
+// Auto-detect clinical action from user message
+function detectAction(text: string): AIAction {
+  const lower = text.toLowerCase();
+
+  // SOAP note patterns
+  if (
+    /\bsoap\b/.test(lower) ||
+    /\b(write|generate|create|draft)\b.*\b(note|documentation|clinic(al)?\s*note)\b/.test(lower) ||
+    /\bdocument\s*(this|the)\s*(visit|consultation|encounter)\b/.test(lower) ||
+    /\bsubjective\b.*\bobjective\b/.test(lower)
+  ) {
+    return "soap_note";
+  }
+
+  // Differential diagnosis patterns
+  if (
+    /\bdifferential\b/.test(lower) ||
+    /\bddx\b/.test(lower) ||
+    /\b(what|list)\b.*\b(diagnosis|diagnoses|conditions?)\b.*\b(could|might|for)\b/.test(lower) ||
+    /\bwhat\s*(could|can|might)\s*(this|it)\s*be\b/.test(lower) ||
+    /\brule\s*out\b/.test(lower)
+  ) {
+    return "differential_diagnosis";
+  }
+
+  // Prescription patterns
+  if (
+    /\b(prescri(be|ption)|rx|medication|drug|treat(ment)?|dose|dosage)\b/.test(lower) ||
+    /\brecommend\b.*\b(treatment|medication|drug|therapy)\b/.test(lower) ||
+    /\bstg\b/.test(lower) ||
+    /\bnafdac\b/.test(lower)
+  ) {
+    return "prescription";
+  }
+
+  // Referral patterns
+  if (
+    /\breferr?(al)?\b/.test(lower) ||
+    /\b(refer|send|transfer)\b.*\b(patient|to)\b.*\b(specialist|hospital|surgeon|cardiolog|neurolog|orthop)\b/.test(lower) ||
+    /\bdraft\b.*\bletter\b/.test(lower)
+  ) {
+    return "referral";
+  }
+
+  return "freeform";
+}
+
+const ACTION_LABELS: Record<AIAction, string> = {
+  soap_note: "📋 SOAP",
+  differential_diagnosis: "🔍 DDx",
+  prescription: "💊 Rx",
+  referral: "📤 Referral",
+  freeform: "🧠 General",
+};
+
+const NOTE_TYPE_MAP: Record<AIAction, string> = {
+  soap_note: "soap_note",
+  differential_diagnosis: "differential_diagnosis",
+  prescription: "prescription",
+  referral: "referral",
+  freeform: "freeform",
+};
+
 const XPAChatPopup = ({
   providerName,
   providerType,
@@ -42,6 +109,7 @@ const XPAChatPopup = ({
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [savingId, setSavingId] = useState<string | null>(null);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -59,7 +127,6 @@ const XPAChatPopup = ({
     scrollToBottom();
   }, [messages, scrollToBottom]);
 
-  // Add greeting on first open
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       const firstName = providerName.split(" ")[0];
@@ -67,7 +134,7 @@ const XPAChatPopup = ({
         {
           id: "greeting",
           role: "assistant",
-          content: `Good ${getTimeOfDay()}, Dr. ${firstName}. I'm **xPA**, your clinical workflow assistant.\n\nI can help you with:\n- 📋 **SOAP notes** — just describe the case\n- 🔍 **Differential diagnosis** — give me symptoms\n- 💊 **Prescriptions** — Nigerian STG-compliant\n- 📤 **Referral letters** — professional formatting\n- 🧠 **Clinical questions** — evidence-based answers\n\nHow can I assist you today?`,
+          content: `Good ${getTimeOfDay()}, Dr. ${firstName}. I'm **xPA**, your clinical workflow assistant.\n\nI can help you with:\n- 📋 **SOAP notes** — just describe the case\n- 🔍 **Differential diagnosis** — give me symptoms\n- 💊 **Prescriptions** — Nigerian STG-compliant\n- 📤 **Referral letters** — professional formatting\n- 🧠 **Clinical questions** — evidence-based answers\n\nI'll automatically detect what you need from your message. How can I assist you today?`,
           timestamp: new Date(),
         },
       ]);
@@ -81,21 +148,82 @@ const XPAChatPopup = ({
     return "evening";
   };
 
+  const saveToNotes = async (msg: Message) => {
+    setSavingId(msg.id);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast({ title: "Not authenticated", variant: "destructive" });
+        return;
+      }
+
+      // Get provider's internal id
+      const { data: provider } = await supabase
+        .from("providers")
+        .select("id")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+
+      if (!provider) {
+        toast({ title: "Provider not found", variant: "destructive" });
+        return;
+      }
+
+      const noteType = msg.detectedAction ? NOTE_TYPE_MAP[msg.detectedAction] : "freeform";
+
+      // Find the user message that preceded this assistant message to use as chief complaint
+      const msgIndex = messages.findIndex((m) => m.id === msg.id);
+      const precedingUserMsg = messages
+        .slice(0, msgIndex)
+        .reverse()
+        .find((m) => m.role === "user");
+
+      const { error } = await supabase.from("consultation_notes").insert({
+        provider_id: provider.id,
+        // Use a placeholder patient_id — xPA chat is not tied to a specific patient
+        patient_id: provider.id,
+        note_type: noteType,
+        content: msg.content,
+        chief_complaint: precedingUserMsg?.content || null,
+        consultation_input: precedingUserMsg?.content || null,
+        language: providerSettings?.default_language || "english",
+        metadata: { source: "xpa_chat", saved_at: new Date().toISOString() },
+      });
+
+      if (error) {
+        console.error("Save note error:", error);
+        toast({ title: "Failed to save", description: error.message, variant: "destructive" });
+      } else {
+        setMessages((prev) =>
+          prev.map((m) => (m.id === msg.id ? { ...m, saved: true } : m))
+        );
+        toast({ title: "Saved to notes", description: `${ACTION_LABELS[msg.detectedAction || "freeform"]} note saved successfully.` });
+      }
+    } catch (err) {
+      console.error("Save error:", err);
+      toast({ title: "Error", description: "Could not save note", variant: "destructive" });
+    } finally {
+      setSavingId(null);
+    }
+  };
+
   const sendMessage = async () => {
     const text = input.trim();
     if (!text || isStreaming) return;
+
+    const action = detectAction(text);
 
     const userMsg: Message = {
       id: `user-${Date.now()}`,
       role: "user",
       content: text,
       timestamp: new Date(),
+      detectedAction: action,
     };
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setIsStreaming(true);
 
-    // Build conversation history for the API
     const apiMessages = [...messages, userMsg]
       .filter((m) => m.id !== "greeting")
       .map((m) => ({ role: m.role, content: m.content }));
@@ -103,7 +231,7 @@ const XPAChatPopup = ({
     const assistantId = `assistant-${Date.now()}`;
     setMessages((prev) => [
       ...prev,
-      { id: assistantId, role: "assistant", content: "", timestamp: new Date() },
+      { id: assistantId, role: "assistant", content: "", timestamp: new Date(), detectedAction: action },
     ]);
 
     try {
@@ -122,7 +250,7 @@ const XPAChatPopup = ({
             apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           },
           body: JSON.stringify({
-            action: "freeform",
+            action,
             messages: apiMessages,
             language: providerSettings?.default_language || "english",
             providerSettings: providerSettings
@@ -206,7 +334,7 @@ const XPAChatPopup = ({
 
   const clearChat = () => {
     setMessages([]);
-    setIsOpen(true); // triggers greeting re-add
+    setIsOpen(true);
     setTimeout(() => {
       const firstName = providerName.split(" ")[0];
       setMessages([
@@ -220,7 +348,6 @@ const XPAChatPopup = ({
     }, 100);
   };
 
-  // Popup size classes
   const popupClasses = isExpanded
     ? "fixed inset-4 md:inset-8 z-50"
     : "fixed bottom-20 right-4 md:bottom-6 md:right-6 w-[calc(100%-2rem)] md:w-[420px] h-[70vh] max-h-[600px] z-50";
@@ -236,7 +363,7 @@ const XPAChatPopup = ({
         >
           <Stethoscope className="w-5 h-5" />
           <span className="text-sm font-semibold hidden md:inline">xPA Assistant</span>
-          <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-background animate-pulse" />
+          <span className="absolute -top-1 -right-1 w-3 h-3 bg-accent rounded-full border-2 border-background animate-pulse" />
         </button>
       )}
 
@@ -289,19 +416,53 @@ const XPAChatPopup = ({
                       <Bot className="w-3.5 h-3.5 text-primary" />
                     </div>
                   )}
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm ${
-                      msg.role === "user"
-                        ? "bg-primary text-primary-foreground rounded-br-md"
-                        : "bg-muted text-foreground rounded-bl-md"
-                    }`}
-                  >
-                    {msg.role === "assistant" ? (
-                      <div className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-                        <ReactMarkdown>{msg.content || "..."}</ReactMarkdown>
+                  <div className={`max-w-[85%] ${msg.role === "user" ? "" : ""}`}>
+                    {/* Action badge for assistant messages */}
+                    {msg.role === "assistant" && msg.detectedAction && msg.id !== "greeting" && (
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+                          {ACTION_LABELS[msg.detectedAction]}
+                        </span>
                       </div>
-                    ) : (
-                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    )}
+                    <div
+                      className={`rounded-2xl px-3.5 py-2.5 text-sm ${
+                        msg.role === "user"
+                          ? "bg-primary text-primary-foreground rounded-br-md"
+                          : "bg-muted text-foreground rounded-bl-md"
+                      }`}
+                    >
+                      {msg.role === "assistant" ? (
+                        <div className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                          <ReactMarkdown>{msg.content || "..."}</ReactMarkdown>
+                        </div>
+                      ) : (
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      )}
+                    </div>
+                    {/* Save to notes button for completed assistant messages */}
+                    {msg.role === "assistant" && msg.content && msg.id !== "greeting" && !isStreaming && (
+                      <div className="flex justify-end mt-1">
+                        <button
+                          onClick={() => saveToNotes(msg)}
+                          disabled={msg.saved || savingId === msg.id}
+                          className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded-full transition-colors ${
+                            msg.saved
+                              ? "text-primary bg-primary/10"
+                              : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                          }`}
+                          title={msg.saved ? "Saved to notes" : "Save to consultation notes"}
+                        >
+                          {savingId === msg.id ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : msg.saved ? (
+                            <Check className="w-3 h-3" />
+                          ) : (
+                            <Pin className="w-3 h-3" />
+                          )}
+                          {msg.saved ? "Saved" : "Save to notes"}
+                        </button>
+                      </div>
                     )}
                   </div>
                   {msg.role === "user" && (
@@ -386,9 +547,17 @@ const XPAChatPopup = ({
                 >
                   Clear chat
                 </button>
-                <p className="text-[10px] text-muted-foreground">
-                  AI-assisted · Always verify clinically
-                </p>
+                {/* Show detected action preview */}
+                {input.trim() && (
+                  <span className="text-[10px] text-muted-foreground">
+                    {ACTION_LABELS[detectAction(input)]}
+                  </span>
+                )}
+                {!input.trim() && (
+                  <p className="text-[10px] text-muted-foreground">
+                    AI-assisted · Always verify clinically
+                  </p>
+                )}
               </div>
             </div>
           </div>
