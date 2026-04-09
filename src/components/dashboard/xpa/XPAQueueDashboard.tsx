@@ -103,6 +103,7 @@ const XPAQueueDashboard = ({ providerId, providerName, providerType }: XPAQueueD
         appointment={activeConsultation}
         providerName={providerName}
         providerType={providerType}
+        providerId={providerId}
         onComplete={() => completeConsultation(activeConsultation.id)}
         onBack={() => setActiveConsultation(null)}
       />

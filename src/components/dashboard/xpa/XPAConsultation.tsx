@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { format } from "date-fns";
+import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,10 +11,13 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, User, Stethoscope, FileText, Pill, ArrowRightLeft,
   Loader2, Send, AlertTriangle, Heart, Clock, Brain,
-  Download, Languages, CheckCircle, Mic, MicOff,
+  Download, Languages, CheckCircle, Mic, MicOff, History, Save,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useSpeechToText } from "@/hooks/useSpeechToText";
+import XPAConsultationHistory from "./XPAConsultationHistory";
+import XPAPrescriptionWallet from "./XPAPrescriptionWallet";
+import XPAHmoPreAuth from "./XPAHmoPreAuth";
 
 interface PatientData {
   id: string;
@@ -45,6 +49,7 @@ interface XPAConsultationProps {
   appointment: QueueAppointment;
   providerName: string;
   providerType: string;
+  providerId: string;
   onComplete: () => void;
   onBack: () => void;
 }
@@ -59,7 +64,7 @@ interface AIResult {
 
 const CONSULTATION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/consultation-assistant`;
 
-const XPAConsultation = ({ appointment, providerName, providerType, onComplete, onBack }: XPAConsultationProps) => {
+const XPAConsultation = ({ appointment, providerName, providerType, providerId, onComplete, onBack }: XPAConsultationProps) => {
   const { toast } = useToast();
   const p = appointment.patient;
   const [consultationNotes, setConsultationNotes] = useState("");
@@ -72,6 +77,8 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
   const [freeformInput, setFreeformInput] = useState("");
   const [freeformMessages, setFreeformMessages] = useState<Array<{ role: string; content: string }>>([]);
   const [streamingContent, setStreamingContent] = useState("");
+  const [savedNoteIds, setSavedNoteIds] = useState<Set<number>>(new Set());
+  const [isSaving, setIsSaving] = useState(false);
   const resultsEndRef = useRef<HTMLDivElement>(null);
 
   // Voice dictation for Chief Complaint
@@ -239,6 +246,33 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
   const age = getAge(p?.date_of_birth);
   const bmi = getBMI();
 
+  const saveToEMR = async (result: AIResult, idx: number) => {
+    setIsSaving(true);
+    try {
+      const { error } = await supabase.from("consultation_notes").insert({
+        appointment_id: appointment.id,
+        patient_id: p?.id,
+        provider_id: providerId,
+        note_type: result.action,
+        content: result.content,
+        chief_complaint: chiefComplaint || null,
+        consultation_input: consultationNotes || null,
+        language,
+        metadata: result.action === 'prescription' ? { raw_content: result.content.substring(0, 2000) } : {},
+      });
+      if (error) throw error;
+      setSavedNoteIds(prev => new Set(prev).add(idx));
+      toast({ title: `${actionLabels[result.action].label} saved to patient records ✓` });
+    } catch (err: any) {
+      toast({ title: "Failed to save", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Check if we have a prescription result for wallet integration
+  const latestPrescription = results.find(r => r.action === 'prescription');
+
   return (
     <div className="space-y-4">
       {/* Header Bar */}
@@ -325,6 +359,8 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
           </Card>
 
           {/* Chief Complaint */}
+          {/* HMO Pre-Auth Status */}
+          <XPAHmoPreAuth patientId={p?.id} serviceType={appointment.service_type} />
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
@@ -454,6 +490,9 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
                 AI Results {results.length > 0 && <Badge className="ml-1.5 text-[10px]">{results.length}</Badge>}
               </TabsTrigger>
               <TabsTrigger value="chat">AI Chat</TabsTrigger>
+              <TabsTrigger value="history" className="gap-1">
+                <History className="w-3 h-3" /> History
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="patient" className="mt-3">
@@ -527,10 +566,20 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
                             <Icon className="w-4 h-4 text-primary" />
                             {label}
                           </CardTitle>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <span className="text-[10px] text-muted-foreground">
                               {format(result.timestamp, "h:mm a")}
                             </span>
+                            {savedNoteIds.has(idx) ? (
+                              <Badge variant="outline" className="text-[10px] gap-1">
+                                <CheckCircle className="w-3 h-3" /> Saved
+                              </Badge>
+                            ) : (
+                              <Button variant="outline" size="sm" onClick={() => saveToEMR(result, idx)} disabled={isSaving}>
+                                {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <Save className="w-3.5 h-3.5 mr-1" />}
+                                Save
+                              </Button>
+                            )}
                             <Button variant="ghost" size="sm" onClick={() => exportToPDF(result)}>
                               <Download className="w-3.5 h-3.5 mr-1" />
                               Export
@@ -542,6 +591,17 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
                         <div className="prose prose-sm dark:prose-invert max-w-none">
                           <ReactMarkdown>{result.content}</ReactMarkdown>
                         </div>
+                        {/* Prescription wallet integration */}
+                        {result.action === 'prescription' && (
+                          <div className="mt-4 pt-4 border-t">
+                            <XPAPrescriptionWallet
+                              patientId={p?.id}
+                              patientName={p?.full_name || "Patient"}
+                              prescriptionContent={result.content}
+                              appointmentId={appointment.id}
+                            />
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   );
@@ -610,6 +670,10 @@ const XPAConsultation = ({ appointment, providerName, providerType, onComplete, 
                   </Button>
                 </div>
               </Card>
+            </TabsContent>
+
+            <TabsContent value="history" className="mt-3">
+              <XPAConsultationHistory patientId={p?.id} patientName={p?.full_name || "Patient"} />
             </TabsContent>
           </Tabs>
         </div>

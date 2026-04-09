@@ -175,6 +175,59 @@ export type Database = {
         }
         Relationships: []
       }
+      consultation_notes: {
+        Row: {
+          appointment_id: string | null
+          chief_complaint: string | null
+          consultation_input: string | null
+          content: string
+          created_at: string
+          id: string
+          language: string | null
+          metadata: Json | null
+          note_type: string
+          patient_id: string
+          provider_id: string
+          updated_at: string
+        }
+        Insert: {
+          appointment_id?: string | null
+          chief_complaint?: string | null
+          consultation_input?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          language?: string | null
+          metadata?: Json | null
+          note_type: string
+          patient_id: string
+          provider_id: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          chief_complaint?: string | null
+          consultation_input?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          language?: string | null
+          metadata?: Json | null
+          note_type?: string
+          patient_id?: string
+          provider_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultation_notes_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fixed_savings: {
         Row: {
           amount: number
