@@ -307,15 +307,28 @@ const HealthAssistantChat = () => {
       const providerType = validProviderTypes.includes(booking.provider_type as ProviderType)
         ? (booking.provider_type as ProviderType) : "doctor";
 
-      const { data: providers, error: providerError } = await supabase
+      // Try exact provider type first, then fall back to any verified provider
+      let { data: providers, error: providerError } = await supabase
         .from("providers")
         .select("id, full_name, provider_type, latitude, longitude")
         .eq("verification_status", "approved")
         .eq("provider_type", providerType);
 
       if (providerError) throw providerError;
+
+      // Fallback: if no providers of the exact type, try any verified provider
       if (!providers || providers.length === 0) {
-        return { success: false, error: `No verified ${booking.provider_type}s available at this time` };
+        const { data: fallbackProviders, error: fallbackError } = await supabase
+          .from("providers")
+          .select("id, full_name, provider_type, latitude, longitude")
+          .eq("verification_status", "approved");
+
+        if (fallbackError) throw fallbackError;
+        providers = fallbackProviders;
+      }
+
+      if (!providers || providers.length === 0) {
+        return { success: false, error: "No verified providers available at this time. Please try again later." };
       }
 
       let selectedProvider = providers[0];
