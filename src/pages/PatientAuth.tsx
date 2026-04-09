@@ -318,7 +318,7 @@ const PatientAuth = () => {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && step === 1 && (
+            {isSignUp && !isAdminLogin && step === 1 && (
               <>
                 <div className="space-y-2">
                   <Label htmlFor="fullName">Full Name</Label>
@@ -445,7 +445,7 @@ const PatientAuth = () => {
               </>
             )}
 
-            {isSignUp && step === 2 && (
+            {isSignUp && !isAdminLogin && step === 2 && (
               <>
                 <div className="flex items-center gap-2 mb-4 p-3 bg-secondary/20 rounded-lg">
                   <Users className="w-5 h-5 text-secondary" />
@@ -505,7 +505,7 @@ const PatientAuth = () => {
               </>
             )}
 
-            {isSignUp && step === 1 ? (
+            {isSignUp && !isAdminLogin && step === 1 ? (
               <Button
                 type="button"
                 variant="hero"
@@ -515,7 +515,7 @@ const PatientAuth = () => {
               >
                 Next: Emergency Contact
               </Button>
-            ) : isSignUp && step === 2 ? (
+            ) : isSignUp && !isAdminLogin && step === 2 ? (
               <div className="flex gap-3">
                 <Button
                   type="button"
