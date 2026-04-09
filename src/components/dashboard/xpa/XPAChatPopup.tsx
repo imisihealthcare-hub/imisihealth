@@ -157,6 +157,8 @@ const XPAChatPopup = ({
   const [savingVitals, setSavingVitals] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
   const [showCompleteDialog, setShowCompleteDialog] = useState(false);
+  const [completedPatients, setCompletedPatients] = useState<{ name: string; service: string | null; completedAt: string }[]>([]);
+  const [showCompleted, setShowCompleted] = useState(false);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -177,19 +179,31 @@ const XPAChatPopup = ({
     if (!isOpen || patientQueue.length > 0) return;
     const loadQueue = async () => {
       const today = new Date().toISOString().split("T")[0];
-      const { data } = await supabase
-        .from("appointments")
-        .select(`
-          id, service_type, patient_notes,
-          patients!appointments_patient_id_fkey ( id, full_name, phone_number, address, date_of_birth, gender, blood_group, genotype, allergies, chronic_conditions, height_cm, weight_kg, user_id )
-        `)
-        .eq("provider_id", providerId)
-        .eq("appointment_date", today)
-        .in("status", ["confirmed", "pending"])
-        .order("appointment_time", { ascending: true });
+      const [activeRes, completedRes] = await Promise.all([
+        supabase
+          .from("appointments")
+          .select(`
+            id, service_type, patient_notes,
+            patients!appointments_patient_id_fkey ( id, full_name, phone_number, address, date_of_birth, gender, blood_group, genotype, allergies, chronic_conditions, height_cm, weight_kg, user_id )
+          `)
+          .eq("provider_id", providerId)
+          .eq("appointment_date", today)
+          .in("status", ["confirmed", "pending"])
+          .order("appointment_time", { ascending: true }),
+        supabase
+          .from("appointments")
+          .select(`
+            id, service_type, updated_at,
+            patients!appointments_patient_id_fkey ( full_name )
+          `)
+          .eq("provider_id", providerId)
+          .eq("appointment_date", today)
+          .eq("status", "completed")
+          .order("updated_at", { ascending: false }),
+      ]);
 
-      if (data) {
-        const queue: QueuePatient[] = data
+      if (activeRes.data) {
+        const queue: QueuePatient[] = activeRes.data
           .filter((a: any) => a.patients)
           .map((a: any) => ({
             appointmentId: a.id,
@@ -198,6 +212,18 @@ const XPAChatPopup = ({
             patient_notes: a.patient_notes,
           }));
         setPatientQueue(queue);
+      }
+
+      if (completedRes.data) {
+        setCompletedPatients(
+          completedRes.data
+            .filter((a: any) => a.patients)
+            .map((a: any) => ({
+              name: (a.patients as any).full_name,
+              service: a.service_type,
+              completedAt: a.updated_at,
+            }))
+        );
       }
     };
     loadQueue();
@@ -444,7 +470,11 @@ const XPAChatPopup = ({
         },
       ]);
 
-      // Remove from queue and clear active patient
+      // Move to completed list and clear active patient
+      setCompletedPatients((prev) => [
+        { name: activePatient.patient.full_name, service: activePatient.service_type, completedAt: new Date().toISOString() },
+        ...prev,
+      ]);
       setPatientQueue((prev) => prev.filter((q) => q.appointmentId !== activePatient.appointmentId));
       setActivePatient(null);
       setShowVitals(false);
@@ -943,6 +973,34 @@ const XPAChatPopup = ({
                     </button>
                   ))}
                 </div>
+                {/* Completed patients section */}
+                {completedPatients.length > 0 && (
+                  <div>
+                    <button
+                      onClick={() => setShowCompleted(!showCompleted)}
+                      className="text-[11px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 w-full"
+                    >
+                      {showCompleted ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                      <CheckCircle2 className="w-3 h-3 text-primary" />
+                      Completed today ({completedPatients.length})
+                    </button>
+                    {showCompleted && (
+                      <div className="mt-1.5 space-y-1 max-h-32 overflow-y-auto">
+                        {completedPatients.map((cp, i) => (
+                          <div key={i} className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-muted/50 text-[11px]">
+                            <div className="flex items-center gap-1.5">
+                              <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" />
+                              <span className="font-medium text-foreground">{cp.name}</span>
+                            </div>
+                            <span className="text-muted-foreground">
+                              {cp.service || "Consultation"} · {new Date(cp.completedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
