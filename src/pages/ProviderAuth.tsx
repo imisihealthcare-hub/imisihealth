@@ -242,7 +242,6 @@ const ProviderAuth = () => {
             title: "Application Submitted!",
             description: "Please check your email to verify your account. Your provider application will be reviewed once verified.",
           });
-          });
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
