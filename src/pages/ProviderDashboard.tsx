@@ -7,6 +7,7 @@ import ProviderServices from "@/components/dashboard/ProviderServices";
 import ProviderAvailability from "@/components/dashboard/ProviderAvailability";
 import XPAQueueDashboardV2 from "@/components/dashboard/xpa/XPAQueueDashboardV2";
 import XPAProviderSettings from "@/components/dashboard/xpa/XPAProviderSettings";
+import XPAChatPopup from "@/components/dashboard/xpa/XPAChatPopup";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -762,6 +763,13 @@ const ProviderDashboard = () => {
             )}
           </main>
         </div>
+
+        {/* xPA Floating Chat Agent */}
+        <XPAChatPopup
+          providerName={providerData.full_name}
+          providerType={providerData.provider_type}
+          providerId={providerData.id}
+        />
       </div>
     </SidebarProvider>
   );
