@@ -155,6 +155,7 @@ const XPAChatPopup = ({
   const [showVitals, setShowVitals] = useState(false);
   const [vitalsForm, setVitalsForm] = useState<VitalsFormData>(emptyVitals);
   const [savingVitals, setSavingVitals] = useState(false);
+  const [isCompleting, setIsCompleting] = useState(false);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
