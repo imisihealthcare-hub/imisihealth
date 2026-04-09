@@ -704,8 +704,15 @@ const ProviderDashboard = () => {
               </div>
             )}
 
-            {activeSection === "settings" && (
+            {activeSection === "settings" && providerData && (
               <div className="space-y-6">
+                {/* xPA Settings */}
+                <XPAProviderSettings
+                  providerId={providerData.id}
+                  providerName={providerData.full_name}
+                />
+
+                {/* Account Settings */}
                 <Card>
                   <CardHeader>
                     <CardTitle>Account Settings</CardTitle>
