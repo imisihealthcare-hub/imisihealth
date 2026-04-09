@@ -295,14 +295,18 @@ const PatientAuth = () => {
           </div>
 
           <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">
-            {isSignUp 
-              ? step === 1 ? "Create Patient Account" : "Next of Kin Information"
-              : "Patient Sign In"}
+            {isAdminLogin
+              ? "Admin Sign In"
+              : isSignUp 
+                ? step === 1 ? "Create Patient Account" : "Next of Kin Information"
+                : "Patient Sign In"}
           </h1>
           <p className="text-gray-500 text-center mb-8">
-            {isSignUp
-              ? step === 1 ? "Enter your personal information" : "In case of emergency"
-              : "Sign in to access your healthcare services"}
+            {isAdminLogin
+              ? "Sign in with your admin credentials"
+              : isSignUp
+                ? step === 1 ? "Enter your personal information" : "In case of emergency"
+                : "Sign in to access your healthcare services"}
           </p>
 
           {isSignUp && (
