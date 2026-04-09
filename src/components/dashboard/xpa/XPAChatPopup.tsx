@@ -368,6 +368,98 @@ const XPAChatPopup = ({
     }
   };
 
+  // Complete consultation: auto-send summary + update appointment status
+  const completeConsultation = async () => {
+    if (!activePatient) {
+      toast({ title: "No patient selected", description: "Select a patient first to complete their consultation.", variant: "destructive" });
+      return;
+    }
+    setIsCompleting(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { toast({ title: "Not authenticated", variant: "destructive" }); return; }
+
+      // Gather the conversation for a summary
+      const clinicalMessages = messages
+        .filter((m) => m.id !== "greeting" && !m.id.startsWith("vitals-") && m.content)
+        .map((m) => `**${m.role === "user" ? "Provider" : "xPA"}**: ${m.content.slice(0, 500)}`)
+        .slice(-10)
+        .join("\n\n");
+
+      // Find last substantive assistant message as summary content
+      const lastAssistant = [...messages].reverse().find(
+        (m) => m.role === "assistant" && m.id !== "greeting" && !m.id.startsWith("vitals-") && m.content.length > 50
+      );
+
+      const summaryContent = lastAssistant
+        ? buildPatientSummary(lastAssistant.content, providerName, providerSettings?.facility_name)
+        : buildPatientSummary(
+            `Your consultation on ${new Date().toLocaleDateString()} has been completed. Please contact your provider if you have any questions.`,
+            providerName,
+            providerSettings?.facility_name
+          );
+
+      // 1. Send summary to patient's imisi chat
+      const { error: chatError } = await supabase.from("chat_messages").insert({
+        user_id: activePatient.patient.user_id,
+        role: "assistant",
+        content: summaryContent,
+      });
+      if (chatError) console.error("Failed to send summary:", chatError);
+
+      // 2. Update appointment status to completed
+      const { error: aptError } = await supabase
+        .from("appointments")
+        .update({ status: "completed" as any })
+        .eq("id", activePatient.appointmentId);
+      if (aptError) console.error("Failed to update appointment:", aptError);
+
+      // 3. Save last assistant message as consultation note if not already saved
+      if (lastAssistant && !lastAssistant.saved) {
+        const { data: provider } = await supabase.from("providers").select("id").eq("user_id", session.user.id).maybeSingle();
+        if (provider) {
+          await supabase.from("consultation_notes").insert({
+            provider_id: provider.id,
+            patient_id: activePatient.patient.id,
+            note_type: lastAssistant.detectedAction ? NOTE_TYPE_MAP[lastAssistant.detectedAction] : "freeform",
+            content: lastAssistant.content,
+            chief_complaint: activePatient.service_type || null,
+            consultation_input: clinicalMessages.slice(0, 2000),
+            language: providerSettings?.default_language || "english",
+            metadata: { source: "xpa_completion", completed_at: new Date().toISOString() },
+          });
+        }
+      }
+
+      // 4. Add completion message in chat
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `complete-${Date.now()}`,
+          role: "assistant",
+          content: `✅ **Consultation completed** for **${activePatient.patient.full_name}**\n\n- 📋 Summary sent to patient's imisi assistant\n- 📝 Notes saved to records\n- 🔄 Appointment marked as completed\n\nThe patient will see the consultation summary in their health assistant. You can now proceed to your next patient.`,
+          timestamp: new Date(),
+          matchedPatient: activePatient.patient.full_name,
+        },
+      ]);
+
+      // Remove from queue and clear active patient
+      setPatientQueue((prev) => prev.filter((q) => q.appointmentId !== activePatient.appointmentId));
+      setActivePatient(null);
+      setShowVitals(false);
+
+      toast({
+        title: "Consultation completed ✓",
+        description: `Summary sent to ${activePatient.patient.full_name} and appointment updated.`,
+      });
+    } catch (err: any) {
+      console.error("Complete consultation error:", err);
+      toast({ title: "Error completing consultation", description: err.message, variant: "destructive" });
+    } finally {
+      setIsCompleting(false);
+    }
+  };
+
   const saveToNotes = async (msg: Message) => {
     setSavingId(msg.id);
     try {
