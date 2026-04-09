@@ -5,7 +5,8 @@ import ProviderPatientHealth from "@/components/dashboard/ProviderPatientHealth"
 import ProviderAppointments from "@/components/dashboard/ProviderAppointments";
 import ProviderServices from "@/components/dashboard/ProviderServices";
 import ProviderAvailability from "@/components/dashboard/ProviderAvailability";
-import XPAQueueDashboard from "@/components/dashboard/xpa/XPAQueueDashboard";
+import XPAQueueDashboardV2 from "@/components/dashboard/xpa/XPAQueueDashboardV2";
+import XPAProviderSettings from "@/components/dashboard/xpa/XPAProviderSettings";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -558,7 +559,7 @@ const ProviderDashboard = () => {
             )}
 
             {activeSection === "xpa console" && providerData?.verification_status === "approved" && (
-              <XPAQueueDashboard
+              <XPAQueueDashboardV2
                 providerId={providerData.id}
                 providerName={providerData.full_name}
                 providerType={providerData.provider_type}
@@ -703,8 +704,15 @@ const ProviderDashboard = () => {
               </div>
             )}
 
-            {activeSection === "settings" && (
+            {activeSection === "settings" && providerData && (
               <div className="space-y-6">
+                {/* xPA Settings */}
+                <XPAProviderSettings
+                  providerId={providerData.id}
+                  providerName={providerData.full_name}
+                />
+
+                {/* Account Settings */}
                 <Card>
                   <CardHeader>
                     <CardTitle>Account Settings</CardTitle>

@@ -228,6 +228,54 @@ export type Database = {
           },
         ]
       }
+      consultation_vitals: {
+        Row: {
+          appointment_id: string
+          bp_diastolic: number | null
+          bp_systolic: number | null
+          created_at: string
+          id: string
+          notes: string | null
+          patient_id: string
+          provider_id: string
+          pulse_bpm: number | null
+          respiratory_rate: number | null
+          spo2_percent: number | null
+          temperature_celsius: number | null
+          updated_at: string
+        }
+        Insert: {
+          appointment_id: string
+          bp_diastolic?: number | null
+          bp_systolic?: number | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          patient_id: string
+          provider_id: string
+          pulse_bpm?: number | null
+          respiratory_rate?: number | null
+          spo2_percent?: number | null
+          temperature_celsius?: number | null
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string
+          bp_diastolic?: number | null
+          bp_systolic?: number | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string
+          provider_id?: string
+          pulse_bpm?: number | null
+          respiratory_rate?: number | null
+          spo2_percent?: number | null
+          temperature_celsius?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       fixed_savings: {
         Row: {
           amount: number
@@ -532,6 +580,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      provider_settings: {
+        Row: {
+          created_at: string
+          custom_prompt: string | null
+          default_language: string | null
+          facility_address: string | null
+          facility_name: string | null
+          id: string
+          provider_id: string
+          specialty: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          custom_prompt?: string | null
+          default_language?: string | null
+          facility_address?: string | null
+          facility_name?: string | null
+          id?: string
+          provider_id: string
+          specialty?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          custom_prompt?: string | null
+          default_language?: string | null
+          facility_address?: string | null
+          facility_name?: string | null
+          id?: string
+          provider_id?: string
+          specialty?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       providers: {
         Row: {
