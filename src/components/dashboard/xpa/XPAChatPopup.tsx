@@ -120,7 +120,7 @@ function matchPatientInText(text: string, queue: QueuePatient[]): QueuePatient |
 // Build a patient-friendly summary from clinical output
 function buildPatientSummary(content: string, providerName: string, facilityName?: string | null): string {
   const facility = facilityName || "your healthcare provider";
-  return `📋 **Consultation Summary from ${facility}**\n\nYour doctor, ${providerName}, has completed your consultation. Here's a summary of your visit:\n\n---\n\n${content.slice(0, 1500)}${content.length > 1500 ? "\n\n*...summary truncated. Please contact your provider for the full details.*" : ""}\n\n---\n\n💡 *This summary was sent automatically by your provider's clinical assistant. If you have questions, please reach out to your provider or use imisi to book a follow-up.*`;
+  return `📋 **Consultation Summary from ${facility}**\n\nYour doctor, ${providerName}, has completed your consultation. Here's a summary of your visit:\n\n---\n\n${content.slice(0, 1500)}${content.length > 1500 ? "\n\n*...summary truncated. Please contact your provider for the full details.*" : ""}\n\n---\n\n💡 *This summary was sent automatically by imisi xPA. If you have questions, please reach out to your provider or use imisi to book a follow-up.*`;
 }
 
 interface VitalsFormData {
@@ -243,7 +243,7 @@ const XPAChatPopup = ({
         {
           id: "greeting",
           role: "assistant",
-          content: `Good ${getTimeOfDay()}, Dr. ${firstName}. I'm **xPA**, your clinical workflow assistant.\n\nI can help you with:\n- 📋 **SOAP notes** — just describe the case\n- 🔍 **Differential diagnosis** — give me symptoms\n- 💊 **Prescriptions** — Nigerian STG-compliant\n- 📤 **Referral letters** — professional formatting\n- 🧠 **Clinical questions** — evidence-based answers\n- 🩺 **Record vitals** — use the vitals panel below${queueHint}`,
+          content: `Good ${getTimeOfDay()}, Dr. ${firstName}. I'm **imisi xPA**, your clinical workflow assistant.\n\nI can help you with:\n- 📋 **SOAP notes** — just describe the case\n- 🔍 **Differential diagnosis** — give me symptoms\n- 💊 **Prescriptions** — Nigerian STG-compliant\n- 📤 **Referral letters** — professional formatting\n- 🧠 **Clinical questions** — evidence-based answers\n- 🩺 **Record vitals** — use the vitals panel below${queueHint}`,
           timestamp: new Date(),
         },
       ]);
@@ -288,7 +288,7 @@ const XPAChatPopup = ({
     const summary = chronological
       .map((m) => `[${m.role === "user" ? "Patient" : "imisi"}]: ${m.content.slice(0, 300)}`)
       .join("\n");
-    return `## PATIENT'S IMISI HEALTH ASSISTANT HISTORY (Last ${data.length} messages)\nThis is the patient's recent conversation with their personal health assistant "imisi". Use this context to understand their concerns, symptoms they've described, and any triage performed.\n\n${summary}`;
+    return `## PATIENT'S imisi HEALTH ASSISTANT HISTORY (Last ${data.length} messages)\nThis is the patient's recent conversation with their personal health assistant "imisi". Use this context to understand their concerns, symptoms they've described, and any triage performed.\n\n${summary}`;
   };
 
   const fetchConsultationHistory = async (patientId: string): Promise<string | undefined> => {
@@ -466,7 +466,7 @@ const XPAChatPopup = ({
         {
           id: `complete-${Date.now()}`,
           role: "assistant",
-          content: `✅ **Consultation completed** for **${activePatient.patient.full_name}**\n\n- 📋 Summary sent to patient's imisi assistant\n- 📝 Notes saved to records\n- 🔄 Appointment marked as completed\n\nThe patient will see the consultation summary in their health assistant. You can now proceed to your next patient.`,
+          content: `✅ **Consultation completed** for **${activePatient.patient.full_name}**\n\n- 📋 Summary sent to patient's imisi health assistant\n- 📝 Notes saved to records\n- 🔄 Appointment marked as completed\n\nThe patient will see the consultation summary in their imisi health assistant. You can now proceed to your next patient.`,
           timestamp: new Date(),
           matchedPatient: activePatient.patient.full_name,
         },
