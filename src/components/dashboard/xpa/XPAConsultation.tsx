@@ -77,7 +77,7 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
   const [freeformInput, setFreeformInput] = useState("");
   const [freeformMessages, setFreeformMessages] = useState<Array<{ role: string; content: string }>>([]);
   const [streamingContent, setStreamingContent] = useState("");
-  const [savedNoteIds, setSavedNoteIds] = useState<Set<number>>(new Set());
+  const [savedNoteIds, setSavedNoteIds] = useState<Set<string>>(new Set());
   const [isSaving, setIsSaving] = useState(false);
   const resultsEndRef = useRef<HTMLDivElement>(null);
 
@@ -576,7 +576,7 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
                             <span className="text-[10px] text-muted-foreground">
                               {format(result.timestamp, "h:mm a")}
                             </span>
-                            {savedNoteIds.has(idx) ? (
+                            {savedNoteIds.has(`${result.action}_${result.timestamp.getTime()}`) ? (
                               <Badge variant="outline" className="text-[10px] gap-1">
                                 <CheckCircle className="w-3 h-3" /> Saved
                               </Badge>
