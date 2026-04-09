@@ -607,6 +607,7 @@ const ProviderAuth = () => {
             </Button>
           </div>
 
+          <div className="mt-6 text-center">
             <p className="text-muted-foreground text-sm">
               {isSignUp ? "Already registered?" : "New provider?"}{" "}
               <button
