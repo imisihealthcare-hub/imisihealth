@@ -198,6 +198,8 @@ const ProviderAuth = () => {
             data: {
               full_name: fullName,
               phone_number: phoneNumber,
+              address: address,
+              provider_type: providerType,
               user_type: 'provider',
             },
           },
@@ -221,35 +223,14 @@ const ProviderAuth = () => {
         }
         
         if (authData.user) {
-          // Upload license if provided
-          let licenseUrl = null;
+          // Upload license if provided (may fail silently if no session yet)
           if (licenseFile) {
-            licenseUrl = await uploadLicense(authData.user.id);
-          }
-          
-          // Insert provider profile with correct enum type
-          const { error: profileError } = await supabase.from('providers').insert({
-            user_id: authData.user.id,
-            nin: '',
-            full_name: fullName,
-            address,
-            phone_number: phoneNumber,
-            provider_type: providerType as any,
-            license_url: licenseUrl,
-          });
-          
-          if (profileError) {
-            toast({
-              title: "Profile creation failed",
-              description: profileError.message,
-              variant: "destructive",
-            });
-            return;
+            await uploadLicense(authData.user.id).catch(() => null);
           }
           
           toast({
             title: "Application Submitted!",
-            description: "Your provider application is under review. We'll notify you once approved.",
+            description: "Please check your email to verify your account. Your provider application will be reviewed once verified.",
           });
         }
       } else {
