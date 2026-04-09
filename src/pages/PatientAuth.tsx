@@ -28,6 +28,7 @@ const signInSchema = z.object({
 const PatientAuth = () => {
   const [searchParams] = useSearchParams();
   const [isSignUp, setIsSignUp] = useState(searchParams.get('signup') === 'true');
+  const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [step, setStep] = useState(1); // 1: personal info, 2: next of kin
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
