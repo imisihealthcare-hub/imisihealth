@@ -992,6 +992,16 @@ const XPAChatPopup = ({
                       {showVitals ? "Hide vitals" : "Record vitals"}
                     </button>
                   )}
+                  {activePatient && (
+                    <button
+                      onClick={completeConsultation}
+                      disabled={isCompleting}
+                      className="text-[10px] text-green-600 hover:text-green-700 transition-colors flex items-center gap-0.5 font-medium"
+                    >
+                      {isCompleting ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <CheckCircle2 className="w-2.5 h-2.5" />}
+                      Complete
+                    </button>
+                  )}
                 </div>
                 {input.trim() && (
                   <span className="text-[10px] text-muted-foreground">{ACTION_LABELS[detectAction(input)]}</span>
