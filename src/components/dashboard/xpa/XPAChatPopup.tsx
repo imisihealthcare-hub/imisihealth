@@ -493,6 +493,53 @@ const XPAChatPopup = ({
     }
   };
 
+  // Review completed patient's notes
+  const reviewCompletedPatient = async (cp: { name: string; patientId: string; service: string | null; completedAt: string }) => {
+    setLoadingReview(cp.patientId);
+    try {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: notes } = await supabase
+        .from("consultation_notes")
+        .select("note_type, content, chief_complaint, created_at")
+        .eq("patient_id", cp.patientId)
+        .gte("created_at", today)
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      let reviewContent = `📋 **Consultation Review — ${cp.name}**\n\n`;
+      reviewContent += `**Service:** ${cp.service || "General Consultation"}\n`;
+      reviewContent += `**Completed:** ${new Date(cp.completedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}\n\n`;
+
+      if (notes && notes.length > 0) {
+        reviewContent += `---\n\n`;
+        notes.forEach((n, i) => {
+          const typeLabel = NOTE_TYPE_MAP[n.note_type as AIAction] ? ACTION_LABELS[n.note_type as AIAction] : n.note_type;
+          reviewContent += `### ${typeLabel || "Note"} ${i + 1}\n`;
+          if (n.chief_complaint) reviewContent += `**Chief Complaint:** ${n.chief_complaint}\n\n`;
+          reviewContent += `${n.content.slice(0, 1000)}${n.content.length > 1000 ? "\n\n*...truncated*" : ""}\n\n`;
+        });
+      } else {
+        reviewContent += `*No clinical notes recorded for today's session.*`;
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `review-${Date.now()}`,
+          role: "assistant",
+          content: reviewContent,
+          timestamp: new Date(),
+          matchedPatient: cp.name,
+        },
+      ]);
+    } catch (err) {
+      console.error("Review error:", err);
+      toast({ title: "Failed to load notes", variant: "destructive" });
+    } finally {
+      setLoadingReview(null);
+    }
+  };
+
   const saveToNotes = async (msg: Message) => {
     setSavingId(msg.id);
     try {
