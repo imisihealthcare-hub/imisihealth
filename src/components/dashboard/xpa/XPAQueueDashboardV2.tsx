@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Loader2, Users, Clock, Play, Phone,
   Calendar, AlertTriangle, Stethoscope, X, Activity,
-  Shield, Heart, User,
+  Shield, Heart, User, MessageSquare,
 } from "lucide-react";
 import XPAConsultationV2 from "./XPAConsultationV2";
 
@@ -300,6 +300,7 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
                 const isConfirmed = apt.status === "confirmed";
                 const isActive = activeConsultations.some(a => a.id === apt.id);
                 const lastSummary = p?.id ? lastConsultationMap[p.id] : null;
+                const triageSummary = p?.id ? triageMap[p.id] : null;
 
                 return (
                   <Card
@@ -362,6 +363,16 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
                             {apt.patient_notes && (
                               <p className="text-xs p-2 bg-muted rounded-md">
                                 <span className="font-medium">CC:</span> {apt.patient_notes}
+                              </p>
+                            )}
+
+                            {/* imisi triage summary */}
+                            {triageSummary && (
+                              <p className="text-xs p-2 bg-blue-50 dark:bg-blue-900/20 rounded-md border border-blue-200 dark:border-blue-800">
+                                <span className="font-medium text-blue-700 dark:text-blue-400 flex items-center gap-1">
+                                  <MessageSquare className="w-3 h-3" /> imisi triage:
+                                </span>
+                                <span className="text-muted-foreground"> {triageSummary}</span>
                               </p>
                             )}
 
