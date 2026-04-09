@@ -157,8 +157,9 @@ const XPAChatPopup = ({
   const [savingVitals, setSavingVitals] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
   const [showCompleteDialog, setShowCompleteDialog] = useState(false);
-  const [completedPatients, setCompletedPatients] = useState<{ name: string; service: string | null; completedAt: string }[]>([]);
+  const [completedPatients, setCompletedPatients] = useState<{ name: string; patientId: string; service: string | null; completedAt: string }[]>([]);
   const [showCompleted, setShowCompleted] = useState(false);
+  const [loadingReview, setLoadingReview] = useState<string | null>(null);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -193,7 +194,7 @@ const XPAChatPopup = ({
         supabase
           .from("appointments")
           .select(`
-            id, service_type, updated_at,
+            id, service_type, updated_at, patient_id,
             patients!appointments_patient_id_fkey ( full_name )
           `)
           .eq("provider_id", providerId)
@@ -220,6 +221,7 @@ const XPAChatPopup = ({
             .filter((a: any) => a.patients)
             .map((a: any) => ({
               name: (a.patients as any).full_name,
+              patientId: a.patient_id,
               service: a.service_type,
               completedAt: a.updated_at,
             }))
@@ -472,7 +474,7 @@ const XPAChatPopup = ({
 
       // Move to completed list and clear active patient
       setCompletedPatients((prev) => [
-        { name: activePatient.patient.full_name, service: activePatient.service_type, completedAt: new Date().toISOString() },
+        { name: activePatient.patient.full_name, patientId: activePatient.patient.id, service: activePatient.service_type, completedAt: new Date().toISOString() },
         ...prev,
       ]);
       setPatientQueue((prev) => prev.filter((q) => q.appointmentId !== activePatient.appointmentId));
@@ -488,6 +490,53 @@ const XPAChatPopup = ({
       toast({ title: "Error completing consultation", description: err.message, variant: "destructive" });
     } finally {
       setIsCompleting(false);
+    }
+  };
+
+  // Review completed patient's notes
+  const reviewCompletedPatient = async (cp: { name: string; patientId: string; service: string | null; completedAt: string }) => {
+    setLoadingReview(cp.patientId);
+    try {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: notes } = await supabase
+        .from("consultation_notes")
+        .select("note_type, content, chief_complaint, created_at")
+        .eq("patient_id", cp.patientId)
+        .gte("created_at", today)
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      let reviewContent = `📋 **Consultation Review — ${cp.name}**\n\n`;
+      reviewContent += `**Service:** ${cp.service || "General Consultation"}\n`;
+      reviewContent += `**Completed:** ${new Date(cp.completedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}\n\n`;
+
+      if (notes && notes.length > 0) {
+        reviewContent += `---\n\n`;
+        notes.forEach((n, i) => {
+          const typeLabel = NOTE_TYPE_MAP[n.note_type as AIAction] ? ACTION_LABELS[n.note_type as AIAction] : n.note_type;
+          reviewContent += `### ${typeLabel || "Note"} ${i + 1}\n`;
+          if (n.chief_complaint) reviewContent += `**Chief Complaint:** ${n.chief_complaint}\n\n`;
+          reviewContent += `${n.content.slice(0, 1000)}${n.content.length > 1000 ? "\n\n*...truncated*" : ""}\n\n`;
+        });
+      } else {
+        reviewContent += `*No clinical notes recorded for today's session.*`;
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `review-${Date.now()}`,
+          role: "assistant",
+          content: reviewContent,
+          timestamp: new Date(),
+          matchedPatient: cp.name,
+        },
+      ]);
+    } catch (err) {
+      console.error("Review error:", err);
+      toast({ title: "Failed to load notes", variant: "destructive" });
+    } finally {
+      setLoadingReview(null);
     }
   };
 
@@ -987,15 +1036,24 @@ const XPAChatPopup = ({
                     {showCompleted && (
                       <div className="mt-1.5 space-y-1 max-h-32 overflow-y-auto">
                         {completedPatients.map((cp, i) => (
-                          <div key={i} className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-muted/50 text-[11px]">
+                          <button
+                            key={i}
+                            onClick={() => reviewCompletedPatient(cp)}
+                            disabled={loadingReview === cp.patientId}
+                            className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-muted/50 hover:bg-muted text-[11px] w-full text-left transition-colors"
+                          >
                             <div className="flex items-center gap-1.5">
-                              <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" />
+                              {loadingReview === cp.patientId ? (
+                                <Loader2 className="w-3 h-3 text-primary flex-shrink-0 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" />
+                              )}
                               <span className="font-medium text-foreground">{cp.name}</span>
                             </div>
                             <span className="text-muted-foreground">
                               {cp.service || "Consultation"} · {new Date(cp.completedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </span>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}
