@@ -54,11 +54,23 @@ function getSupabaseClient(authHeader: string) {
 
 async function getUserFromRequest(req: Request) {
   const authHeader = req.headers.get("Authorization");
-  if (!authHeader) throw new Error("Missing authorization header");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    throw new Error("Missing authorization header");
+  }
 
   const supabase = getSupabaseClient(authHeader);
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) throw new Error("Unauthorized");
+  const token = authHeader.replace("Bearer ", "");
+  const { data, error } = await supabase.auth.getClaims(token);
+  
+  if (error || !data?.claims?.sub) {
+    // Fallback to getUser if getClaims is not available
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) throw new Error("Unauthorized");
+    return { user, supabase, authHeader };
+  }
+  
+  // Construct a minimal user object from claims
+  const user = { id: data.claims.sub, email: data.claims.email };
   return { user, supabase, authHeader };
 }
 
@@ -99,6 +111,9 @@ Deno.serve(async (req) => {
     }
     if (message === "WALLET_AUTH_ERROR") {
       return jsonResponse({ error: "Wallet service is temporarily unavailable. Please try again later.", errorCode: "AUTH_ERROR" }, 503);
+    }
+    if (message === "Unauthorized" || message === "Missing authorization header") {
+      return jsonResponse({ error: "Unauthorized", errorCode: "UNAUTHORIZED" }, 401);
     }
     
     return jsonResponse({ error: message }, 500);
