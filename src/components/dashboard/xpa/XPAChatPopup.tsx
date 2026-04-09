@@ -179,19 +179,31 @@ const XPAChatPopup = ({
     if (!isOpen || patientQueue.length > 0) return;
     const loadQueue = async () => {
       const today = new Date().toISOString().split("T")[0];
-      const { data } = await supabase
-        .from("appointments")
-        .select(`
-          id, service_type, patient_notes,
-          patients!appointments_patient_id_fkey ( id, full_name, phone_number, address, date_of_birth, gender, blood_group, genotype, allergies, chronic_conditions, height_cm, weight_kg, user_id )
-        `)
-        .eq("provider_id", providerId)
-        .eq("appointment_date", today)
-        .in("status", ["confirmed", "pending"])
-        .order("appointment_time", { ascending: true });
+      const [activeRes, completedRes] = await Promise.all([
+        supabase
+          .from("appointments")
+          .select(`
+            id, service_type, patient_notes,
+            patients!appointments_patient_id_fkey ( id, full_name, phone_number, address, date_of_birth, gender, blood_group, genotype, allergies, chronic_conditions, height_cm, weight_kg, user_id )
+          `)
+          .eq("provider_id", providerId)
+          .eq("appointment_date", today)
+          .in("status", ["confirmed", "pending"])
+          .order("appointment_time", { ascending: true }),
+        supabase
+          .from("appointments")
+          .select(`
+            id, service_type, updated_at,
+            patients!appointments_patient_id_fkey ( full_name )
+          `)
+          .eq("provider_id", providerId)
+          .eq("appointment_date", today)
+          .eq("status", "completed")
+          .order("updated_at", { ascending: false }),
+      ]);
 
-      if (data) {
-        const queue: QueuePatient[] = data
+      if (activeRes.data) {
+        const queue: QueuePatient[] = activeRes.data
           .filter((a: any) => a.patients)
           .map((a: any) => ({
             appointmentId: a.id,
@@ -200,6 +212,18 @@ const XPAChatPopup = ({
             patient_notes: a.patient_notes,
           }));
         setPatientQueue(queue);
+      }
+
+      if (completedRes.data) {
+        setCompletedPatients(
+          completedRes.data
+            .filter((a: any) => a.patients)
+            .map((a: any) => ({
+              name: (a.patients as any).full_name,
+              service: a.service_type,
+              completedAt: a.updated_at,
+            }))
+        );
       }
     };
     loadQueue();
