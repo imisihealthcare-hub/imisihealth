@@ -490,6 +490,9 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
                 AI Results {results.length > 0 && <Badge className="ml-1.5 text-[10px]">{results.length}</Badge>}
               </TabsTrigger>
               <TabsTrigger value="chat">AI Chat</TabsTrigger>
+              <TabsTrigger value="history" className="gap-1">
+                <History className="w-3 h-3" /> History
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="patient" className="mt-3">
