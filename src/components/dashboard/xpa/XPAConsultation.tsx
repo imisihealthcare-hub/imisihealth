@@ -246,6 +246,33 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
   const age = getAge(p?.date_of_birth);
   const bmi = getBMI();
 
+  const saveToEMR = async (result: AIResult, idx: number) => {
+    setIsSaving(true);
+    try {
+      const { error } = await supabase.from("consultation_notes").insert({
+        appointment_id: appointment.id,
+        patient_id: p?.id,
+        provider_id: providerId,
+        note_type: result.action,
+        content: result.content,
+        chief_complaint: chiefComplaint || null,
+        consultation_input: consultationNotes || null,
+        language,
+        metadata: result.action === 'prescription' ? { raw_content: result.content.substring(0, 2000) } : {},
+      });
+      if (error) throw error;
+      setSavedNoteIds(prev => new Set(prev).add(idx));
+      toast({ title: `${actionLabels[result.action].label} saved to patient records ✓` });
+    } catch (err: any) {
+      toast({ title: "Failed to save", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Check if we have a prescription result for wallet integration
+  const latestPrescription = results.find(r => r.action === 'prescription');
+
   return (
     <div className="space-y-4">
       {/* Header Bar */}
