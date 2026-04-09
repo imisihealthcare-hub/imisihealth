@@ -79,17 +79,15 @@ const AdminDashboard = () => {
         return;
       }
 
-      const { data, error } = await supabase.rpc('has_role', {
-        _user_id: user.id,
-        _role: 'admin'
-      });
+      const [adminRes, superRes] = await Promise.all([
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' as any }),
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'super_admin' as any }),
+      ]);
 
-      if (error) {
-        console.error("Error checking admin status:", error);
-        setIsAdmin(false);
-      } else {
-        setIsAdmin(data === true);
-      }
+      const hasAdmin = adminRes.data === true;
+      const hasSuperAdmin = superRes.data === true;
+      setIsAdmin(hasAdmin || hasSuperAdmin);
+      setIsSuperAdmin(hasSuperAdmin);
       setIsCheckingAdmin(false);
     };
 
