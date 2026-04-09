@@ -223,6 +223,15 @@ const ProviderAuth = () => {
           return;
         }
         
+        if (authData.user && authData.user.identities && authData.user.identities.length === 0) {
+          toast({
+            title: "Account already exists",
+            description: "This email is already registered. Please sign in instead.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
         if (authData.user) {
           // Upload license if provided (may fail silently if no session yet)
           if (licenseFile) {

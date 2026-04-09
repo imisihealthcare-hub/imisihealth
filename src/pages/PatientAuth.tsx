@@ -205,6 +205,15 @@ const PatientAuth = () => {
           return;
         }
         
+        if (authData.user && authData.user.identities && authData.user.identities.length === 0) {
+          toast({
+            title: "Account already exists",
+            description: "This email is already registered. Please sign in instead.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
         if (authData.user) {
           // Insert patient profile
           const { error: profileError } = await supabase.from('patients').insert({
