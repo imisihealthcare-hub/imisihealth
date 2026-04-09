@@ -11,8 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import {
   ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin,
-  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2,
+  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2, ShieldAlert,
 } from "lucide-react";
+import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
 
 interface Provider {
   id: string;
@@ -42,6 +43,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user, isLoading: authLoading } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
   const [providers, setProviders] = useState<Provider[]>([]);
   const [isLoadingProviders, setIsLoadingProviders] = useState(true);
