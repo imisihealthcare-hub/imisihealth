@@ -64,6 +64,7 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
   const [activeTabId, setActiveTabId] = useState<string>("queue");
   const [providerSettings, setProviderSettings] = useState<ProviderSettings | null>(null);
   const [lastConsultationMap, setLastConsultationMap] = useState<Record<string, string>>({});
+  const [triageMap, setTriageMap] = useState<Record<string, string>>({});
 
   const fetchQueue = useCallback(async () => {
     setIsLoading(true);
@@ -76,7 +77,7 @@ const XPAQueueDashboardV2 = ({ providerId, providerName, providerType }: XPAQueu
         patient_notes, provider_notes,
         patient:patients(id, full_name, phone_number, address, date_of_birth,
           gender, blood_group, genotype, allergies, chronic_conditions,
-          height_cm, weight_kg)
+          height_cm, weight_kg, user_id)
       `)
       .eq("provider_id", providerId)
       .eq("appointment_date", today)
