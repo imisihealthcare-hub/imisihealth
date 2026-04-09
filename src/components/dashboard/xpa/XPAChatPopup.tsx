@@ -194,7 +194,7 @@ const XPAChatPopup = ({
         supabase
           .from("appointments")
           .select(`
-            id, service_type, updated_at,
+            id, service_type, updated_at, patient_id,
             patients!appointments_patient_id_fkey ( full_name )
           `)
           .eq("provider_id", providerId)
@@ -221,6 +221,7 @@ const XPAChatPopup = ({
             .filter((a: any) => a.patients)
             .map((a: any) => ({
               name: (a.patients as any).full_name,
+              patientId: a.patient_id,
               service: a.service_type,
               completedAt: a.updated_at,
             }))
@@ -473,7 +474,7 @@ const XPAChatPopup = ({
 
       // Move to completed list and clear active patient
       setCompletedPatients((prev) => [
-        { name: activePatient.patient.full_name, service: activePatient.service_type, completedAt: new Date().toISOString() },
+        { name: activePatient.patient.full_name, patientId: activePatient.patient.id, service: activePatient.service_type, completedAt: new Date().toISOString() },
         ...prev,
       ]);
       setPatientQueue((prev) => prev.filter((q) => q.appointmentId !== activePatient.appointmentId));
