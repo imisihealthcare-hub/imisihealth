@@ -26,6 +26,7 @@ interface PatientData {
   chronic_conditions: string | null;
   height_cm: number | null;
   weight_kg: number | null;
+  user_id: string;
 }
 
 interface QueueAppointment {
