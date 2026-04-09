@@ -1036,15 +1036,24 @@ const XPAChatPopup = ({
                     {showCompleted && (
                       <div className="mt-1.5 space-y-1 max-h-32 overflow-y-auto">
                         {completedPatients.map((cp, i) => (
-                          <div key={i} className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-muted/50 text-[11px]">
+                          <button
+                            key={i}
+                            onClick={() => reviewCompletedPatient(cp)}
+                            disabled={loadingReview === cp.patientId}
+                            className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-muted/50 hover:bg-muted text-[11px] w-full text-left transition-colors"
+                          >
                             <div className="flex items-center gap-1.5">
-                              <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" />
+                              {loadingReview === cp.patientId ? (
+                                <Loader2 className="w-3 h-3 text-primary flex-shrink-0 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" />
+                              )}
                               <span className="font-medium text-foreground">{cp.name}</span>
                             </div>
                             <span className="text-muted-foreground">
                               {cp.service || "Consultation"} · {new Date(cp.completedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </span>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}
