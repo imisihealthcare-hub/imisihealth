@@ -725,6 +725,16 @@ const XPAChatPopup = ({
                     <UserCheck className="w-4 h-4" />
                   </button>
                 )}
+                {activePatient && (
+                  <button
+                    onClick={completeConsultation}
+                    disabled={isCompleting}
+                    className="p-1.5 rounded-md hover:bg-green-500/30 transition-colors"
+                    title="Complete consultation"
+                  >
+                    {isCompleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                  </button>
+                )}
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
                   className="p-1.5 rounded-md hover:bg-primary-foreground/20 transition-colors"
