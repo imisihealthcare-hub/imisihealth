@@ -66,7 +66,7 @@ const getInitialMessage = (name?: string): Message => ({
   role: "assistant",
   content: name 
     ? `Welcome back, ${name.split(" ")[0]}! 👋 I'm **imisi**, your personal health assistant. I can help you understand your symptoms, explain lab results, guide you through your medications, check your insurance coverage, and connect you with the right providers near you. What can I help you with today?`
-    : "Hi! I'm **imisi**, your personal health assistant. I can help you understand symptoms, explain lab results and prescriptions, navigate your health insurance, and connect you with verified providers near you — all in under 10 minutes. Tell me how I can help!",
+    : "Hi! I'm **imisi**, your personal health assistant. What can I do for you today? I can help you understand symptoms, explain lab results and prescriptions, navigate your health insurance, and connect you with verified providers near you — all in under 10 minutes.",
 });
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/health-assistant`;
