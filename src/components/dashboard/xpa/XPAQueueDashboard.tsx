@@ -71,7 +71,12 @@ const XPAQueueDashboard = ({ providerId, providerName, providerType }: XPAQueueD
       console.error("Error fetching queue:", error);
       toast({ title: "Error loading queue", variant: "destructive" });
     } else {
-      setQueue((data as unknown as QueueAppointment[]) || []);
+      // Normalize patient join — Supabase may return array or object depending on FK
+      const normalized = (data || []).map((row: any) => ({
+        ...row,
+        patient: Array.isArray(row.patient) ? row.patient[0] : row.patient,
+      }));
+      setQueue(normalized as QueueAppointment[]);
     }
     setIsLoading(false);
   };

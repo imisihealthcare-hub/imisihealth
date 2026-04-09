@@ -176,8 +176,13 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
               setStreamingContent(fullContent);
             }
           } catch {
-            buffer = line + "\n" + buffer;
-            break;
+            // Only re-buffer if this was the last line (no more newlines ahead = incomplete chunk)
+            if (buffer.length === 0) {
+              buffer = line;
+              break;
+            }
+            // Otherwise skip the malformed line to avoid infinite loop
+            console.warn("Skipping malformed SSE line:", line);
           }
         }
       }
@@ -261,7 +266,8 @@ const XPAConsultation = ({ appointment, providerName, providerType, providerId, 
         metadata: result.action === 'prescription' ? { raw_content: result.content.substring(0, 2000) } : {},
       });
       if (error) throw error;
-      setSavedNoteIds(prev => new Set(prev).add(idx));
+      const uniqueKey = `${result.action}_${result.timestamp.getTime()}`;
+      setSavedNoteIds(prev => new Set(prev).add(uniqueKey));
       toast({ title: `${actionLabels[result.action].label} saved to patient records ✓` });
     } catch (err: any) {
       toast({ title: "Failed to save", description: err.message, variant: "destructive" });
