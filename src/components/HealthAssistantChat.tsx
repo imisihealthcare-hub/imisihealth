@@ -309,8 +309,7 @@ const HealthAssistantChat = () => {
         ? (booking.provider_type as ProviderType) : "doctor";
 
       // If a specific provider name was requested, try to match it first
-      let providers: typeof providerError extends null ? any[] : any[] | null = null;
-      let providerError: any = null;
+      let providers: { id: string; full_name: string; provider_type: string; latitude: number | null; longitude: number | null }[] | null = null;
 
       if (booking.provider_name) {
         const { data, error } = await supabase
