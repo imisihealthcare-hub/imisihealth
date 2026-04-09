@@ -439,7 +439,12 @@ const AdminDashboard = () => {
                 ))}
               </div>
             )}
-          </TabsContent>
+          {/* Admin Management Tab (super_admin only) */}
+          {isSuperAdmin && (
+            <TabsContent value="admins">
+              <AdminUserManagement />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
 
