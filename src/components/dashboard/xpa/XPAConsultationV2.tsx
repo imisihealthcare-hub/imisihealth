@@ -117,7 +117,7 @@ const XPAConsultationV2 = ({
   // Real-time SOAP
   const [liveSOAP, setLiveSOAP] = useState("");
   const [isGeneratingSOAP, setIsGeneratingSOAP] = useState(false);
-  const soapTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const soapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastNotesRef = useRef("");
 
   // Chat state
