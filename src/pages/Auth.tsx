@@ -292,12 +292,12 @@ const Auth = () => {
           <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">
             {isSignUp 
               ? step === 1 ? "Create Your Account" : "Next of Kin Information"
-              : "Welcome, I'm imisi"}
+              : isAdminLogin ? "Admin Sign In" : "Welcome, I'm imisi"}
           </h1>
           <p className="text-gray-500 text-center mb-8">
             {isSignUp
               ? step === 1 ? "Enter your personal information" : "In case of emergency"
-              : "Your personal health assistant"}
+              : isAdminLogin ? "Sign in with your admin credentials" : "Your personal health assistant"}
           </p>
 
           {isSignUp && (
