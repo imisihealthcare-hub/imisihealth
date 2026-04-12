@@ -53,7 +53,7 @@ export function PatientSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
-      <div className="p-4 border-b border-border flex items-center gap-3">
+      <div className="p-4 border-b border-border flex items-center gap-3 cursor-pointer" onClick={() => navigate("/")}>
         {!collapsed && (
           <img src={imisiLogo} alt="imisi Health" className="h-10 w-auto" />
         )}

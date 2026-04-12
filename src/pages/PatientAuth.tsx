@@ -310,7 +310,7 @@ const PatientAuth = () => {
         </Button>
 
         <div className="bg-white rounded-2xl shadow-elevated border border-gray-200 p-8">
-          <div className="flex items-center justify-center mb-8">
+          <div className="flex items-center justify-center mb-8 cursor-pointer" onClick={() => navigate("/")}>
             <img src={imisiAuthLogo} alt="imisi Health" className="h-12 w-auto" />
           </div>
 

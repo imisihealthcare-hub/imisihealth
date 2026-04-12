@@ -296,7 +296,7 @@ const ProviderDashboard = () => {
       <div className="min-h-screen flex w-full bg-muted/30">
         {/* Sidebar */}
         <Sidebar className="border-r border-border bg-card">
-          <div className="p-4 border-b border-border">
+          <div className="p-4 border-b border-border cursor-pointer" onClick={() => navigate("/")}>
             <img src={imisiLogo} alt="imisi Health" className="h-10 w-auto" />
           </div>
           <SidebarContent>
