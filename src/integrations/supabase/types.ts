@@ -26,6 +26,8 @@ export type Database = {
           metadata: Json | null
           rate_limit_per_minute: number
           updated_at: string
+          webhook_secret: string
+          webhook_url: string | null
         }
         Insert: {
           allowed_endpoints?: string[]
@@ -38,6 +40,8 @@ export type Database = {
           metadata?: Json | null
           rate_limit_per_minute?: number
           updated_at?: string
+          webhook_secret?: string
+          webhook_url?: string | null
         }
         Update: {
           allowed_endpoints?: string[]
@@ -50,6 +54,8 @@ export type Database = {
           metadata?: Json | null
           rate_limit_per_minute?: number
           updated_at?: string
+          webhook_secret?: string
+          webhook_url?: string | null
         }
         Relationships: []
       }
@@ -1079,6 +1085,56 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      webhook_delivery_log: {
+        Row: {
+          appointment_id: string
+          created_at: string
+          delivered_at: string | null
+          delivery_status: string
+          event_type: string
+          id: string
+          partner_id: string
+          payload: Json
+          response_body: string | null
+          response_status: number | null
+          retry_count: number
+        }
+        Insert: {
+          appointment_id: string
+          created_at?: string
+          delivered_at?: string | null
+          delivery_status?: string
+          event_type: string
+          id?: string
+          partner_id: string
+          payload?: Json
+          response_body?: string | null
+          response_status?: number | null
+          retry_count?: number
+        }
+        Update: {
+          appointment_id?: string
+          created_at?: string
+          delivered_at?: string | null
+          delivery_status?: string
+          event_type?: string
+          id?: string
+          partner_id?: string
+          payload?: Json
+          response_body?: string | null
+          response_status?: number | null
+          retry_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_delivery_log_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "api_partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
