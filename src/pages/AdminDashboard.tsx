@@ -11,9 +11,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import {
   ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin,
-  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2, ShieldAlert,
+  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2, ShieldAlert, Key,
 } from "lucide-react";
 import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
+import AdminApiPartners from "@/components/admin/AdminApiPartners";
 
 interface Provider {
   id: string;
@@ -271,12 +272,13 @@ const AdminDashboard = () => {
         </div>
 
         <Tabs defaultValue="pending" className="w-full" onValueChange={setActiveTab}>
-          <TabsList className={`grid w-full mb-6 ${isSuperAdmin ? 'grid-cols-6' : 'grid-cols-5'}`}>
+          <TabsList className={`grid w-full mb-6 ${isSuperAdmin ? 'grid-cols-7' : 'grid-cols-6'}`}>
             <TabsTrigger value="all">All ({providers.length})</TabsTrigger>
             <TabsTrigger value="pending">Pending ({filterProviders("pending").length})</TabsTrigger>
             <TabsTrigger value="approved">Approved ({filterProviders("approved").length})</TabsTrigger>
             <TabsTrigger value="rejected">Rejected ({filterProviders("rejected").length})</TabsTrigger>
-            <TabsTrigger value="audit" className="gap-1"><ScrollText className="w-3 h-3" /> Audit Log</TabsTrigger>
+            <TabsTrigger value="audit" className="gap-1"><ScrollText className="w-3 h-3" /> Audit</TabsTrigger>
+            <TabsTrigger value="api" className="gap-1"><Key className="w-3 h-3" /> API</TabsTrigger>
             {isSuperAdmin && (
               <TabsTrigger value="admins" className="gap-1"><ShieldAlert className="w-3 h-3" /> Admins</TabsTrigger>
             )}
@@ -448,6 +450,10 @@ const AdminDashboard = () => {
                 ))}
               </div>
             )}
+          </TabsContent>
+          {/* API Partners Tab */}
+          <TabsContent value="api">
+            <AdminApiPartners />
           </TabsContent>
           {/* Admin Management Tab (super_admin only) */}
           {isSuperAdmin && (
