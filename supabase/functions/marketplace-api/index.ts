@@ -226,9 +226,12 @@ Deno.serve(async (req) => {
 
   const startTime = Date.now();
   const url = new URL(req.url);
+  // Support both path-based (/marketplace-api/search) and query-based (?endpoint=search)
   const pathParts = url.pathname.split("/").filter(Boolean);
-  // Edge function path: /marketplace-api/{endpoint}
-  const endpoint = pathParts[pathParts.length - 1] || "";
+  const lastSegment = pathParts[pathParts.length - 1];
+  const endpoint = ["search", "details", "booking"].includes(lastSegment)
+    ? lastSegment
+    : url.searchParams.get("endpoint") || "";
   const ip = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip");
 
   // Authenticate
