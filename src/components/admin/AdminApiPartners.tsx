@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { toast } from "@/hooks/use-toast";
 import {
   Plus, Copy, Check, Eye, EyeOff, Loader2, ToggleLeft, ToggleRight,
-  BarChart3, Key, Building2, Mail, Clock,
+  BarChart3, Key, Building2, Mail, Clock, Webhook, Save,
 } from "lucide-react";
 
 interface ApiPartner {
@@ -20,6 +20,8 @@ interface ApiPartner {
   is_active: boolean;
   rate_limit_per_minute: number;
   allowed_endpoints: string[];
+  webhook_url: string | null;
+  webhook_secret: string;
   created_at: string;
 }
 
@@ -43,6 +45,8 @@ const AdminApiPartners = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [usageMap, setUsageMap] = useState<Record<string, UsageStats>>({});
   const [loadingUsage, setLoadingUsage] = useState<string | null>(null);
+  const [editingWebhook, setEditingWebhook] = useState<string | null>(null);
+  const [webhookUrl, setWebhookUrl] = useState("");
 
   useEffect(() => {
     fetchPartners();
@@ -93,6 +97,21 @@ const AdminApiPartners = () => {
     } else {
       setPartners((prev) => prev.map((p) => p.id === partner.id ? { ...p, is_active: !p.is_active } : p));
       toast({ title: partner.is_active ? "Partner Deactivated" : "Partner Activated" });
+    }
+  };
+
+  const saveWebhookUrl = async (partner: ApiPartner) => {
+    const url = webhookUrl.trim() || null;
+    const { error } = await supabase
+      .from("api_partners" as any)
+      .update({ webhook_url: url })
+      .eq("id", partner.id);
+    if (error) {
+      toast({ title: "Error", description: "Failed to save webhook URL", variant: "destructive" });
+    } else {
+      setPartners((prev) => prev.map((p) => p.id === partner.id ? { ...p, webhook_url: url } : p));
+      toast({ title: "Webhook Updated", description: url ? "Webhook URL saved" : "Webhook disabled" });
+      setEditingWebhook(null);
     }
   };
 
