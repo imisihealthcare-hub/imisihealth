@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.consultation-assistant]
 verify_jwt = true
+
+[functions.marketplace-api]
+verify_jwt = false
