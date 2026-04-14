@@ -17,6 +17,7 @@ const Footer = () => {
   const footerLinks = {
     Services: ["Telemedicine", "Book Lab Tests", "Order Medications", "Health Insurance", "Marketplace"],
     Company: ["About Us", "Careers", "Press", "Blog", "Partners"],
+    Developers: [{ label: "API Documentation", href: "/api-docs" }, { label: "Partner Program", href: "#" }],
     Support: ["Help Center", "Contact Us", "FAQs", "Terms of Service", "Privacy Policy"],
   };
 
