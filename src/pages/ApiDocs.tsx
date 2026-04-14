@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Copy, Check, Search, FileText, CalendarPlus, Shield, Zap, Globe } from "lucide-react";
+import { ArrowLeft, Copy, Check, Search, FileText, CalendarPlus, Shield, Zap, Globe, Webhook } from "lucide-react";
 
 const BASE_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/marketplace-api`;
 
@@ -296,6 +296,70 @@ const ApiDocs = () => {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Webhooks */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg"><Webhook className="w-5 h-5" />Webhooks</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm text-muted-foreground">
+            <p>Receive real-time notifications when a booking's status changes. Provide a webhook URL during onboarding and we'll POST updates to it.</p>
+            
+            <div>
+              <p className="text-sm font-medium text-foreground mb-2">Webhook Events</p>
+              <div className="flex flex-wrap gap-2">
+                {["booking.confirmed", "booking.cancelled", "booking.completed", "booking.rescheduled", "booking.no_show"].map((e) => (
+                  <Badge key={e} variant="outline" className="font-mono text-xs">{e}</Badge>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-sm font-medium text-foreground mb-2">Webhook Headers</p>
+              <ParamTable params={[
+                { name: "X-Webhook-Signature", type: "header", required: true, desc: "HMAC-SHA256 hex signature of the request body using your webhook secret" },
+                { name: "X-Webhook-Event", type: "header", required: true, desc: "The event type (e.g. booking.confirmed)" },
+                { name: "Content-Type", type: "header", required: true, desc: "application/json" },
+              ]} />
+            </div>
+
+            <div>
+              <p className="text-sm font-medium text-foreground mb-2">Example Webhook Payload</p>
+              <CodeBlock language="json" code={`{
+  "event": "booking.confirmed",
+  "timestamp": "2026-04-14T10:30:00.000Z",
+  "data": {
+    "booking_id": "uuid-here",
+    "status": "confirmed",
+    "previous_status": "pending",
+    "appointment_date": "2026-04-20",
+    "appointment_time": "10:00",
+    "provider_name": "Dr. Adaeze Okoro",
+    "patient_name": "John Doe",
+    "patient_phone": "+2348012345678",
+    "partner_reference": "YOUR-REF-123"
+  }
+}`} />
+            </div>
+
+            <div>
+              <p className="text-sm font-medium text-foreground mb-2">Verifying Signatures</p>
+              <p className="mb-2">Compute an HMAC-SHA256 of the raw request body using your webhook secret, then compare with the <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">X-Webhook-Signature</code> header:</p>
+              <CodeBlock language="javascript" code={`const crypto = require('crypto');
+
+function verifyWebhook(body, signature, secret) {
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(body)
+    .digest('hex');
+  return crypto.timingSafeEqual(
+    Buffer.from(signature),
+    Buffer.from(expected)
+  );
+}`} />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Error Codes */}
         <Card className="mb-8">
