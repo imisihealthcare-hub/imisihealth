@@ -1,4 +1,5 @@
 import { Mail, Phone, MapPin, Linkedin, Youtube, Instagram } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -17,6 +18,7 @@ const Footer = () => {
   const footerLinks = {
     Services: ["Telemedicine", "Book Lab Tests", "Order Medications", "Health Insurance", "Marketplace"],
     Company: ["About Us", "Careers", "Press", "Blog", "Partners"],
+    Developers: [{ label: "API Documentation", href: "/api-docs" }, { label: "Partner Program", href: "#" }],
     Support: ["Help Center", "Contact Us", "FAQs", "Terms of Service", "Privacy Policy"],
   };
 
@@ -120,16 +122,30 @@ const Footer = () => {
             <div key={category}>
               <h4 className="font-semibold text-white mb-4">{category}</h4>
               <ul className="space-y-3">
-                {links.map((link) => (
-                  <li key={link}>
-                    <a
-                      href="#"
-                      className="text-white/80 hover:text-white transition-colors text-sm"
-                    >
-                      {link}
-                    </a>
-                  </li>
-                ))}
+                {links.map((link) => {
+                  const label = typeof link === "string" ? link : link.label;
+                  const href = typeof link === "string" ? "#" : link.href;
+                  const isRoute = href.startsWith("/");
+                  return (
+                    <li key={label}>
+                      {isRoute ? (
+                        <Link
+                          to={href}
+                          className="text-white/80 hover:text-white transition-colors text-sm"
+                        >
+                          {label}
+                        </Link>
+                      ) : (
+                        <a
+                          href={href}
+                          className="text-white/80 hover:text-white transition-colors text-sm"
+                        >
+                          {label}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
