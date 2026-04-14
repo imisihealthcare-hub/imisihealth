@@ -14,6 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_partners: {
+        Row: {
+          allowed_endpoints: string[]
+          api_key: string
+          company_name: string
+          contact_email: string
+          created_at: string
+          id: string
+          is_active: boolean
+          metadata: Json | null
+          rate_limit_per_minute: number
+          updated_at: string
+        }
+        Insert: {
+          allowed_endpoints?: string[]
+          api_key?: string
+          company_name: string
+          contact_email: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          metadata?: Json | null
+          rate_limit_per_minute?: number
+          updated_at?: string
+        }
+        Update: {
+          allowed_endpoints?: string[]
+          api_key?: string
+          company_name?: string
+          contact_email?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          metadata?: Json | null
+          rate_limit_per_minute?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      api_usage_logs: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: string
+          ip_address: string | null
+          method: string
+          partner_id: string
+          request_params: Json | null
+          response_status: number
+          response_time_ms: number | null
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: string
+          ip_address?: string | null
+          method?: string
+          partner_id: string
+          request_params?: Json | null
+          response_status: number
+          response_time_ms?: number | null
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: string
+          ip_address?: string | null
+          method?: string
+          partner_id?: string
+          request_params?: Json | null
+          response_status?: number
+          response_time_ms?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_usage_logs_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "api_partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointment_reminders: {
         Row: {
           appointment_id: string
