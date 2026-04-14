@@ -228,6 +228,62 @@ const AdminApiPartners = () => {
                     ))}
                   </div>
 
+                  {/* Webhook URL */}
+                  <div className="bg-muted/30 rounded-lg p-3 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                      <Webhook className="h-3.5 w-3.5" /> Webhook
+                      {partner.webhook_url ? (
+                        <Badge variant="outline" className="text-[10px] bg-green-50 text-green-700 border-green-200">Configured</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px]">Not set</Badge>
+                      )}
+                    </div>
+                    {editingWebhook === partner.id ? (
+                      <div className="flex gap-2">
+                        <Input
+                          value={webhookUrl}
+                          onChange={(e) => setWebhookUrl(e.target.value)}
+                          placeholder="https://your-app.com/webhook"
+                          className="text-xs h-8"
+                        />
+                        <Button size="sm" className="h-8 gap-1" onClick={() => saveWebhookUrl(partner)}>
+                          <Save className="h-3 w-3" /> Save
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs text-muted-foreground flex-1 truncate font-mono">
+                          {partner.webhook_url || "No webhook URL configured"}
+                        </p>
+                        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => {
+                          setEditingWebhook(partner.id);
+                          setWebhookUrl(partner.webhook_url || "");
+                        }}>
+                          Edit
+                        </Button>
+                      </div>
+                    )}
+                    {partner.webhook_secret && (
+                      <div className="flex items-center gap-2">
+                        <p className="text-[10px] text-muted-foreground">Secret:</p>
+                        <code className="text-[10px] font-mono text-muted-foreground">
+                          {revealedKeys.has(`wh-${partner.id}`) ? partner.webhook_secret : "••••••••••••••••"}
+                        </code>
+                        <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => setRevealedKeys((prev) => {
+                          const s = new Set(prev);
+                          const key = `wh-${partner.id}`;
+                          s.has(key) ? s.delete(key) : s.add(key);
+                          return s;
+                        })}>
+                          {revealedKeys.has(`wh-${partner.id}`) ? <EyeOff className="h-2.5 w-2.5" /> : <Eye className="h-2.5 w-2.5" />}
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => copyKey(`wh-${partner.id}`, partner.webhook_secret)}>
+                          {copiedId === `wh-${partner.id}` ? <Check className="h-2.5 w-2.5 text-green-500" /> : <Copy className="h-2.5 w-2.5" />}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Usage Stats */}
                   {usageMap[partner.id] ? (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-1">
