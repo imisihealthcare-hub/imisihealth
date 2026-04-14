@@ -451,6 +451,10 @@ const AdminDashboard = () => {
               </div>
             )}
           </TabsContent>
+          {/* API Partners Tab */}
+          <TabsContent value="api">
+            <AdminApiPartners />
+          </TabsContent>
           {/* Admin Management Tab (super_admin only) */}
           {isSuperAdmin && (
             <TabsContent value="admins">
