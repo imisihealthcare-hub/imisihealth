@@ -392,7 +392,7 @@ function verifyWebhook(body, signature, secret) {
         {/* Support */}
         <Card>
           <CardContent className="py-6 text-center text-sm text-muted-foreground">
-            <p>Need an API key or have questions? Contact <strong className="text-foreground">api@imisihealth.com</strong></p>
+            <p>Need an API key or have questions? Contact <strong className="text-foreground">contact@imisihealth.com</strong></p>
           </CardContent>
         </Card>
       </div>
