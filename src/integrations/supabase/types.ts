@@ -365,6 +365,269 @@ export type Database = {
         }
         Relationships: []
       }
+      ehr_audit_events: {
+        Row: {
+          access_scope: string[]
+          action: Database["public"]["Enums"]["ehr_action"]
+          action_reason: string
+          actor_role: string
+          actor_user_id: string
+          anchor_proof_id: string | null
+          consent_id: string | null
+          created_at: string
+          event_payload: Json
+          fhir_resource_id: string | null
+          fhir_resource_type: string | null
+          id: string
+          patient_id: string
+          provider_id: string | null
+          record_hash: string
+          resource_id: string | null
+          source_system: string
+          workflow_state: string | null
+        }
+        Insert: {
+          access_scope?: string[]
+          action: Database["public"]["Enums"]["ehr_action"]
+          action_reason: string
+          actor_role: string
+          actor_user_id: string
+          anchor_proof_id?: string | null
+          consent_id?: string | null
+          created_at?: string
+          event_payload?: Json
+          fhir_resource_id?: string | null
+          fhir_resource_type?: string | null
+          id?: string
+          patient_id: string
+          provider_id?: string | null
+          record_hash: string
+          resource_id?: string | null
+          source_system?: string
+          workflow_state?: string | null
+        }
+        Update: {
+          access_scope?: string[]
+          action?: Database["public"]["Enums"]["ehr_action"]
+          action_reason?: string
+          actor_role?: string
+          actor_user_id?: string
+          anchor_proof_id?: string | null
+          consent_id?: string | null
+          created_at?: string
+          event_payload?: Json
+          fhir_resource_id?: string | null
+          fhir_resource_type?: string | null
+          id?: string
+          patient_id?: string
+          provider_id?: string | null
+          record_hash?: string
+          resource_id?: string | null
+          source_system?: string
+          workflow_state?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ehr_audit_events_anchor_proof_id_fkey"
+            columns: ["anchor_proof_id"]
+            isOneToOne: false
+            referencedRelation: "trust_anchor_proofs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_audit_events_consent_id_fkey"
+            columns: ["consent_id"]
+            isOneToOne: false
+            referencedRelation: "ehr_consents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_audit_events_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_audit_events_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_audit_events_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "ehr_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ehr_consents: {
+        Row: {
+          consent_payload: Json
+          consent_receipt_hash: string
+          created_at: string
+          granted_to_provider_id: string | null
+          granted_to_user_id: string | null
+          id: string
+          latest_anchor_proof_id: string | null
+          patient_id: string
+          purpose_of_use: string
+          resource_scopes: string[]
+          revoked_at: string | null
+          status: Database["public"]["Enums"]["ehr_consent_status"]
+          updated_at: string
+          valid_from: string
+          valid_to: string | null
+        }
+        Insert: {
+          consent_payload?: Json
+          consent_receipt_hash: string
+          created_at?: string
+          granted_to_provider_id?: string | null
+          granted_to_user_id?: string | null
+          id?: string
+          latest_anchor_proof_id?: string | null
+          patient_id: string
+          purpose_of_use: string
+          resource_scopes?: string[]
+          revoked_at?: string | null
+          status?: Database["public"]["Enums"]["ehr_consent_status"]
+          updated_at?: string
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Update: {
+          consent_payload?: Json
+          consent_receipt_hash?: string
+          created_at?: string
+          granted_to_provider_id?: string | null
+          granted_to_user_id?: string | null
+          id?: string
+          latest_anchor_proof_id?: string | null
+          patient_id?: string
+          purpose_of_use?: string
+          resource_scopes?: string[]
+          revoked_at?: string | null
+          status?: Database["public"]["Enums"]["ehr_consent_status"]
+          updated_at?: string
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ehr_consents_granted_to_provider_id_fkey"
+            columns: ["granted_to_provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_consents_latest_anchor_proof_id_fkey"
+            columns: ["latest_anchor_proof_id"]
+            isOneToOne: false
+            referencedRelation: "trust_anchor_proofs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_consents_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ehr_resources: {
+        Row: {
+          clinical_payload: Json
+          created_at: string
+          external_identifier: string | null
+          fhir_resource_id: string
+          fhir_resource_type: string
+          id: string
+          interoperability_format: string
+          last_action_reason: string | null
+          last_actor_user_id: string | null
+          latest_anchor_proof_id: string | null
+          patient_id: string
+          provider_id: string | null
+          record_hash: string
+          source_metadata: Json
+          source_system: string
+          title: string | null
+          updated_at: string
+          version_number: number
+          workflow_state: string
+        }
+        Insert: {
+          clinical_payload?: Json
+          created_at?: string
+          external_identifier?: string | null
+          fhir_resource_id: string
+          fhir_resource_type: string
+          id?: string
+          interoperability_format?: string
+          last_action_reason?: string | null
+          last_actor_user_id?: string | null
+          latest_anchor_proof_id?: string | null
+          patient_id: string
+          provider_id?: string | null
+          record_hash: string
+          source_metadata?: Json
+          source_system?: string
+          title?: string | null
+          updated_at?: string
+          version_number?: number
+          workflow_state?: string
+        }
+        Update: {
+          clinical_payload?: Json
+          created_at?: string
+          external_identifier?: string | null
+          fhir_resource_id?: string
+          fhir_resource_type?: string
+          id?: string
+          interoperability_format?: string
+          last_action_reason?: string | null
+          last_actor_user_id?: string | null
+          latest_anchor_proof_id?: string | null
+          patient_id?: string
+          provider_id?: string | null
+          record_hash?: string
+          source_metadata?: Json
+          source_system?: string
+          title?: string | null
+          updated_at?: string
+          version_number?: number
+          workflow_state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ehr_resources_latest_anchor_proof_id_fkey"
+            columns: ["latest_anchor_proof_id"]
+            isOneToOne: false
+            referencedRelation: "trust_anchor_proofs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_resources_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_resources_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fixed_savings: {
         Row: {
           amount: number
@@ -535,6 +798,69 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      provider_credential_proofs: {
+        Row: {
+          created_at: string
+          credential_details: Json
+          credential_type: string
+          expires_at: string | null
+          id: string
+          issuer_name: string
+          latest_anchor_proof_id: string | null
+          proof_hash: string
+          provider_id: string
+          source_reference: string | null
+          updated_at: string
+          verification_status: string
+          verified_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          credential_details?: Json
+          credential_type: string
+          expires_at?: string | null
+          id?: string
+          issuer_name: string
+          latest_anchor_proof_id?: string | null
+          proof_hash: string
+          provider_id: string
+          source_reference?: string | null
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          credential_details?: Json
+          credential_type?: string
+          expires_at?: string | null
+          id?: string
+          issuer_name?: string
+          latest_anchor_proof_id?: string | null
+          proof_hash?: string
+          provider_id?: string
+          source_reference?: string | null
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_credential_proofs_latest_anchor_proof_id_fkey"
+            columns: ["latest_anchor_proof_id"]
+            isOneToOne: false
+            referencedRelation: "trust_anchor_proofs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_credential_proofs_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       provider_ratings: {
         Row: {
@@ -970,6 +1296,57 @@ export type Database = {
         }
         Relationships: []
       }
+      trust_anchor_proofs: {
+        Row: {
+          anchor_adapter: string
+          anchor_network: string
+          anchor_status: Database["public"]["Enums"]["anchor_status"]
+          anchored_at: string | null
+          anchored_metadata: Json
+          block_reference: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          hash_value: string
+          id: string
+          proof_kind: Database["public"]["Enums"]["anchor_proof_kind"]
+          transaction_ref: string | null
+          updated_at: string
+        }
+        Insert: {
+          anchor_adapter?: string
+          anchor_network?: string
+          anchor_status?: Database["public"]["Enums"]["anchor_status"]
+          anchored_at?: string | null
+          anchored_metadata?: Json
+          block_reference?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          hash_value: string
+          id?: string
+          proof_kind: Database["public"]["Enums"]["anchor_proof_kind"]
+          transaction_ref?: string | null
+          updated_at?: string
+        }
+        Update: {
+          anchor_adapter?: string
+          anchor_network?: string
+          anchor_status?: Database["public"]["Enums"]["anchor_status"]
+          anchored_at?: string | null
+          anchored_metadata?: Json
+          block_reference?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          hash_value?: string
+          id?: string
+          proof_kind?: Database["public"]["Enums"]["anchor_proof_kind"]
+          transaction_ref?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1157,11 +1534,23 @@ export type Database = {
           provider_type: string
         }[]
       }
+      has_active_ehr_consent: {
+        Args: {
+          _patient_id: string
+          _provider_user_id: string
+          _resource_type?: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      patient_has_appointment_with_provider: {
+        Args: { _patient_user_id: string; _provider_id: string }
         Returns: boolean
       }
       provider_has_appointment_with_patient: {
@@ -1170,6 +1559,12 @@ export type Database = {
       }
     }
     Enums: {
+      anchor_proof_kind:
+        | "record_hash"
+        | "consent_receipt"
+        | "access_log"
+        | "provider_credential"
+      anchor_status: "pending" | "anchored" | "failed" | "simulated"
       app_role: "admin" | "moderator" | "user" | "super_admin"
       appointment_status:
         | "pending"
@@ -1178,6 +1573,15 @@ export type Database = {
         | "cancelled"
         | "rescheduled"
         | "no_show"
+      ehr_action:
+        | "create"
+        | "update"
+        | "read"
+        | "verify"
+        | "share"
+        | "revoke"
+        | "anchor"
+      ehr_consent_status: "active" | "revoked" | "expired" | "pending"
       provider_type:
         | "doctor"
         | "caregiver"
@@ -1314,6 +1718,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      anchor_proof_kind: [
+        "record_hash",
+        "consent_receipt",
+        "access_log",
+        "provider_credential",
+      ],
+      anchor_status: ["pending", "anchored", "failed", "simulated"],
       app_role: ["admin", "moderator", "user", "super_admin"],
       appointment_status: [
         "pending",
@@ -1323,6 +1734,16 @@ export const Constants = {
         "rescheduled",
         "no_show",
       ],
+      ehr_action: [
+        "create",
+        "update",
+        "read",
+        "verify",
+        "share",
+        "revoke",
+        "anchor",
+      ],
+      ehr_consent_status: ["active", "revoked", "expired", "pending"],
       provider_type: [
         "doctor",
         "caregiver",

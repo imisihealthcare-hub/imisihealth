@@ -8,6 +8,7 @@ import ProviderAvailability from "@/components/dashboard/ProviderAvailability";
 import XPAQueueDashboardV2 from "@/components/dashboard/xpa/XPAQueueDashboardV2";
 import XPAProviderSettings from "@/components/dashboard/xpa/XPAProviderSettings";
 import XPAChatPopup from "@/components/dashboard/xpa/XPAChatPopup";
+import EHRTrustDashboard from "@/components/dashboard/ehr-trust/EHRTrustDashboard";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ import {
   FileHeart,
   Briefcase,
   Stethoscope,
+  Fingerprint,
 } from "lucide-react";
 import {
   Sidebar,
@@ -73,6 +75,7 @@ const menuItems = [
   { title: "Services", icon: Briefcase, path: "/provider-dashboard/services" },
   { title: "Availability", icon: Clock, path: "/provider-dashboard/availability" },
   { title: "Patient Records", icon: FileHeart, path: "/provider-dashboard/patient-records" },
+  { title: "EHR Trust", icon: Fingerprint, path: "/provider-dashboard/ehr-trust" },
   { title: "Referrals", icon: ArrowRightLeft, path: "/provider-dashboard/referrals" },
   { title: "Profile", icon: User, path: "/provider-dashboard/profile" },
   { title: "Verification", icon: FileCheck, path: "/provider-dashboard/verification" },
@@ -97,6 +100,7 @@ const ProviderDashboard = () => {
     const path = location.pathname;
     if (path.includes("/xpa")) setActiveSection("xpa console");
     else if (path.includes("/patient-records")) setActiveSection("patient records");
+    else if (path.includes("/ehr-trust")) setActiveSection("ehr trust");
     else if (path.includes("/appointments")) setActiveSection("appointments");
     else if (path.includes("/services")) setActiveSection("services");
     else if (path.includes("/availability")) setActiveSection("availability");
@@ -581,6 +585,10 @@ const ProviderDashboard = () => {
 
             {activeSection === "patient records" && providerData?.verification_status === "approved" && (
               <ProviderPatientHealth />
+            )}
+
+            {activeSection === "ehr trust" && providerData?.verification_status === "approved" && (
+              <EHRTrustDashboard />
             )}
 
             {activeSection === "referrals" && providerData && (
