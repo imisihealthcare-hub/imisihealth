@@ -20,6 +20,22 @@ export const CONSENT_SCOPE_OPTIONS = [
   "DocumentReference",
 ] as const;
 
+export const FACILITY_TYPE_OPTIONS = [
+  "hospital",
+  "clinic",
+  "lab",
+  "pharmacy",
+  "insurer",
+] as const;
+
+export const PURPOSE_OF_USE_OPTIONS = [
+  "Treatment and emergency continuity of care",
+  "Care coordination across facilities",
+  "Medication reconciliation",
+  "Claims and insurance review",
+  "Diagnostic follow-up",
+] as const;
+
 export const sampleClinicalPayload = {
   identifier: [
     {
@@ -69,6 +85,8 @@ export const getActionLabel = (action: string) => {
       return "Revoke";
     case "anchor":
       return "Anchor";
+    case "break_glass":
+      return "Break Glass";
     default:
       return action;
   }
