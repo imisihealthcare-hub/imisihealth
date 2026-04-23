@@ -19,7 +19,6 @@ import {
   ShieldCheck,
   Wallet,
   FileHeart,
-  Fingerprint,
   LogOut,
   Home,
   Share2,
@@ -32,7 +31,6 @@ const menuItems = [
   { title: "Confam Health", path: "/dashboard/confam-health", icon: ShieldCheck },
   { title: "imisiPay", path: "/dashboard/wallet", icon: Wallet },
   { title: "imisiRecord", path: "/dashboard/records", icon: FileHeart },
-  { title: "EHR Trust", path: "/dashboard/ehr-trust", icon: Fingerprint },
   { title: "Referrals", path: "/dashboard/referrals", icon: Share2 },
 ];
 
