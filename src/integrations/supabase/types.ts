@@ -367,15 +367,18 @@ export type Database = {
       }
       ehr_audit_events: {
         Row: {
+          access_context: string
           access_scope: string[]
           action: Database["public"]["Enums"]["ehr_action"]
           action_reason: string
           actor_role: string
           actor_user_id: string
           anchor_proof_id: string | null
+          break_glass_reason: string | null
           consent_id: string | null
           created_at: string
           event_payload: Json
+          facility_id: string | null
           fhir_resource_id: string | null
           fhir_resource_type: string | null
           id: string
@@ -387,15 +390,18 @@ export type Database = {
           workflow_state: string | null
         }
         Insert: {
+          access_context?: string
           access_scope?: string[]
           action: Database["public"]["Enums"]["ehr_action"]
           action_reason: string
           actor_role: string
           actor_user_id: string
           anchor_proof_id?: string | null
+          break_glass_reason?: string | null
           consent_id?: string | null
           created_at?: string
           event_payload?: Json
+          facility_id?: string | null
           fhir_resource_id?: string | null
           fhir_resource_type?: string | null
           id?: string
@@ -407,15 +413,18 @@ export type Database = {
           workflow_state?: string | null
         }
         Update: {
+          access_context?: string
           access_scope?: string[]
           action?: Database["public"]["Enums"]["ehr_action"]
           action_reason?: string
           actor_role?: string
           actor_user_id?: string
           anchor_proof_id?: string | null
+          break_glass_reason?: string | null
           consent_id?: string | null
           created_at?: string
           event_payload?: Json
+          facility_id?: string | null
           fhir_resource_id?: string | null
           fhir_resource_type?: string | null
           id?: string
@@ -439,6 +448,13 @@ export type Database = {
             columns: ["consent_id"]
             isOneToOne: false
             referencedRelation: "ehr_consents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ehr_audit_events_facility_id_fkey"
+            columns: ["facility_id"]
+            isOneToOne: false
+            referencedRelation: "healthcare_facilities"
             referencedColumns: ["id"]
           },
           {
@@ -468,7 +484,9 @@ export type Database = {
         Row: {
           consent_payload: Json
           consent_receipt_hash: string
+          consent_scope_metadata: Json
           created_at: string
+          granted_to_facility_id: string | null
           granted_to_provider_id: string | null
           granted_to_user_id: string | null
           id: string
@@ -485,7 +503,9 @@ export type Database = {
         Insert: {
           consent_payload?: Json
           consent_receipt_hash: string
+          consent_scope_metadata?: Json
           created_at?: string
+          granted_to_facility_id?: string | null
           granted_to_provider_id?: string | null
           granted_to_user_id?: string | null
           id?: string
@@ -502,7 +522,9 @@ export type Database = {
         Update: {
           consent_payload?: Json
           consent_receipt_hash?: string
+          consent_scope_metadata?: Json
           created_at?: string
+          granted_to_facility_id?: string | null
           granted_to_provider_id?: string | null
           granted_to_user_id?: string | null
           id?: string
@@ -517,6 +539,13 @@ export type Database = {
           valid_to?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "ehr_consents_granted_to_facility_id_fkey"
+            columns: ["granted_to_facility_id"]
+            isOneToOne: false
+            referencedRelation: "healthcare_facilities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ehr_consents_granted_to_provider_id_fkey"
             columns: ["granted_to_provider_id"]
@@ -545,14 +574,18 @@ export type Database = {
           clinical_payload: Json
           created_at: string
           external_identifier: string | null
+          facility_id: string | null
           fhir_resource_id: string
           fhir_resource_type: string
           id: string
+          identifier_system: string | null
+          identifier_value: string | null
           interoperability_format: string
           last_action_reason: string | null
           last_actor_user_id: string | null
           latest_anchor_proof_id: string | null
           patient_id: string
+          portability_metadata: Json
           provider_id: string | null
           record_hash: string
           source_metadata: Json
@@ -566,14 +599,18 @@ export type Database = {
           clinical_payload?: Json
           created_at?: string
           external_identifier?: string | null
+          facility_id?: string | null
           fhir_resource_id: string
           fhir_resource_type: string
           id?: string
+          identifier_system?: string | null
+          identifier_value?: string | null
           interoperability_format?: string
           last_action_reason?: string | null
           last_actor_user_id?: string | null
           latest_anchor_proof_id?: string | null
           patient_id: string
+          portability_metadata?: Json
           provider_id?: string | null
           record_hash: string
           source_metadata?: Json
@@ -587,14 +624,18 @@ export type Database = {
           clinical_payload?: Json
           created_at?: string
           external_identifier?: string | null
+          facility_id?: string | null
           fhir_resource_id?: string
           fhir_resource_type?: string
           id?: string
+          identifier_system?: string | null
+          identifier_value?: string | null
           interoperability_format?: string
           last_action_reason?: string | null
           last_actor_user_id?: string | null
           latest_anchor_proof_id?: string | null
           patient_id?: string
+          portability_metadata?: Json
           provider_id?: string | null
           record_hash?: string
           source_metadata?: Json
@@ -605,6 +646,13 @@ export type Database = {
           workflow_state?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "ehr_resources_facility_id_fkey"
+            columns: ["facility_id"]
+            isOneToOne: false
+            referencedRelation: "healthcare_facilities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ehr_resources_latest_anchor_proof_id_fkey"
             columns: ["latest_anchor_proof_id"]
@@ -697,6 +745,48 @@ export type Database = {
           patient_id?: string
           provider_id?: string
           provider_name?: string
+        }
+        Relationships: []
+      }
+      healthcare_facilities: {
+        Row: {
+          address: string | null
+          contact_phone: string | null
+          created_at: string
+          facility_name: string
+          facility_type: string
+          id: string
+          identifier_system: string
+          identifier_value: string
+          interoperability_metadata: Json
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          facility_name: string
+          facility_type: string
+          id?: string
+          identifier_system?: string
+          identifier_value: string
+          interoperability_metadata?: Json
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          facility_name?: string
+          facility_type?: string
+          id?: string
+          identifier_system?: string
+          identifier_value?: string
+          interoperability_metadata?: Json
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -855,6 +945,63 @@ export type Database = {
           },
           {
             foreignKeyName: "provider_credential_proofs_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_facility_affiliations: {
+        Row: {
+          created_at: string
+          facility_id: string
+          id: string
+          identifier_system: string
+          identifier_value: string | null
+          provider_id: string
+          provider_user_id: string
+          relationship_metadata: Json
+          role_title: string | null
+          trust_status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          facility_id: string
+          id?: string
+          identifier_system?: string
+          identifier_value?: string | null
+          provider_id: string
+          provider_user_id: string
+          relationship_metadata?: Json
+          role_title?: string | null
+          trust_status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          facility_id?: string
+          id?: string
+          identifier_system?: string
+          identifier_value?: string | null
+          provider_id?: string
+          provider_user_id?: string
+          relationship_metadata?: Json
+          role_title?: string | null
+          trust_status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_facility_affiliations_facility_id_fkey"
+            columns: ["facility_id"]
+            isOneToOne: false
+            referencedRelation: "healthcare_facilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_facility_affiliations_provider_id_fkey"
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "providers"
@@ -1534,14 +1681,24 @@ export type Database = {
           provider_type: string
         }[]
       }
-      has_active_ehr_consent: {
-        Args: {
-          _patient_id: string
-          _provider_user_id: string
-          _resource_type?: string
-        }
-        Returns: boolean
-      }
+      has_active_ehr_consent:
+        | {
+            Args: {
+              _patient_id: string
+              _provider_user_id: string
+              _resource_type?: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              _facility_id?: string
+              _patient_id: string
+              _provider_user_id: string
+              _resource_type?: string
+            }
+            Returns: boolean
+          }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1555,6 +1712,10 @@ export type Database = {
       }
       provider_has_appointment_with_patient: {
         Args: { _patient_id: string; _provider_user_id: string }
+        Returns: boolean
+      }
+      provider_has_facility_affiliation: {
+        Args: { _facility_id: string; _provider_user_id: string }
         Returns: boolean
       }
     }
@@ -1581,6 +1742,7 @@ export type Database = {
         | "share"
         | "revoke"
         | "anchor"
+        | "break_glass"
       ehr_consent_status: "active" | "revoked" | "expired" | "pending"
       provider_type:
         | "doctor"
@@ -1742,6 +1904,7 @@ export const Constants = {
         "share",
         "revoke",
         "anchor",
+        "break_glass",
       ],
       ehr_consent_status: ["active", "revoked", "expired", "pending"],
       provider_type: [
