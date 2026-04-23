@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import EHRTrustDashboard from "@/components/dashboard/ehr-trust/EHRTrustDashboard";
 import {
   FileHeart, Shield, Share2, Lock, Bot, ClipboardList,
   Pill, FlaskConical, Stethoscope, Heart, AlertTriangle, UserPlus,
@@ -265,6 +266,8 @@ const DashboardRecords = () => {
           </div>
         </CardContent>
       </Card>
+
+      <EHRTrustDashboard embeddedInImisiRecord />
 
       {/* Consent Control */}
       <Card>

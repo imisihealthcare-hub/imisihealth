@@ -97,6 +97,10 @@ type AccessRequestState = {
   reason: string;
 };
 
+type EHRTrustDashboardProps = {
+  embeddedInImisiRecord?: boolean;
+};
+
 const emptyDashboard: EHRDashboardPayload = {
   patient: null,
   resources: [],
@@ -150,7 +154,7 @@ function toDateTimeLocal(value: string | null | undefined) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export default function EHRTrustDashboard() {
+export default function EHRTrustDashboard({ embeddedInImisiRecord = false }: EHRTrustDashboardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -622,8 +626,12 @@ export default function EHRTrustDashboard() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="space-y-2">
-          <Badge className="border-primary/20 bg-primary/10 text-primary">EHR Trust Layer</Badge>
-          <h1 className="text-2xl font-bold text-foreground">Portable consented EHR integrity for imisi</h1>
+          <Badge className="border-primary/20 bg-primary/10 text-primary">
+            {embeddedInImisiRecord ? "imisiRecord EHR" : "EHR Trust Layer"}
+          </Badge>
+          <h1 className="text-2xl font-bold text-foreground">
+            {embeddedInImisiRecord ? "Portable consent, audit, and verification inside imisiRecord" : "Portable consented EHR integrity for imisi"}
+          </h1>
           <p className="max-w-4xl text-sm text-muted-foreground">
             All clinical payloads, notes, labs, prescriptions, identifiers, and workflow state remain off-chain in the backend.
             Only hashes, consent receipts, access logs, break-glass logs, and provider credential proofs are anchored through an
