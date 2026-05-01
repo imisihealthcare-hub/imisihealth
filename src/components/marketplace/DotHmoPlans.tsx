@@ -221,8 +221,9 @@ const DotHmoPlans = () => {
     setSubmitting(true);
     try {
       const amount = coverage === "individual" ? selectedPlan.individualPrice : selectedPlan.familyPrice;
-      const { data, error } = await supabase.functions.invoke("dot-hmo-enrollment?action=submit", {
+      const { data, error } = await supabase.functions.invoke("dot-hmo-enrollment", {
         body: {
+          action: "submit",
           surname: form.surname.trim(),
           first_name: form.first_name.trim(),
           other_name: form.other_name.trim() || null,
