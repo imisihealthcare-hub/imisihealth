@@ -165,7 +165,7 @@ serve(async (req) => {
         });
       }
 
-      const { enrollment_id, payment_reference } = await req.json();
+      const { enrollment_id, payment_reference } = body as { enrollment_id?: string; payment_reference?: string };
       if (!enrollment_id) {
         return new Response(JSON.stringify({ ok: false, error: "enrollment_id required" }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
