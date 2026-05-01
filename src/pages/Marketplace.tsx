@@ -48,6 +48,7 @@ import { providerDirectory, mapServiceType, mapServiceLabel, getServicesList } f
 import { useProviderRatings } from "@/hooks/useProviderRatings";
 import StarRating from "@/components/marketplace/StarRating";
 import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
+import DotHmoPlans from "@/components/marketplace/DotHmoPlans";
 
 // Convert PDF directory providers to display format
 const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
@@ -695,6 +696,9 @@ const Marketplace = () => {
             )}
           </div>
         </section>
+
+        {/* DOT HMO Health Insurance Plans */}
+        <DotHmoPlans />
 
         {/* CTA Banner */}
         <section className="py-12 bg-primary/5 border-t border-border/30">
