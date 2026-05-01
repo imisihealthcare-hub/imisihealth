@@ -7,7 +7,6 @@ import ProvidersSection from "@/components/ProvidersSection";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
-import ConfamHealthBanner from "@/components/ConfamHealthBanner";
 import DashboardFAB from "@/components/DashboardFAB";
 
 const Index = () => {
@@ -24,7 +23,6 @@ const Index = () => {
         <CTASection />
       </main>
       <Footer />
-      <ConfamHealthBanner />
       <DashboardFAB />
     </div>
   );
