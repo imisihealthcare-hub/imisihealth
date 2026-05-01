@@ -687,7 +687,7 @@ const Marketplace = () => {
                   variant="outline"
                   size="lg"
                   className="rounded-xl gap-2"
-                  onClick={() => setVisibleCount((c) => c + 50)}
+                  onClick={() => setVisibleCount((c) => c + 20)}
                 >
                   Load More Providers ({filteredProviders.length - visibleCount} remaining)
                   <ArrowRight className="w-4 h-4" />
