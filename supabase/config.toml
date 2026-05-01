@@ -29,3 +29,6 @@ verify_jwt = true
 
 [functions.marketplace-api]
 verify_jwt = false
+
+[functions.dot-hmo-enrollment]
+verify_jwt = false
