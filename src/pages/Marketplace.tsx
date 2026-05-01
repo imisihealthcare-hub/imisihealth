@@ -151,7 +151,7 @@ const Marketplace = () => {
   const [loadingDb, setLoadingDb] = useState(true);
   const { getRating, refetch: refetchRatings } = useProviderRatings();
   const [rateProvider, setRateProvider] = useState<ProviderDisplay | null>(null);
-  const [visibleCount, setVisibleCount] = useState(50);
+  const [visibleCount, setVisibleCount] = useState(20);
 
   // Fetch verified providers from database
   useEffect(() => {
@@ -352,7 +352,7 @@ const Marketplace = () => {
 
   // Reset visible count when filters change
   useEffect(() => {
-    setVisibleCount(50);
+    setVisibleCount(20);
   }, [searchQuery, selectedType, selectedState, sortBy]);
 
   const visibleProviders = useMemo(() => filteredProviders.slice(0, visibleCount), [filteredProviders, visibleCount]);
@@ -430,7 +430,7 @@ const Marketplace = () => {
                 </Button>
               </div>
               {locationError && <p className="text-sm text-destructive mt-2 text-center">{locationError}</p>}
-              {userLocation && <p className="text-xs text-muted-foreground mt-2 text-center">📍 Showing top 50 closest providers with estimated cab travel time</p>}
+              {userLocation && <p className="text-xs text-muted-foreground mt-2 text-center">📍 Showing top 20 closest providers with estimated cab travel time</p>}
             </div>
           </div>
         </section>
@@ -687,7 +687,7 @@ const Marketplace = () => {
                   variant="outline"
                   size="lg"
                   className="rounded-xl gap-2"
-                  onClick={() => setVisibleCount((c) => c + 50)}
+                  onClick={() => setVisibleCount((c) => c + 20)}
                 >
                   Load More Providers ({filteredProviders.length - visibleCount} remaining)
                   <ArrowRight className="w-4 h-4" />

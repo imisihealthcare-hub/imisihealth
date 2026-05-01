@@ -2,6 +2,16 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -9,17 +19,32 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ShieldCheck, CheckCircle2, Sparkles, Crown, Gem, Users } from "lucide-react";
+import {
+  ShieldCheck,
+  CheckCircle2,
+  Sparkles,
+  Crown,
+  Gem,
+  Users,
+  Loader2,
+  Copy,
+  ArrowLeft,
+  Building2,
+  MessageCircle,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 type PlanTier = "coral" | "emerald" | "beryl" | "diamond";
+type CoverageType = "individual" | "family";
+type Step = "coverage" | "details" | "payment" | "success";
 
 interface DotPlan {
   id: PlanTier;
   name: string;
   tagline: string;
   individualPrice: number;
-  familyPrice: number; // Family of 6
+  familyPrice: number;
   icon: typeof ShieldCheck;
   highlights: string[];
   badge?: string;
@@ -99,25 +124,153 @@ const plans: DotPlan[] = [
   },
 ];
 
+const NIGERIAN_STATES = [
+  "Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno",
+  "Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT","Gombe","Imo",
+  "Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa",
+  "Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba",
+  "Yobe","Zamfara",
+];
+
 const formatNaira = (amount: number) => `₦${amount.toLocaleString()}`;
+
+interface FormData {
+  surname: string;
+  first_name: string;
+  other_name: string;
+  gender: "" | "male" | "female" | "other";
+  date_of_birth: string;
+  nin: string;
+  phone_number: string;
+  email: string;
+  address: string;
+  city: string;
+  state: string;
+}
+
+const initialForm: FormData = {
+  surname: "",
+  first_name: "",
+  other_name: "",
+  gender: "",
+  date_of_birth: "",
+  nin: "",
+  phone_number: "",
+  email: "",
+  address: "",
+  city: "",
+  state: "",
+};
 
 const DotHmoPlans = () => {
   const { toast } = useToast();
   const [selectedPlan, setSelectedPlan] = useState<DotPlan | null>(null);
-  const [coverage, setCoverage] = useState<"individual" | "family">("individual");
+  const [coverage, setCoverage] = useState<CoverageType>("individual");
+  const [step, setStep] = useState<Step>("coverage");
+  const [form, setForm] = useState<FormData>(initialForm);
+  const [submitting, setSubmitting] = useState(false);
+  const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
+  const [paymentInstructions, setPaymentInstructions] = useState<{
+    bank_name: string;
+    account_name: string;
+    account_number: string;
+    reference: string;
+    amount: number;
+  } | null>(null);
 
-  const handleEnroll = (plan: DotPlan) => {
+  const openEnroll = (plan: DotPlan) => {
     setSelectedPlan(plan);
+    setCoverage("individual");
+    setStep("coverage");
+    setForm(initialForm);
+    setEnrollmentId(null);
+    setPaymentInstructions(null);
   };
 
-  const handleSubmit = () => {
-    if (!selectedPlan) return;
-    toast({
-      title: "Enrollment request received",
-      description: `We'll contact you shortly to complete your ${selectedPlan.name} (${coverage}) enrollment.`,
-    });
+  const closeDialog = () => {
     setSelectedPlan(null);
+    setStep("coverage");
+    setForm(initialForm);
   };
+
+  const updateField = <K extends keyof FormData>(key: K, value: FormData[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
+
+  const validateDetails = (): string | null => {
+    if (!form.surname.trim()) return "Surname is required";
+    if (!form.first_name.trim()) return "First name is required";
+    if (!form.gender) return "Gender is required";
+    if (!form.date_of_birth) return "Date of birth is required";
+    if (!/^\d{11}$/.test(form.nin.trim())) return "NIN must be exactly 11 digits";
+    if (!/^[\d+\s-]{7,20}$/.test(form.phone_number.trim())) return "Enter a valid phone number";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) return "Enter a valid email";
+    if (!form.address.trim()) return "Address is required";
+    if (!form.city.trim()) return "City is required";
+    if (!form.state) return "State is required";
+    return null;
+  };
+
+  const handleSubmitDetails = async () => {
+    if (!selectedPlan) return;
+    const err = validateDetails();
+    if (err) {
+      toast({ title: "Please complete the form", description: err, variant: "destructive" });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const amount = coverage === "individual" ? selectedPlan.individualPrice : selectedPlan.familyPrice;
+      const { data, error } = await supabase.functions.invoke("dot-hmo-enrollment", {
+        body: {
+          action: "submit",
+          surname: form.surname.trim(),
+          first_name: form.first_name.trim(),
+          other_name: form.other_name.trim() || null,
+          gender: form.gender,
+          date_of_birth: form.date_of_birth,
+          nin: form.nin.trim(),
+          phone_number: form.phone_number.trim(),
+          email: form.email.trim(),
+          address: form.address.trim(),
+          city: form.city.trim(),
+          state: form.state,
+          plan: selectedPlan.id,
+          coverage,
+          amount_naira: amount,
+        },
+      });
+
+      if (error || !data?.ok) {
+        const msg = data?.error || error?.message || "Could not submit enrollment";
+        throw new Error(msg);
+      }
+
+      setEnrollmentId(data.enrollment.id);
+      setPaymentInstructions(data.payment_instructions);
+      setStep("payment");
+    } catch (e: any) {
+      toast({
+        title: "Enrollment failed",
+        description: e.message || "Please try again",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: `${label} copied`, description: text });
+  };
+
+  const handleConfirmTransfer = () => {
+    setStep("success");
+  };
+
+  const currentAmount =
+    selectedPlan && (coverage === "individual" ? selectedPlan.individualPrice : selectedPlan.familyPrice);
 
   return (
     <section className="py-10 md:py-14 border-t border-border/30 bg-gradient-to-b from-background to-muted/30">
@@ -188,7 +341,7 @@ const DotHmoPlans = () => {
                   <Button
                     variant="hero"
                     className="w-full rounded-lg mt-auto"
-                    onClick={() => handleEnroll(plan)}
+                    onClick={() => openEnroll(plan)}
                   >
                     Enroll
                   </Button>
@@ -203,44 +356,51 @@ const DotHmoPlans = () => {
         </p>
       </div>
 
-      <Dialog open={!!selectedPlan} onOpenChange={(o) => !o && setSelectedPlan(null)}>
-        <DialogContent className="max-w-md">
+      <Dialog open={!!selectedPlan} onOpenChange={(o) => !o && closeDialog()}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Enroll in {selectedPlan?.name}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              {step !== "coverage" && step !== "success" && (
+                <button
+                  onClick={() => setStep(step === "details" ? "coverage" : "details")}
+                  className="text-muted-foreground hover:text-foreground"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              )}
+              {step === "success" ? "Enrollment submitted" : `Enroll in ${selectedPlan?.name}`}
+            </DialogTitle>
             <DialogDescription>
-              Choose your coverage type. Our team will reach out to complete your enrollment.
+              {step === "coverage" && "Choose your coverage type to begin enrollment."}
+              {step === "details" && "Provide your details for DOT HMO registration."}
+              {step === "payment" && "Pay via bank transfer to activate your plan."}
+              {step === "success" && "We'll email and message you on WhatsApp once payment is confirmed."}
             </DialogDescription>
           </DialogHeader>
 
-          {selectedPlan && (
+          {/* STEP 1: COVERAGE */}
+          {selectedPlan && step === "coverage" && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setCoverage("individual")}
                   className={`p-3 rounded-lg border text-left transition-all ${
-                    coverage === "individual"
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:border-primary/40"
+                    coverage === "individual" ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"
                   }`}
                 >
                   <p className="text-xs font-medium text-muted-foreground">Individual</p>
-                  <p className="text-lg font-bold text-foreground">
-                    {formatNaira(selectedPlan.individualPrice)}
-                  </p>
+                  <p className="text-lg font-bold text-foreground">{formatNaira(selectedPlan.individualPrice)}</p>
                   <p className="text-[10px] text-muted-foreground">per year</p>
                 </button>
                 <button
                   onClick={() => setCoverage("family")}
                   className={`p-3 rounded-lg border text-left transition-all ${
-                    coverage === "family"
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:border-primary/40"
+                    coverage === "family" ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"
                   }`}
                 >
                   <p className="text-xs font-medium text-muted-foreground">Family of 6</p>
-                  <p className="text-lg font-bold text-foreground">
-                    {formatNaira(selectedPlan.familyPrice)}
-                  </p>
+                  <p className="text-lg font-bold text-foreground">{formatNaira(selectedPlan.familyPrice)}</p>
                   <p className="text-[10px] text-muted-foreground">per year</p>
                 </button>
               </div>
@@ -257,12 +417,189 @@ const DotHmoPlans = () => {
                 </ul>
               </div>
 
-              <Button variant="hero" className="w-full rounded-lg" onClick={handleSubmit}>
-                Confirm Enrollment Request
+              <Button variant="hero" className="w-full rounded-lg" onClick={() => setStep("details")}>
+                Continue
+              </Button>
+            </div>
+          )}
+
+          {/* STEP 2: DETAILS */}
+          {selectedPlan && step === "details" && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label htmlFor="surname">Surname *</Label>
+                  <Input id="surname" value={form.surname} onChange={(e) => updateField("surname", e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="first_name">First name *</Label>
+                  <Input id="first_name" value={form.first_name} onChange={(e) => updateField("first_name", e.target.value)} />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="other_name">Other name</Label>
+                <Input id="other_name" value={form.other_name} onChange={(e) => updateField("other_name", e.target.value)} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label htmlFor="gender">Gender *</Label>
+                  <Select value={form.gender} onValueChange={(v) => updateField("gender", v as FormData["gender"])}>
+                    <SelectTrigger id="gender"><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="dob">Date of birth *</Label>
+                  <Input id="dob" type="date" value={form.date_of_birth} onChange={(e) => updateField("date_of_birth", e.target.value)} />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="nin">NIN * <span className="text-[10px] text-muted-foreground">(11 digits)</span></Label>
+                <Input id="nin" inputMode="numeric" maxLength={11} value={form.nin} onChange={(e) => updateField("nin", e.target.value.replace(/\D/g, ""))} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label htmlFor="phone">Phone *</Label>
+                  <Input id="phone" type="tel" placeholder="+234..." value={form.phone_number} onChange={(e) => updateField("phone_number", e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="email">Email *</Label>
+                  <Input id="email" type="email" value={form.email} onChange={(e) => updateField("email", e.target.value)} />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="address">Address *</Label>
+                <Textarea id="address" rows={2} value={form.address} onChange={(e) => updateField("address", e.target.value)} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label htmlFor="city">City *</Label>
+                  <Input id="city" value={form.city} onChange={(e) => updateField("city", e.target.value)} />
+                </div>
+                <div>
+                  <Label htmlFor="state">State *</Label>
+                  <Select value={form.state} onValueChange={(v) => updateField("state", v)}>
+                    <SelectTrigger id="state"><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectContent className="max-h-60">
+                      {NIGERIAN_STATES.map((s) => (
+                        <SelectItem key={s} value={s}>{s}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">{selectedPlan.name} · {coverage === "family" ? "Family of 6" : "Individual"}</span>
+                  <span className="font-bold text-foreground">{formatNaira(currentAmount!)}</span>
+                </div>
+              </div>
+
+              <Button
+                variant="hero"
+                className="w-full rounded-lg"
+                onClick={handleSubmitDetails}
+                disabled={submitting}
+              >
+                {submitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Submitting...</> : "Continue to Payment"}
+              </Button>
+            </div>
+          )}
+
+          {/* STEP 3: PAYMENT */}
+          {selectedPlan && step === "payment" && paymentInstructions && (
+            <div className="space-y-4">
+              <div className="rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 p-4">
+                <p className="text-xs text-muted-foreground mb-1">Amount to pay</p>
+                <p className="text-3xl font-bold text-foreground">{formatNaira(paymentInstructions.amount)}</p>
+                <p className="text-xs text-muted-foreground mt-1">{selectedPlan.name} · {coverage === "family" ? "Family of 6" : "Individual"}</p>
+              </div>
+
+              <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <Building2 className="w-4 h-4 text-primary" />
+                  <p className="text-sm font-semibold">Bank transfer details</p>
+                </div>
+                {[
+                  { label: "Bank name", value: paymentInstructions.bank_name },
+                  { label: "Account name", value: paymentInstructions.account_name },
+                  { label: "Account number", value: paymentInstructions.account_number },
+                  { label: "Reference (use this!)", value: paymentInstructions.reference },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[10px] text-muted-foreground">{row.label}</p>
+                      <p className="text-sm font-medium text-foreground truncate">{row.value}</p>
+                    </div>
+                    <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => copyToClipboard(row.value, row.label)}>
+                      <Copy className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-foreground">
+                <p className="font-semibold mb-1">Important</p>
+                <p className="text-muted-foreground">
+                  Use the reference above when transferring. Once payment is received in our imisi Health bank account, you'll get a welcome email and WhatsApp message confirming your plan is active.
+                </p>
+              </div>
+
+              <Button variant="hero" className="w-full rounded-lg" onClick={handleConfirmTransfer}>
+                I've made the transfer
               </Button>
               <p className="text-[10px] text-muted-foreground text-center">
-                By continuing you agree to be contacted by DOT HMO via imisi Health.
+                Confirmation typically arrives within 30 minutes during business hours.
               </p>
+            </div>
+          )}
+
+          {/* STEP 4: SUCCESS */}
+          {selectedPlan && step === "success" && (
+            <div className="space-y-4 text-center py-2">
+              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/10 flex items-center justify-center">
+                <CheckCircle2 className="w-9 h-9 text-emerald-500" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-foreground">Thanks, {form.first_name}!</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  We're verifying your payment. As soon as it lands in the imisi Health bank account, you'll receive:
+                </p>
+              </div>
+              <div className="text-left rounded-lg bg-muted/40 p-3 space-y-2">
+                <div className="flex items-start gap-2 text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                  <span>A welcome email at <strong>{form.email}</strong></span>
+                </div>
+                <div className="flex items-start gap-2 text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                  <span>A WhatsApp onboarding message at <strong>{form.phone_number}</strong></span>
+                </div>
+                <div className="flex items-start gap-2 text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                  <span>Your DOT HMO ID and access to 1000+ hospitals</span>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Reference: <code className="px-1 py-0.5 bg-muted rounded">{enrollmentId}</code>
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1 rounded-lg"
+                  onClick={() => window.open("https://wa.me/2348000000000?text=Hi%20imisi%20Health%2C%20I%20just%20enrolled%20in%20DOT%20HMO", "_blank")}
+                >
+                  <MessageCircle className="w-4 h-4 mr-2" /> Chat on WhatsApp
+                </Button>
+                <Button variant="hero" className="flex-1 rounded-lg" onClick={closeDialog}>
+                  Done
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>
