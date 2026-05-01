@@ -87,10 +87,10 @@ serve(async (req) => {
 
   try {
     const url = new URL(req.url);
-    const action = url.searchParams.get("action") || "submit";
+    const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+    const action = url.searchParams.get("action") || body.action || "submit";
 
     if (action === "submit") {
-      const body = await req.json();
       const parsed = EnrollSchema.safeParse(body);
       if (!parsed.success) {
         return new Response(
