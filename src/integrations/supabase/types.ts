@@ -365,6 +365,87 @@ export type Database = {
         }
         Relationships: []
       }
+      dot_hmo_enrollments: {
+        Row: {
+          address: string
+          amount_naira: number
+          city: string
+          coverage: Database["public"]["Enums"]["dot_hmo_coverage"]
+          created_at: string
+          date_of_birth: string
+          email: string
+          first_name: string
+          gender: string
+          id: string
+          nin: string
+          notes: string | null
+          other_name: string | null
+          paid_at: string | null
+          payment_method: string
+          payment_reference: string | null
+          payment_status: Database["public"]["Enums"]["dot_hmo_payment_status"]
+          phone_number: string
+          plan: Database["public"]["Enums"]["dot_hmo_plan"]
+          state: string
+          surname: string
+          updated_at: string
+          user_id: string | null
+          welcome_sent_at: string | null
+        }
+        Insert: {
+          address: string
+          amount_naira: number
+          city: string
+          coverage: Database["public"]["Enums"]["dot_hmo_coverage"]
+          created_at?: string
+          date_of_birth: string
+          email: string
+          first_name: string
+          gender: string
+          id?: string
+          nin: string
+          notes?: string | null
+          other_name?: string | null
+          paid_at?: string | null
+          payment_method?: string
+          payment_reference?: string | null
+          payment_status?: Database["public"]["Enums"]["dot_hmo_payment_status"]
+          phone_number: string
+          plan: Database["public"]["Enums"]["dot_hmo_plan"]
+          state: string
+          surname: string
+          updated_at?: string
+          user_id?: string | null
+          welcome_sent_at?: string | null
+        }
+        Update: {
+          address?: string
+          amount_naira?: number
+          city?: string
+          coverage?: Database["public"]["Enums"]["dot_hmo_coverage"]
+          created_at?: string
+          date_of_birth?: string
+          email?: string
+          first_name?: string
+          gender?: string
+          id?: string
+          nin?: string
+          notes?: string | null
+          other_name?: string | null
+          paid_at?: string | null
+          payment_method?: string
+          payment_reference?: string | null
+          payment_status?: Database["public"]["Enums"]["dot_hmo_payment_status"]
+          phone_number?: string
+          plan?: Database["public"]["Enums"]["dot_hmo_plan"]
+          state?: string
+          surname?: string
+          updated_at?: string
+          user_id?: string | null
+          welcome_sent_at?: string | null
+        }
+        Relationships: []
+      }
       ehr_audit_events: {
         Row: {
           access_context: string
@@ -1734,6 +1815,13 @@ export type Database = {
         | "cancelled"
         | "rescheduled"
         | "no_show"
+      dot_hmo_coverage: "individual" | "family"
+      dot_hmo_payment_status:
+        | "pending_payment"
+        | "paid"
+        | "cancelled"
+        | "failed"
+      dot_hmo_plan: "coral" | "emerald" | "beryl" | "diamond"
       ehr_action:
         | "create"
         | "update"
@@ -1896,6 +1984,14 @@ export const Constants = {
         "rescheduled",
         "no_show",
       ],
+      dot_hmo_coverage: ["individual", "family"],
+      dot_hmo_payment_status: [
+        "pending_payment",
+        "paid",
+        "cancelled",
+        "failed",
+      ],
+      dot_hmo_plan: ["coral", "emerald", "beryl", "diamond"],
       ehr_action: [
         "create",
         "update",
