@@ -74,12 +74,12 @@ export const PaymentMethodSelector = ({
       const reference = `IMS-WLT-${crypto.randomUUID().slice(0, 8)}`;
 
       // Insert payment row
-      await supabase.from("payments").insert({
+      await supabase.from("payments").insert([{
         user_id: user.id, reference, purpose, amount, currency: "NGN",
         method: "wallet", provider: "imisipay", status: "pending",
         related_entity_type: purpose, related_entity_id: relatedEntityId ?? null,
-        provider_id: providerId ?? null, metadata: metadata ?? {},
-      });
+        provider_id: providerId ?? null, metadata: (metadata ?? {}) as any,
+      }]);
 
       // Debit wallet
       const res = await fetch(`https://${projectId}.supabase.co/functions/v1/dot-wallet?action=debit`, {
@@ -108,12 +108,12 @@ export const PaymentMethodSelector = ({
   const generateBankRef = async () => {
     if (bankRef) return;
     const reference = `IMS-${purpose.toUpperCase().slice(0, 6)}-${crypto.randomUUID().slice(0, 8)}${Date.now().toString(36).slice(-4)}`;
-    await supabase.from("payments").insert({
+    await supabase.from("payments").insert([{
       user_id: user?.id ?? null, reference, purpose, amount, currency: "NGN",
       method: "bank", provider: "dot_bank", status: "pending",
       related_entity_type: purpose, related_entity_id: relatedEntityId ?? null,
-      provider_id: providerId ?? null, metadata: metadata ?? {},
-    });
+      provider_id: providerId ?? null, metadata: (metadata ?? {}) as any,
+    }]);
     setBankRef(reference);
   };
 
