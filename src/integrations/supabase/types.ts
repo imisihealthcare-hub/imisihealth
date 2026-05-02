@@ -141,6 +141,7 @@ export type Database = {
           notes: string | null
           patient_id: string
           patient_notes: string | null
+          payment_id: string | null
           provider_id: string
           provider_notes: string | null
           service_type: string | null
@@ -155,6 +156,7 @@ export type Database = {
           notes?: string | null
           patient_id: string
           patient_notes?: string | null
+          payment_id?: string | null
           provider_id: string
           provider_notes?: string | null
           service_type?: string | null
@@ -169,6 +171,7 @@ export type Database = {
           notes?: string | null
           patient_id?: string
           patient_notes?: string | null
+          payment_id?: string | null
           provider_id?: string
           provider_notes?: string | null
           service_type?: string | null
@@ -181,6 +184,13 @@ export type Database = {
             columns: ["patient_id"]
             isOneToOne: false
             referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
             referencedColumns: ["id"]
           },
           {
@@ -943,6 +953,90 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          metadata: Json
+          method: Database["public"]["Enums"]["payment_method"]
+          paid_at: string | null
+          provider: Database["public"]["Enums"]["payment_provider"]
+          provider_id: string | null
+          purpose: Database["public"]["Enums"]["payment_purpose"]
+          reference: string
+          related_entity_id: string | null
+          related_entity_type: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          metadata?: Json
+          method: Database["public"]["Enums"]["payment_method"]
+          paid_at?: string | null
+          provider: Database["public"]["Enums"]["payment_provider"]
+          provider_id?: string | null
+          purpose: Database["public"]["Enums"]["payment_purpose"]
+          reference: string
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          metadata?: Json
+          method?: Database["public"]["Enums"]["payment_method"]
+          paid_at?: string | null
+          provider?: Database["public"]["Enums"]["payment_provider"]
+          provider_id?: string | null
+          purpose?: Database["public"]["Enums"]["payment_purpose"]
+          reference?: string
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          bank_account_name: string
+          bank_account_number: string
+          bank_name: string
+          id: number
+          platform_fee_percent: number
+          updated_at: string
+        }
+        Insert: {
+          bank_account_name?: string
+          bank_account_number?: string
+          bank_name?: string
+          id?: number
+          platform_fee_percent?: number
+          updated_at?: string
+        }
+        Update: {
+          bank_account_name?: string
+          bank_account_number?: string
+          bank_name?: string
+          id?: number
+          platform_fee_percent?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1083,6 +1177,69 @@ export type Database = {
           },
           {
             foreignKeyName: "provider_facility_affiliations_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      provider_payouts: {
+        Row: {
+          created_at: string
+          gross_amount: number
+          id: string
+          net_amount: number
+          notes: string | null
+          paid_at: string | null
+          payment_id: string
+          payout_method: string | null
+          payout_reference: string | null
+          platform_fee: number
+          provider_id: string
+          status: Database["public"]["Enums"]["payout_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          gross_amount: number
+          id?: string
+          net_amount: number
+          notes?: string | null
+          paid_at?: string | null
+          payment_id: string
+          payout_method?: string | null
+          payout_reference?: string | null
+          platform_fee: number
+          provider_id: string
+          status?: Database["public"]["Enums"]["payout_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          gross_amount?: number
+          id?: string
+          net_amount?: number
+          notes?: string | null
+          paid_at?: string | null
+          payment_id?: string
+          payout_method?: string | null
+          payout_reference?: string | null
+          platform_fee?: number
+          provider_id?: string
+          status?: Database["public"]["Enums"]["payout_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_payouts_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_payouts_provider_id_fkey"
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "providers"
@@ -1832,6 +1989,17 @@ export type Database = {
         | "anchor"
         | "break_glass"
       ehr_consent_status: "active" | "revoked" | "expired" | "pending"
+      payment_method: "card" | "wallet" | "bank"
+      payment_provider: "paystack" | "imisipay" | "dot_bank" | "manual"
+      payment_purpose:
+        | "appointment"
+        | "marketplace_service"
+        | "hmo_enrollment"
+        | "confam_plan"
+        | "wallet_topup"
+        | "other"
+      payment_status: "pending" | "paid" | "failed" | "refunded" | "cancelled"
+      payout_status: "queued" | "processing" | "paid" | "failed"
       provider_type:
         | "doctor"
         | "caregiver"
@@ -2003,6 +2171,18 @@ export const Constants = {
         "break_glass",
       ],
       ehr_consent_status: ["active", "revoked", "expired", "pending"],
+      payment_method: ["card", "wallet", "bank"],
+      payment_provider: ["paystack", "imisipay", "dot_bank", "manual"],
+      payment_purpose: [
+        "appointment",
+        "marketplace_service",
+        "hmo_enrollment",
+        "confam_plan",
+        "wallet_topup",
+        "other",
+      ],
+      payment_status: ["pending", "paid", "failed", "refunded", "cancelled"],
+      payout_status: ["queued", "processing", "paid", "failed"],
       provider_type: [
         "doctor",
         "caregiver",

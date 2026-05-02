@@ -32,3 +32,12 @@ verify_jwt = false
 
 [functions.dot-hmo-enrollment]
 verify_jwt = false
+
+[functions.paystack-pay]
+verify_jwt = false
+
+[functions.dot-bank-webhook]
+verify_jwt = false
+
+[functions.fulfill-payment]
+verify_jwt = false
