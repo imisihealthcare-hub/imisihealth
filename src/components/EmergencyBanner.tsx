@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, ArrowRight, Zap } from "lucide-react";
+import { AlertCircle, Zap } from "lucide-react";
 import EmergencyIntakeWizard from "@/components/EmergencyIntakeWizard";
 
 const EmergencyBanner = () => {
