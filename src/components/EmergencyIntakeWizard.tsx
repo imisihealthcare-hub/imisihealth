@@ -25,6 +25,7 @@ import {
   Loader2,
   ArrowRight,
   ArrowLeft,
+  Pencil,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -58,7 +59,8 @@ const urgencies: { key: Urgency; label: string; desc: string }[] = [
   { key: "routine", label: "Routine", desc: "This week" },
 ];
 
-const STEP_COUNT = 5;
+const STEP_COUNT = 6;
+const REVIEW_STEP = 5;
 
 export default function EmergencyIntakeWizard({ open, onOpenChange, initialCategory }: Props) {
   const { user } = useAuth();
@@ -122,6 +124,7 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
     if (step === 2) return chiefComplaint.trim().length >= 3;
     if (step === 3) return locationText.trim().length > 0 || !!coords;
     if (step === 4) return phone.trim().length >= 7;
+    if (step === REVIEW_STEP) return !!category && !!urgency && chiefComplaint.trim().length >= 3 && (locationText.trim().length > 0 || !!coords) && phone.trim().length >= 7;
     return false;
   };
 
@@ -345,11 +348,28 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
                     onChange={(e) => setPhone(e.target.value.slice(0, 20))}
                   />
                 </div>
-                <div className="rounded-lg bg-muted/50 p-3 text-sm space-y-1">
-                  <div><span className="text-muted-foreground">Care:</span> <span className="font-medium capitalize">{category}</span></div>
-                  <div><span className="text-muted-foreground">Urgency:</span> <span className="font-medium capitalize">{urgency}</span></div>
-                  <div><span className="text-muted-foreground">Concern:</span> <span className="font-medium">{chiefComplaint}</span></div>
+              </div>
+            )}
+
+            {step === REVIEW_STEP && (
+              <div className="space-y-3">
+                <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 text-sm">
+                  <p className="font-medium text-foreground mb-1">Review before submitting</p>
+                  <p className="text-muted-foreground text-xs">
+                    Tap Edit on any row to change your answer. Once you submit, we'll start matching you with a provider.
+                  </p>
                 </div>
+                <ReviewRow label="Care type" value={category ?? "—"} onEdit={() => setStep(0)} capitalize />
+                <ReviewRow label="Urgency" value={urgency ?? "—"} onEdit={() => setStep(1)} capitalize />
+                <ReviewRow label="Main concern" value={chiefComplaint || "—"} onEdit={() => setStep(2)} />
+                {symptoms && <ReviewRow label="Other symptoms" value={symptoms} onEdit={() => setStep(2)} />}
+                {duration && <ReviewRow label="Duration" value={duration} onEdit={() => setStep(2)} />}
+                <ReviewRow
+                  label="Location"
+                  value={locationText || (coords ? `GPS ${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}` : "—")}
+                  onEdit={() => setStep(3)}
+                />
+                <ReviewRow label="Phone" value={phone || "—"} onEdit={() => setStep(4)} />
               </div>
             )}
 
@@ -376,5 +396,35 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ReviewRow({
+  label,
+  value,
+  onEdit,
+  capitalize,
+}: {
+  label: string;
+  value: string;
+  onEdit: () => void;
+  capitalize?: boolean;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
+      <div className="min-w-0 flex-1">
+        <div className="text-xs text-muted-foreground">{label}</div>
+        <div className={`text-sm font-medium text-foreground break-words ${capitalize ? "capitalize" : ""}`}>
+          {value}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="text-xs text-primary hover:underline flex items-center gap-1 shrink-0"
+      >
+        <Pencil className="w-3 h-3" /> Edit
+      </button>
+    </div>
   );
 }
