@@ -39,9 +39,15 @@ const HeroSection = () => {
             Chat with your health assistant to understand your symptoms, lab tests, get health guidance, and connect with verified healthcare providers and facilities — all in under 10 minutes.
           </p>
 
-          {/* AI Health Assistant Chat */}
-          <div className="animate-slide-up" style={{ animationDelay: "0.2s" }}>
-            <HealthAssistantChat />
+          {/* CTA to access AI assistant in patient dashboard */}
+          <div className="animate-slide-up flex flex-col sm:flex-row gap-3 justify-center" style={{ animationDelay: "0.2s" }}>
+            <Button size="lg" onClick={() => navigate("/patient-auth")} className="bg-primary hover:bg-primary/90">
+              Chat with imisi
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => navigate("/marketplace")}>
+              Browse Providers
+            </Button>
           </div>
 
           
