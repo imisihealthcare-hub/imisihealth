@@ -66,8 +66,8 @@ const getInitialMessage = (name?: string): Message => ({
   id: "1",
   role: "assistant",
   content: name 
-    ? `Welcome back, ${name.split(" ")[0]}! 👋 I'm **Flora**, your personal health assistant on imisi Health. I can help you understand your symptoms, explain lab results, guide you through your medications, check your insurance coverage, and connect you with the right providers near you. What can I help you with today?`
-    : "Hi! I'm **Flora**, your personal health assistant on imisi Health. What can I do for you today? I can help you understand symptoms, explain lab results and prescriptions, navigate your health insurance, and connect you with verified providers near you — all in under 10 minutes.",
+    ? `Welcome back, ${name.split(" ")[0]}! 👋 I'm **imisi**, your personal health assistant. I can help you understand your symptoms, explain lab results, guide you through your medications, check your insurance coverage, and connect you with the right providers near you. What can I help you with today?`
+    : "Hi! I'm **imisi**, your personal health assistant. What can I do for you today? I can help you understand symptoms, explain lab results and prescriptions, navigate your health insurance, and connect you with verified providers near you — all in under 10 minutes.",
 });
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/health-assistant`;
@@ -364,7 +364,7 @@ const HealthAssistantChat = () => {
         .slice(-5)
         .map(m => m.content)
         .join(" | ");
-      const triageSummary = recentUserMessages ? `[Flora triage] ${recentUserMessages.substring(0, 500)}` : undefined;
+      const triageSummary = recentUserMessages ? `[imisi triage] ${recentUserMessages.substring(0, 500)}` : undefined;
 
       const { data: appointment, error: appointmentError } = await supabase
         .from("appointments")
@@ -618,7 +618,7 @@ const HealthAssistantChat = () => {
               <Bot className="w-5 h-5 text-primary dark:text-[#000ec3]" />
             </div>
             <div>
-              <h3 className="font-semibold text-secondary dark:text-white text-sm">Flora · imisi Health Assistant</h3>
+              <h3 className="font-semibold text-secondary dark:text-white text-sm">imisi Health Assistant</h3>
               <p className="text-xs text-muted-foreground dark:text-white/80 flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 Online • Agentic AI

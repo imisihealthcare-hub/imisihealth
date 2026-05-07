@@ -768,11 +768,11 @@ const Marketplace = () => {
               Not sure which provider you need?
             </h2>
             <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-              Chat with <strong className="text-foreground">Flora</strong>, your personal health assistant on imisi Health. Describe your symptoms and get matched with the right provider instantly.
+              Chat with <strong className="text-foreground">imisi</strong>, your personal health assistant. Describe your symptoms and get matched with the right provider instantly.
             </p>
             <Button variant="hero" size="lg" onClick={() => navigate("/#ai-assistant")} className="rounded-xl">
               <Stethoscope className="w-5 h-5 mr-2" />
-              Talk to Flora
+              Talk to imisi Health Assistant
             </Button>
           </div>
         </section>

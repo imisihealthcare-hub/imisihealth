@@ -17,8 +17,8 @@ import {
 
 const solutions = [
   {
-    label: "Flora",
-    description: "Your personal health assistant on imisi Health — understand your symptoms and access verified care faster",
+    label: "imisi",
+    description: "Personal health assistant to understand your health and access verified care faster",
     href: "/#ai-assistant",
     icon: Bot,
     variant: "primary" as const,
