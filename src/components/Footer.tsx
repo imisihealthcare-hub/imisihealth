@@ -15,11 +15,31 @@ const XIcon = () => (
 const Footer = () => {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const footerLinks = {
-    Services: ["Telemedicine", "Book Lab Tests", "Order Medications", "Health Insurance", "Marketplace"],
-    Company: ["About Us", "Careers", "Press", "Blog", "Partners"],
-    Developers: [{ label: "API Documentation", href: "/api-docs" }, { label: "Partner Program", href: "#" }],
-    Support: ["Help Center", "Contact Us", "FAQs", "Terms of Service", "Privacy Policy"],
+  const footerLinks: Record<string, { label: string; href: string }[]> = {
+    Services: [
+      { label: "Telemedicine", href: "/marketplace" },
+      { label: "Book Lab Tests", href: "/marketplace" },
+      { label: "Order Medications", href: "/marketplace" },
+      { label: "Health Insurance", href: "/marketplace" },
+      { label: "Marketplace", href: "/marketplace" },
+    ],
+    Company: [
+      { label: "About Us", href: "/about" },
+      { label: "Careers", href: "mailto:contact@imisihealth.com?subject=Careers" },
+      { label: "Press", href: "mailto:contact@imisihealth.com?subject=Press%20Inquiry" },
+      { label: "Partners", href: "/api-docs" },
+    ],
+    Developers: [
+      { label: "API Documentation", href: "/api-docs" },
+      { label: "Partner Program", href: "/api-docs" },
+    ],
+    Support: [
+      { label: "Help Center", href: "mailto:contact@imisihealth.com?subject=Help" },
+      { label: "Contact Us", href: "mailto:contact@imisihealth.com" },
+      { label: "FAQs", href: "/about#faq" },
+      { label: "Terms of Service", href: "/about" },
+      { label: "Privacy Policy", href: "/about" },
+    ],
   };
 
   const socialLinks = [
