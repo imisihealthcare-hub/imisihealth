@@ -140,7 +140,7 @@ const ReferralLeaderboard = () => {
         <div className="relative max-w-4xl mx-auto px-4 text-center space-y-4">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold">
             <Flame className="h-4 w-4" />
-            Confam Health Referral Program
+            imisi Health Referral Program
           </div>
 
           <h1 className="text-3xl md:text-5xl font-bold text-foreground">
@@ -148,7 +148,7 @@ const ReferralLeaderboard = () => {
           </h1>
 
           <p className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base">
-            Earn <span className="font-semibold text-primary">5% commission</span> (₦1,320) for every user who subscribes to a full annual Confam Health plan using your code
+            Earn <span className="font-semibold text-primary">5% commission</span> for every user who subscribes to a full annual plan using your code
           </p>
 
           <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -156,15 +156,12 @@ const ReferralLeaderboard = () => {
               <Zap className="h-4 w-4 mr-2" />
               Join the Program
             </Button>
-            <Button variant="outline" onClick={() => navigate("/confamhealth")}>
-              Learn About Confam Health
-            </Button>
             <Button
               variant="outline"
               onClick={() => {
                 const url = window.location.origin + "/referral-leaderboard";
                 if (navigator.share) {
-                  navigator.share({ title: "Confam Health Referral Champions", text: "Check out the top referral champions on Imisi Health! Join and start earning.", url });
+                  navigator.share({ title: "imisi Health Referral Champions", text: "Check out the top referral champions on imisi Health! Join and start earning.", url });
                 } else {
                   navigator.clipboard.writeText(url);
                   toast({ title: "Link copied!", description: "Share this link to attract more participants." });
