@@ -9,6 +9,7 @@ import DashboardConfamHealth from "@/components/dashboard/DashboardConfamHealth"
 import DashboardWallet from "@/components/dashboard/DashboardWallet";
 import DashboardRecords from "@/components/dashboard/DashboardRecords";
 import DashboardReferrals from "@/components/dashboard/DashboardReferrals";
+import DashboardAssistant from "@/components/dashboard/DashboardAssistant";
 import { Loader2 } from "lucide-react";
 
 const PatientDashboard = () => {
