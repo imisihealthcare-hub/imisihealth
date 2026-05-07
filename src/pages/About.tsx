@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import AnimatedStat from "@/components/AnimatedStat";
 import DashboardFAB from "@/components/DashboardFAB";
 import { Button } from "@/components/ui/button";
-import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Building, Pill, FileCheck, Plane, BarChart3, Linkedin, CheckCircle2, Circle, Rocket } from "lucide-react";
+import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Building, Pill, FileCheck, Plane, BarChart3, Linkedin } from "lucide-react";
 import aboutHero from "@/assets/about-hero.jpg";
 import founderImage from "@/assets/founder-sampson.jpg";
 import msChiomaImage from "@/assets/ms-chioma.jpg";
@@ -406,138 +406,6 @@ const About = () => {
                   labelClassName="text-muted-foreground"
                 />
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Product Roadmap Section */}
-        <section className="py-20 md:py-28 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                Product Roadmap
-              </h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Our path to building Africa's most trusted healthcare operating system
-              </p>
-            </div>
-
-            <div className="relative max-w-4xl mx-auto">
-              {/* Vertical line */}
-              <div className="absolute left-4 md:left-1/2 top-2 bottom-2 w-0.5 bg-border md:-translate-x-1/2" aria-hidden="true" />
-
-              <div className="space-y-10">
-                {[
-                  {
-                    period: "Q1 – Q2 2025",
-                    title: "Foundation Launch",
-                    status: "shipped",
-                    items: [
-                      "imisi patient app live (triage, provider matching, telehealth)",
-                      "Verified provider marketplace across Nigeria",
-                      "imisiPay wallet, savings goals, and fixed savings",
-                    ],
-                  },
-                  {
-                    period: "Q3 – Q4 2025",
-                    title: "Provider Operating System",
-                    status: "shipped",
-                    items: [
-                      "xPA ambient clinical workflow with SOAP notes",
-                      "DOT HMO plans (Coral, Emerald, Beryl, Diamond)",
-                      "Provider-to-provider medical referrals",
-                    ],
-                  },
-                  {
-                    period: "Q1 – Q2 2026",
-                    title: "Speed of Care",
-                    status: "in-progress",
-                    items: [
-                      "Under-10-minute emergency intake wizard",
-                      "B2B API gateway for partners and insurers",
-                      "Confam micro-health insurance + payment requests",
-                    ],
-                  },
-                  {
-                    period: "Q3 – Q4 2026",
-                    title: "Scale Across Nigeria",
-                    status: "upcoming",
-                    items: [
-                      "Diagnostics & lab booking with home sample collection",
-                      "Pharmacy fulfillment and e-prescription wallet",
-                      "Voice-first xPA dictation in local languages",
-                    ],
-                  },
-                  {
-                    period: "2027",
-                    title: "Pan-African Expansion",
-                    status: "upcoming",
-                    items: [
-                      "Cross-border provider network (Ghana, Kenya, Rwanda)",
-                      "Public-health dashboards for regulators",
-                      "Interoperable health records via EHR Trust API",
-                    ],
-                  },
-                ].map((milestone, index) => {
-                  const isLeft = index % 2 === 0;
-                  const StatusIcon =
-                    milestone.status === "shipped"
-                      ? CheckCircle2
-                      : milestone.status === "in-progress"
-                      ? Rocket
-                      : Circle;
-                  const statusLabel =
-                    milestone.status === "shipped"
-                      ? "Shipped"
-                      : milestone.status === "in-progress"
-                      ? "In Progress"
-                      : "Upcoming";
-                  const statusColor =
-                    milestone.status === "shipped"
-                      ? "text-primary bg-primary/10 border-primary/20"
-                      : milestone.status === "in-progress"
-                      ? "text-secondary bg-secondary/10 border-secondary/20"
-                      : "text-muted-foreground bg-muted border-border";
-
-                  return (
-                    <div
-                      key={index}
-                      className={`relative md:grid md:grid-cols-2 md:gap-8 items-start ${
-                        isLeft ? "" : "md:[&>*:first-child]:col-start-2"
-                      }`}
-                    >
-                      {/* Dot */}
-                      <div className="absolute left-4 md:left-1/2 top-3 w-3 h-3 rounded-full bg-primary ring-4 ring-background md:-translate-x-1/2" aria-hidden="true" />
-
-                      <div
-                        className={`pl-12 md:pl-0 ${
-                          isLeft ? "md:pr-12 md:text-right" : "md:pl-12 md:col-start-2"
-                        }`}
-                      >
-                        <div
-                          className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border mb-3 ${statusColor}`}
-                        >
-                          <StatusIcon className="w-3.5 h-3.5" />
-                          {statusLabel}
-                        </div>
-                        <p className="text-sm font-semibold text-primary mb-1">{milestone.period}</p>
-                        <h3 className="text-xl font-bold text-foreground mb-3">{milestone.title}</h3>
-                        <ul
-                          className={`space-y-1.5 text-muted-foreground ${
-                            isLeft ? "md:ml-auto" : ""
-                          }`}
-                        >
-                          {milestone.items.map((item, i) => (
-                            <li key={i} className="text-sm leading-relaxed">
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
           </div>
         </section>
