@@ -146,6 +146,7 @@ interface FormData {
   address: string;
   city: string;
   state: string;
+  referral_code: string;
 }
 
 const initialForm: FormData = {
@@ -160,6 +161,7 @@ const initialForm: FormData = {
   address: "",
   city: "",
   state: "",
+  referral_code: "",
 };
 
 const DotHmoPlans = () => {
