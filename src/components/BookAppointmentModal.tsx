@@ -389,70 +389,57 @@ const BookAppointmentModal = ({
             />
           </div>
 
-          {/* Payment Method */}
-          <div className="space-y-3">
-            <Label>Payment Method</Label>
-            <div className="bg-muted/50 rounded-lg p-3 mb-2">
+          {step === "details" && (
+            <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-sm font-medium text-foreground">Consultation Fee: ₦{consultationFee.toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground mt-1">Choose how to pay (card, imisiPay wallet, or bank transfer) on the next step.</p>
             </div>
-            <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-2">
-              <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-muted/50 transition-colors">
-                <RadioGroupItem value="wallet" id="wallet" disabled={!hasWallet || (walletBalance !== null && walletBalance < consultationFee)} />
-                <label htmlFor="wallet" className="flex-1 cursor-pointer">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Wallet className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-medium">Pay with imisiPay Wallet</span>
-                    </div>
-                    {hasWallet && walletBalance !== null && (
-                      <span className={cn(
-                        "text-xs font-medium",
-                        walletBalance >= consultationFee ? "text-primary" : "text-destructive"
-                      )}>
-                        Bal: ₦{walletBalance.toLocaleString()}
-                      </span>
-                    )}
-                  </div>
-                  {!hasWallet && (
-                    <p className="text-xs text-muted-foreground mt-1">No wallet found. Create one in the Wallet page.</p>
-                  )}
-                  {hasWallet && walletBalance !== null && walletBalance < consultationFee && (
-                    <p className="text-xs text-destructive mt-1">Insufficient balance. Please fund your wallet.</p>
-                  )}
-                </label>
-              </div>
-              <div className="flex items-center space-x-3 border rounded-lg p-3 hover:bg-muted/50 transition-colors">
-                <RadioGroupItem value="pay_later" id="pay_later" />
-                <label htmlFor="pay_later" className="cursor-pointer">
-                  <span className="text-sm font-medium">Pay at facility</span>
-                  <p className="text-xs text-muted-foreground">Pay when you visit the provider</p>
-                </label>
-              </div>
-            </RadioGroup>
-          </div>
+          )}
         </div>
 
-        <div className="flex gap-3 mt-6">
-          <Button variant="outline" onClick={handleClose} className="flex-1">
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={!date || !time || isSubmitting || !patientId || (paymentMethod === "wallet" && (!hasWallet || (walletBalance !== null && walletBalance < consultationFee)))}
-            className="flex-1"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                {paymentMethod === "wallet" ? "Processing Payment..." : "Booking..."}
-              </>
-            ) : paymentMethod === "wallet" ? (
-              `Pay ₦${consultationFee.toLocaleString()} & Book`
-            ) : (
-              "Confirm Booking"
-            )}
-          </Button>
-        </div>
+        {step === "details" && (
+          <div className="flex gap-3 mt-6">
+            <Button variant="outline" onClick={handleClose} className="flex-1">
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={!date || !time || isSubmitting || !patientId}
+              className="flex-1"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Reserving slot...
+                </>
+              ) : (
+                <>Continue to payment</>
+              )}
+            </Button>
+          </div>
+        )}
+
+        {step === "payment" && pendingAppointmentId && provider && (
+          <div className="mt-2 space-y-3">
+            <PaymentMethodSelector
+              amount={consultationFee}
+              purpose="appointment"
+              email={userEmail}
+              relatedEntityId={pendingAppointmentId}
+              providerId={provider.id}
+              metadata={{
+                provider_name: provider.full_name,
+                appointment_date: date ? format(date, "yyyy-MM-dd") : null,
+                appointment_time: time,
+                service: selectedProviderService?.service_name || serviceType,
+              }}
+              onSuccess={onPaymentSuccess}
+            />
+            <Button variant="ghost" className="w-full" onClick={() => setStep("details")}>
+              Back
+            </Button>
+          </div>
+        )}
 
         {!patientId && user && (
           <p className="text-sm text-amber-600 text-center mt-2">
