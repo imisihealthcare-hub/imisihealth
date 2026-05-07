@@ -42,57 +42,6 @@ const About = () => {
     }
   ];
 
-  const products = [
-    {
-      icon: Heart,
-      name: "imisi Health",
-      description: "AI-powered patient-facing app for symptom checking, doctor discovery, and telehealth.",
-      comingSoon: false
-    },
-    {
-      icon: Users,
-      name: "imisi xPA",
-      description: "Personalized physician assistant powered by Gen AI for multi-patient management.",
-      comingSoon: true
-    },
-    {
-      icon: Database,
-      name: "imisi DiagnO",
-      description: "AI-powered LMIS with image diagnostics for labs and clinicians.",
-      comingSoon: true
-    },
-    {
-      icon: Pill,
-      name: "imisi Pharma",
-      description: "Blockchain-enabled pharma commerce + inventory management.",
-      comingSoon: true
-    },
-    {
-      icon: FileCheck,
-      name: "imisi Wella",
-      description: "AI-powered digital health insurance management platform.",
-      comingSoon: true
-    },
-    {
-      icon: Building,
-      name: "imisi xR",
-      description: "Drug R&D and clinical trial management with real-world AI data modeling.",
-      comingSoon: true
-    },
-    {
-      icon: Plane,
-      name: "imisi Tour",
-      description: "Healthcare tourism hub for intra-Africa and global referrals.",
-      comingSoon: true
-    },
-    {
-      icon: BarChart3,
-      name: "imisi Trackr",
-      description: "Public health data platform with real-time analytics for policy and research.",
-      comingSoon: true
-    }
-  ];
-
   const stats = [
     { value: 100, suffix: "+", label: "Patients Served" },
     { value: 1800, suffix: "+", label: "Healthcare Providers" },
