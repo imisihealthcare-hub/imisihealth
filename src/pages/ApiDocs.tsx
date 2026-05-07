@@ -9,6 +9,7 @@ import {
   Shield, Zap, Globe, Webhook, BookOpen, Code2, Database,
   AlertTriangle, ArrowRight, Ambulance
 } from "lucide-react";
+import IconBadge from "@/components/ui/IconBadge";
 
 const BASE_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/marketplace-api`;
 
@@ -62,8 +63,8 @@ const ParamTable = ({ params }: { params: { name: string; type: string; required
 );
 
 const SectionHeading = ({ icon: Icon, title }: { icon: any; title: string }) => (
-  <div className="flex items-center gap-2 text-lg font-semibold text-foreground">
-    <Icon className="w-5 h-5 text-primary" />
+  <div className="flex items-center gap-3 text-lg font-semibold text-foreground">
+    <IconBadge icon={Icon} variant="primary" size="sm" />
     {title}
   </div>
 );
