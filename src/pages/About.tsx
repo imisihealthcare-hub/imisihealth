@@ -383,7 +383,7 @@ const About = () => {
                     a: "Our AI-powered matching is designed to connect you with the right verified provider in under 10 minutes — whether you need a virtual consultation, diagnostics, treatment, or pharmacy support."
                   },
                   {
-                    q: "Are the providers on imisi verified?",
+                    q: "Are the providers on imisi Health verified?",
                     a: "Yes. Every provider goes through a strict vetting and credentialing process before they can offer care on the platform. We verify licenses, qualifications, and facility credentials."
                   },
                   {
