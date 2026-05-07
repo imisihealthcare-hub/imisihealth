@@ -342,7 +342,7 @@ const ReferralLeaderboard = () => {
             {[
               { step: "1", icon: Gift, text: "Sign up and join the referral program from your dashboard" },
               { step: "2", icon: Zap, text: "Share your unique referral code via WhatsApp or social media" },
-              { step: "3", icon: Banknote, text: "When someone subscribes to the Annual Confam Health plan (₦26,400) using your code and pays in full, you earn 5% (₦1,320)" },
+              { step: "3", icon: Banknote, text: "When someone subscribes to an annual plan using your code and pays in full, you earn 5% commission" },
               { step: "4", icon: TrendingUp, text: "Track your referrals, earnings, and leaderboard rank in real-time" },
             ].map((item) => (
               <div key={item.step} className="flex gap-4 items-start">
