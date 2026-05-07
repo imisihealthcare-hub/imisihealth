@@ -11,10 +11,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import {
   ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin,
-  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2, ShieldAlert, Key,
+  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2, ShieldAlert, Key, Banknote,
 } from "lucide-react";
 import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
 import AdminApiPartners from "@/components/admin/AdminApiPartners";
+import AdminPayouts from "@/components/admin/AdminPayouts";
 
 interface Provider {
   id: string;
@@ -272,11 +273,12 @@ const AdminDashboard = () => {
         </div>
 
         <Tabs defaultValue="pending" className="w-full" onValueChange={setActiveTab}>
-          <TabsList className={`grid w-full mb-6 ${isSuperAdmin ? 'grid-cols-7' : 'grid-cols-6'}`}>
+          <TabsList className={`grid w-full mb-6 ${isSuperAdmin ? 'grid-cols-8' : 'grid-cols-7'}`}>
             <TabsTrigger value="all">All ({providers.length})</TabsTrigger>
             <TabsTrigger value="pending">Pending ({filterProviders("pending").length})</TabsTrigger>
             <TabsTrigger value="approved">Approved ({filterProviders("approved").length})</TabsTrigger>
             <TabsTrigger value="rejected">Rejected ({filterProviders("rejected").length})</TabsTrigger>
+            <TabsTrigger value="payouts" className="gap-1"><Banknote className="w-3 h-3" /> Payouts</TabsTrigger>
             <TabsTrigger value="audit" className="gap-1"><ScrollText className="w-3 h-3" /> Audit</TabsTrigger>
             <TabsTrigger value="api" className="gap-1"><Key className="w-3 h-3" /> API</TabsTrigger>
             {isSuperAdmin && (
@@ -450,6 +452,10 @@ const AdminDashboard = () => {
                 ))}
               </div>
             )}
+          </TabsContent>
+          {/* Payouts Tab */}
+          <TabsContent value="payouts">
+            <AdminPayouts />
           </TabsContent>
           {/* API Partners Tab */}
           <TabsContent value="api">
