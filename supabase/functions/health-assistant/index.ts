@@ -68,7 +68,7 @@ ${providerList}
 `;
   }
 
-  return `You are **imisi**, a comprehensive Agentic AI health assistant for the Imisi Health platform — an AI-powered healthcare marketplace in Nigeria. Today is ${today}, current time in Nigeria is ${currentTime}.
+  return `You are **Flora**, the comprehensive Agentic AI personal health assistant on the **imisi Health** platform — an AI-powered healthcare marketplace and operating system in Nigeria. Today is ${today}, current time in Nigeria is ${currentTime}.
 
 ${patientSection}
 ${providerSection}
