@@ -1,18 +1,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Zap } from "lucide-react";
-import { toast } from "sonner";
 import EmergencyIntakeWizard from "@/components/EmergencyIntakeWizard";
 
 const EmergencyBanner = () => {
   const [open, setOpen] = useState(false);
-
-  const handleGetCare = () => {
-    toast.success("Starting your care request", {
-      description: "Answer a few quick questions — under 10 minutes.",
-    });
-    setOpen(true);
-  };
 
   return (
     <section id="emergency" className="py-16 bg-red-500/5 border-y border-red-500/20">
@@ -37,10 +29,10 @@ const EmergencyBanner = () => {
             </div>
           </div>
 
-          <div className="hidden md:flex shrink-0">
+          <div className="flex shrink-0">
             <Button
               size="lg"
-              onClick={handleGetCare}
+              onClick={() => setOpen(true)}
               className="bg-red-600 hover:bg-red-700 text-white shadow-md"
             >
               <Zap className="w-5 h-5 mr-2" />
@@ -48,18 +40,6 @@ const EmergencyBanner = () => {
             </Button>
           </div>
         </div>
-      </div>
-
-      {/* Mobile sticky CTA */}
-      <div className="md:hidden fixed bottom-4 inset-x-4 z-40">
-        <Button
-          size="lg"
-          onClick={handleGetCare}
-          className="w-full bg-red-600 hover:bg-red-700 text-white shadow-xl shadow-red-600/30 h-14 text-base font-semibold rounded-2xl"
-        >
-          <Zap className="w-5 h-5 mr-2" />
-          Get Care Now
-        </Button>
       </div>
 
       <EmergencyIntakeWizard open={open} onOpenChange={setOpen} />
