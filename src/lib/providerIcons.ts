@@ -59,6 +59,7 @@ const typeIcons: Record<string, LucideIcon> = {
   pharmacy: Pill,
   caregiver: HeartHandshake,
   chemist: Pill,
+  hmo: Shield,
   others: Shield,
 };
 
