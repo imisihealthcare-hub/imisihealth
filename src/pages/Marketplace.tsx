@@ -340,6 +340,7 @@ const Marketplace = () => {
     { type: "pharmacy", label: "Pharmacies", icon: Pill, count: allProviders.filter(p => p.type === "pharmacy").length },
     { type: "caregiver", label: "Caregivers", icon: HeartHandshake, count: allProviders.filter(p => p.type === "caregiver").length },
     { type: "chemist", label: "Chemists", icon: Pill, count: allProviders.filter(p => p.type === "chemist").length },
+    { type: "hmo", label: "HMOs", icon: ShieldCheck, count: allProviders.filter(p => p.type === "hmo").length },
   ], [allProviders]);
 
   const states = useMemo(() => [...new Set(allProviders.map((p) => p.state))].sort(), [allProviders]);
