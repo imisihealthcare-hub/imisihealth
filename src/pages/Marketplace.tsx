@@ -382,6 +382,27 @@ const Marketplace = () => {
   const hasMore = visibleCount < filteredProviders.length;
 
   const handleConnectNow = (provider: ProviderDisplay) => {
+    // HMOs route to enrollment / plan listings rather than chat
+    if (provider.type === "hmo") {
+      if (provider.id.includes("dot-hmo") || provider.name.toLowerCase().includes("dot hmo")) {
+        const el = document.getElementById("hmo-plans");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        } else {
+          window.location.hash = "hmo-plans";
+        }
+        toast({
+          title: `Enroll in ${provider.name}`,
+          description: "Choose a plan below to get started.",
+        });
+        return;
+      }
+      toast({
+        title: provider.name,
+        description: "Contact this HMO directly to learn more about their plans.",
+      });
+      return;
+    }
     const params = new URLSearchParams({
       provider_name: provider.name,
       provider_type: provider.type,
