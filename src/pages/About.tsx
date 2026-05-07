@@ -380,20 +380,6 @@ const About = () => {
                   ))}
                 </div>
               </div>
-              
-              <a 
-                href="/documents/imisi-health-thesis-2026.pdf" 
-                download="imisi-HealthCARE-Startup-Thesis-2026.pdf"
-              >
-                <Button 
-                  size="xl" 
-                  variant="outline" 
-                  className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 border-0 font-semibold"
-                >
-                  <Download className="w-5 h-5 mr-2" />
-                  Download Investor Thesis
-                </Button>
-              </a>
             </div>
           </div>
         </section>
