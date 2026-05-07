@@ -82,8 +82,8 @@ export default {
           to: { height: "0" },
         },
         marquee: {
-          "0%": { transform: "translateX(100%)" },
-          "100%": { transform: "translateX(-100%)" },
+          "0%": { transform: "translateX(0%)" },
+          "100%": { transform: "translateX(-50%)" },
         },
         shimmer: {
           "0%": { transform: "translateX(-100%)" },
