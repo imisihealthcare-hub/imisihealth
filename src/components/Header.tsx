@@ -23,13 +23,6 @@ const solutions = [
     iconBg: "bg-[#000ec3]"
   },
   { 
-    label: "Confam Health", 
-    description: "Micro-health insurance plan for the informal sector with interest-free credit facility",
-    href: "/confamhealth", 
-    icon: ShieldCheck,
-    iconBg: "bg-emerald-500"
-  },
-  { 
     label: "imisiPay", 
     description: "Unified payment system for healthcare services, insurance, and prescriptions",
     href: "/imisipay", 

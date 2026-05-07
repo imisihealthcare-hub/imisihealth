@@ -5,7 +5,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { PatientSidebar } from "@/components/dashboard/PatientSidebar";
 import DashboardProfile from "@/components/dashboard/DashboardProfile";
 import DashboardAppointments from "@/components/dashboard/DashboardAppointments";
-import DashboardConfamHealth from "@/components/dashboard/DashboardConfamHealth";
+
 import DashboardWallet from "@/components/dashboard/DashboardWallet";
 import DashboardRecords from "@/components/dashboard/DashboardRecords";
 import DashboardReferrals from "@/components/dashboard/DashboardReferrals";
@@ -45,7 +45,7 @@ const PatientDashboard = () => {
                 <Route index element={<DashboardProfile />} />
                 <Route path="assistant" element={<DashboardAssistant />} />
                 <Route path="appointments" element={<DashboardAppointments />} />
-                <Route path="confam-health" element={<DashboardConfamHealth />} />
+                
                 <Route path="wallet" element={<DashboardWallet />} />
                 <Route path="records" element={<DashboardRecords />} />
                 <Route path="referrals" element={<DashboardReferrals />} />

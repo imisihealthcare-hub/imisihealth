@@ -18,8 +18,6 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ProviderDashboard from "./pages/ProviderDashboard";
 import Appointments from "./pages/Appointments";
 import Wallet from "./pages/Wallet";
-import ConfamHealth from "./pages/ConfamHealth";
-import PayConfamHealth from "./pages/PayConfamHealth";
 import ReferralLeaderboard from "./pages/ReferralLeaderboard";
 import Marketplace from "./pages/Marketplace";
 import ProviderDetail from "./pages/ProviderDetail";
@@ -52,8 +50,6 @@ const App = () => (
               <Route path="/provider-dashboard/*" element={<ProviderDashboard />} />
               <Route path="/appointments" element={<Appointments />} />
               <Route path="/imisipay" element={<Wallet />} />
-              <Route path="/confamhealth" element={<ConfamHealth />} />
-              <Route path="/pay/:token" element={<PayConfamHealth />} />
               <Route path="/referral-leaderboard" element={<ReferralLeaderboard />} />
               <Route path="/marketplace" element={<Marketplace />} />
               <Route path="/marketplace/provider/:providerId" element={<ProviderDetail />} />

@@ -94,17 +94,17 @@ const DashboardReferrals = () => {
 
   const shareViaWhatsApp = () => {
     if (!referralCode) return;
-    const text = `Join Confam Health using my referral code: ${referralCode.code}. Get affordable health insurance from just ₦2,400/month! Sign up here: ${window.location.origin}/confamhealth?ref=${referralCode.code}`;
+    const text = `Join imisi Health using my referral code: ${referralCode.code}. Sign up here: ${window.location.origin}/patient-auth?ref=${referralCode.code}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
 
   const shareViaSocial = async () => {
     if (!referralCode) return;
-    const text = `Join Confam Health using my referral code: ${referralCode.code}. Affordable health insurance from ₦2,400/month!`;
-    const url = `${window.location.origin}/confamhealth?ref=${referralCode.code}`;
+    const text = `Join imisi Health using my referral code: ${referralCode.code}.`;
+    const url = `${window.location.origin}/patient-auth?ref=${referralCode.code}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Confam Health Referral", text, url });
+        await navigator.share({ title: "imisi Health Referral", text, url });
       } catch {}
     } else {
       navigator.clipboard.writeText(`${text} ${url}`);
@@ -125,7 +125,7 @@ const DashboardReferrals = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Referral Program</h1>
-          <p className="text-muted-foreground mt-1">Earn 5% on annual Confam Health subscriptions</p>
+          <p className="text-muted-foreground mt-1">Earn 5% on annual subscriptions</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => navigate("/referral-leaderboard")}>
           <Trophy className="h-4 w-4 mr-1" /> Leaderboard <ExternalLink className="h-3 w-3 ml-1" />
@@ -141,8 +141,8 @@ const DashboardReferrals = () => {
             <div>
               <h3 className="font-semibold text-foreground text-lg">Join the Referral Program</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Earn ₦{COMMISSION_AMOUNT.toLocaleString()} for every person who subscribes to the Annual
-                Confam Health plan using your referral code.
+                Earn ₦{COMMISSION_AMOUNT.toLocaleString()} for every person who subscribes to an
+                annual plan using your referral code.
               </p>
             </div>
             <Button onClick={generateCode} disabled={joining} className="bg-primary">
