@@ -260,7 +260,7 @@ const Marketplace = () => {
     // Merge DB providers (priority) with directory providers, dedup by name
     const dbNames = new Set(dbProviders.map((p) => p.name.toLowerCase()));
     const filtered = directoryProviders.filter((p) => !dbNames.has(p.name.toLowerCase()));
-    return [...dbProviders, ...filtered];
+    return [...dbProviders, ...filtered, ...hmoDisplayProviders];
   }, [dbProviders]);
 
   const requestLocation = async () => {
