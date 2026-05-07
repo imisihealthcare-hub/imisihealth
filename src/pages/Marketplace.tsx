@@ -51,6 +51,7 @@ import StarRating from "@/components/marketplace/StarRating";
 import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
 import DotHmoPlans from "@/components/marketplace/DotHmoPlans";
 import { hmoProviders } from "@/data/hmoProviders";
+import dotHmoLogo from "@/assets/dot-hmo-logo.jpg";
 
 // Convert PDF directory providers to display format
 const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
@@ -91,6 +92,7 @@ const hmoDisplayProviders: ProviderDisplay[] = hmoProviders.map((h, i) => ({
   lng: 7.4914,
   phone: h.phone || "",
   isFromDb: !!h.isIntegrated,
+  logoUrl: h.name === "DOT HMO" ? dotHmoLogo : undefined,
 }));
 
 function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
@@ -156,6 +158,7 @@ interface ProviderDisplay {
   phone: string;
   isFromDb?: boolean;
   dbServices?: { service_name: string; price: number; currency: string; duration_minutes: number }[];
+  logoUrl?: string;
 }
 
 const Marketplace = () => {
@@ -577,9 +580,15 @@ const Marketplace = () => {
                     return (
                       <div key={provider.id} className="group bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-md transition-all p-4 flex flex-col sm:flex-row gap-4">
                         <div className="flex items-start gap-4 flex-1">
-                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${typeColors[provider.type]}`}>
-                            <Icon className="w-6 h-6" />
-                          </div>
+                          {provider.logoUrl ? (
+                            <div className="w-12 h-12 rounded-xl shrink-0 bg-white border border-border/50 flex items-center justify-center overflow-hidden">
+                              <img src={provider.logoUrl} alt={`${provider.name} logo`} className="w-full h-full object-contain p-1" />
+                            </div>
+                          ) : (
+                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${typeColors[provider.type]}`}>
+                              <Icon className="w-6 h-6" />
+                            </div>
+                          )}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
                               <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors cursor-pointer" onClick={() => navigate(`/marketplace/provider/${provider.id}`)}>{provider.name}</h3>
@@ -633,9 +642,15 @@ const Marketplace = () => {
                     <div key={provider.id} className="group bg-card rounded-2xl border border-border/50 hover:border-primary/30 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col">
                       <div className="p-4 pb-0">
                         <div className="flex items-start gap-3 mb-3">
-                          <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${typeColors[provider.type]}`}>
-                            <Icon className="w-5 h-5" />
-                          </div>
+                          {provider.logoUrl ? (
+                            <div className="w-11 h-11 rounded-xl shrink-0 bg-white border border-border/50 flex items-center justify-center overflow-hidden">
+                              <img src={provider.logoUrl} alt={`${provider.name} logo`} className="w-full h-full object-contain p-1" />
+                            </div>
+                          ) : (
+                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${typeColors[provider.type]}`}>
+                              <Icon className="w-5 h-5" />
+                            </div>
+                          )}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 mb-0.5">
                               <h3 className="font-semibold text-foreground text-sm truncate group-hover:text-primary transition-colors cursor-pointer" onClick={() => navigate(`/marketplace/provider/${provider.id}`)}>{provider.name}</h3>
