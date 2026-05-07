@@ -28,7 +28,7 @@ const HeroSection = () => {
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6 animate-slide-up">
               <span className="text-foreground">One </span>
               <span style={{ color: '#000ec3' }}>imisi</span>
-              <span className="text-foreground"> platform.</span>
+              <span className="text-foreground"> Health platform.</span>
               <br />
               <span className="text-foreground">Care in </span>
               <span style={{ color: '#000ec3' }}>under 10 minutes</span>
@@ -37,13 +37,13 @@ const HeroSection = () => {
 
             {/* Subheadline */}
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 mb-8 animate-slide-up" style={{ animationDelay: "0.1s" }}>
-              imisi is the digital infrastructure and operating system powering the entire healthcare ecosystem — connecting patients, doctors, hospitals, pharmacies, labs and HMOs through one intelligent layer for faster, personalized access to care.
+              <span style={{ color: '#000ec3' }} className="font-semibold">imisi</span> Health is the digital infrastructure and operating system powering the entire healthcare ecosystem — connecting patients, doctors, hospitals, pharmacies, labs and HMOs through one intelligent layer, with <strong className="text-foreground">Flora</strong>, your personal health assistant, guiding you to faster, personalized care.
             </p>
 
             {/* CTAs */}
             <div className="animate-slide-up flex flex-col sm:flex-row gap-3 justify-center lg:justify-start" style={{ animationDelay: "0.2s" }}>
               <Button size="lg" onClick={() => navigate("/patient-auth")} className="bg-primary hover:bg-primary/90">
-                Chat with imisi
+                Chat with Flora
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
               <Button size="lg" variant="outline" onClick={() => navigate("/marketplace")}>
