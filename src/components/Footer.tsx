@@ -36,8 +36,8 @@ const Footer = () => {
     Support: [
       { label: "Contact Us", href: "mailto:contact@imisihealth.com" },
       { label: "FAQs", href: "/about#faq" },
-      { label: "Terms of Service", href: "/about" },
-      { label: "Privacy Policy", href: "/about" },
+      { label: "Terms of Service", href: "#", disabled: true },
+      { label: "Privacy Policy", href: "#", disabled: true },
     ],
   };
 
