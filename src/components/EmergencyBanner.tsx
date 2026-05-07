@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, ArrowRight, Zap } from "lucide-react";
+import { AlertCircle, Zap } from "lucide-react";
 import EmergencyIntakeWizard from "@/components/EmergencyIntakeWizard";
 
 const EmergencyBanner = () => {
@@ -29,14 +29,14 @@ const EmergencyBanner = () => {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <Button variant="destructive" size="lg" onClick={() => setOpen(true)}>
+          <div className="flex shrink-0">
+            <Button
+              size="lg"
+              onClick={() => setOpen(true)}
+              className="bg-red-600 hover:bg-red-700 text-white shadow-md"
+            >
               <Zap className="w-5 h-5 mr-2" />
               Get Care Now
-            </Button>
-            <Button variant="outline" size="lg" onClick={() => setOpen(true)}>
-              Start Intake
-              <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </div>
         </div>
