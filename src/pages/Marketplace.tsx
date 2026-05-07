@@ -156,6 +156,7 @@ interface ProviderDisplay {
   phone: string;
   isFromDb?: boolean;
   dbServices?: { service_name: string; price: number; currency: string; duration_minutes: number }[];
+  logoUrl?: string;
 }
 
 const Marketplace = () => {
