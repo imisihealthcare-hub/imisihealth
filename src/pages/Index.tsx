@@ -24,7 +24,7 @@ const Index = () => {
         <CTASection />
       </main>
       <Footer />
-      <ConfamHealthBanner />
+      <AssistantBanner />
       <DashboardFAB />
     </div>
   );
