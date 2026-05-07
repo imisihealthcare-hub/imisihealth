@@ -344,44 +344,6 @@ const About = () => {
           </div>
         </section>
 
-        {/* Product Ecosystem Section */}
-        <section className="py-20 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                Product Ecosystem
-              </h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                A comprehensive suite of interconnected digital healthcare products
-              </p>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
-              {products.map((product, index) => (
-                <div 
-                  key={index}
-                  className={`bg-card rounded-2xl p-6 shadow-soft hover:shadow-card transition-all duration-300 border border-border hover:border-primary/30 group relative ${product.comingSoon ? 'opacity-80' : ''}`}
-                >
-                  {product.comingSoon && (
-                    <span className="absolute top-3 right-3 bg-secondary/20 text-secondary dark:bg-white dark:text-[#000ec3] text-xs font-medium px-2 py-1 rounded-full">
-                      Coming Soon
-                    </span>
-                  )}
-                  {!product.comingSoon && (
-                    <span className="absolute top-3 right-3 bg-primary/20 text-primary dark:bg-white dark:text-[#000ec3] text-xs font-medium px-2 py-1 rounded-full">
-                      Live
-                    </span>
-                  )}
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:from-primary/30 group-hover:to-accent/30 transition-all">
-                    <product.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">{product.name}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{product.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* Traction Stats Section */}
         <section className="py-20 md:py-28">
           <div className="container mx-auto px-4">
