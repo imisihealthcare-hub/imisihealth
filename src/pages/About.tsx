@@ -12,33 +12,33 @@ const About = () => {
   const values = [
     {
       icon: Heart,
-      title: "Compassionate",
-      description: "We put patients first, ensuring every solution is designed with empathy and care."
-    },
-    {
-      icon: Shield,
-      title: "Trustworthy",
-      description: "Blockchain-secured data ensures integrity and transparency in all transactions."
+      title: "Patient-First",
+      description: "Every product decision starts with the patient. We design for empathy, dignity, and real-world health outcomes."
     },
     {
       icon: Zap,
-      title: "Innovative",
-      description: "AI-powered solutions tailored to Africa's unique healthcare landscape."
+      title: "Speed of Care",
+      description: "We obsess over time-to-care — connecting patients to the right provider in under 10 minutes, every time."
     },
     {
-      icon: Clock,
-      title: "Accessible",
-      description: "24/7 availability ensuring healthcare is just a tap away, anytime, anywhere."
+      icon: Shield,
+      title: "Trust & Security",
+      description: "Verified providers, encrypted health records, and strict access controls protect every interaction on our platform."
+    },
+    {
+      icon: Database,
+      title: "Interoperability",
+      description: "We build open, standards-based infrastructure so patients, providers, payers, and regulators can work as one system."
     },
     {
       icon: Target,
-      title: "Localized",
-      description: "Custom AI models built with community-specific data for culturally relevant care."
+      title: "Evidence-Driven",
+      description: "Clinical guidelines, real data, and measurable outcomes guide our AI, our workflows, and our partnerships."
     },
     {
       icon: Globe,
-      title: "Pan-African",
-      description: "Building healthcare infrastructure that scales across the African continent."
+      title: "Built for Africa",
+      description: "Localized models, local languages, and local payment rails — designed for the realities of African healthcare at scale."
     }
   ];
 
