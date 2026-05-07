@@ -58,7 +58,8 @@ const urgencies: { key: Urgency; label: string; desc: string }[] = [
   { key: "routine", label: "Routine", desc: "This week" },
 ];
 
-const STEP_COUNT = 5;
+const STEP_COUNT = 6;
+const REVIEW_STEP = 5;
 
 export default function EmergencyIntakeWizard({ open, onOpenChange, initialCategory }: Props) {
   const { user } = useAuth();
@@ -122,6 +123,7 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
     if (step === 2) return chiefComplaint.trim().length >= 3;
     if (step === 3) return locationText.trim().length > 0 || !!coords;
     if (step === 4) return phone.trim().length >= 7;
+    if (step === REVIEW_STEP) return !!category && !!urgency && chiefComplaint.trim().length >= 3 && (locationText.trim().length > 0 || !!coords) && phone.trim().length >= 7;
     return false;
   };
 
