@@ -330,6 +330,9 @@ const About = () => {
         <section className="py-20 bg-gradient-to-br from-primary to-secondary">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
+              <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-6">
+                Join us in building Africa's first Interoperable AI-native healthcare operating system
+              </h2>
               <p className="text-primary-foreground/80 text-sm mb-6">
                 Incubated and mentored by:
               </p>
