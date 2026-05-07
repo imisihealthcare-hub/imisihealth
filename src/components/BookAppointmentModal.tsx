@@ -97,21 +97,6 @@ const BookAppointmentModal = ({
   const DEFAULT_FEE = 5000;
   const consultationFee = selectedProviderService?.price ?? DEFAULT_FEE;
 
-  const invokeWallet = async (action: string, body?: any) => {
-    const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-    const url = `https://${projectId}.supabase.co/functions/v1/dot-wallet?action=${action}`;
-    const session = (await supabase.auth.getSession()).data.session;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${session?.access_token}`,
-        "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    return res.json();
-  };
 
   useEffect(() => {
     const fetchData = async () => {
