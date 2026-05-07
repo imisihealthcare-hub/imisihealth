@@ -618,7 +618,7 @@ const HealthAssistantChat = () => {
               <Bot className="w-5 h-5 text-primary dark:text-[#000ec3]" />
             </div>
             <div>
-              <h3 className="font-semibold text-secondary dark:text-white text-sm">imisi Health Assistant</h3>
+              <h3 className="font-semibold text-secondary dark:text-white text-sm">Flora · imisi Health Assistant</h3>
               <p className="text-xs text-muted-foreground dark:text-white/80 flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 Online • Agentic AI
