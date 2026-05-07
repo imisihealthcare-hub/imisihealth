@@ -290,8 +290,8 @@ const About = () => {
                   </div>
                 </div>
                 <p className="text-muted-foreground text-lg leading-relaxed">
-                  To provide prompt and personalized healthcare by leveraging technology 
-                  and digital infrastructure, ensuring every African has access to quality 
+                  To provide faster and personalized healthcare by leveraging technology 
+                  and digital infrastructure, helping 1B+ Africans have access to quality 
                   medical care when they need it most.
                 </p>
               </div>
