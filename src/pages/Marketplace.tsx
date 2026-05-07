@@ -92,6 +92,7 @@ const hmoDisplayProviders: ProviderDisplay[] = hmoProviders.map((h, i) => ({
   lng: 7.4914,
   phone: h.phone || "",
   isFromDb: !!h.isIntegrated,
+  logoUrl: h.name === "DOT HMO" ? dotHmoLogo : undefined,
 }));
 
 function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
