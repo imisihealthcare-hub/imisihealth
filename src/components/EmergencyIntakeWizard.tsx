@@ -25,6 +25,7 @@ import {
   Loader2,
   ArrowRight,
   ArrowLeft,
+  Pencil,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -395,5 +396,35 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ReviewRow({
+  label,
+  value,
+  onEdit,
+  capitalize,
+}: {
+  label: string;
+  value: string;
+  onEdit: () => void;
+  capitalize?: boolean;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
+      <div className="min-w-0 flex-1">
+        <div className="text-xs text-muted-foreground">{label}</div>
+        <div className={`text-sm font-medium text-foreground break-words ${capitalize ? "capitalize" : ""}`}>
+          {value}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="text-xs text-primary hover:underline flex items-center gap-1 shrink-0"
+      >
+        <Pencil className="w-3 h-3" /> Edit
+      </button>
+    </div>
   );
 }
