@@ -187,9 +187,7 @@ const GoalCompletedModal = ({
           <ConfettiCelebration onComplete={() => setShowConfetti(false)} />
         )}
         <div className="relative z-20 py-4">
-          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4 animate-scale-in">
-            <Trophy className="w-10 h-10 text-primary" />
-          </div>
+          <IconBadge icon={Trophy} variant="primary" size="xl" className="mx-auto mb-4 rounded-full animate-scale-in" />
           <DialogHeader>
             <DialogTitle className="text-center text-xl">
               🎉 Goal Completed!
