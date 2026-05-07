@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
@@ -65,6 +65,7 @@ const ProviderAuth = () => {
   const [isLoading, setIsLoading] = useState(true);
   
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -83,9 +84,13 @@ const ProviderAuth = () => {
 
   useEffect(() => {
     if (!isLoading && user) {
-      navigate("/", { replace: true });
+      const redirectTarget = searchParams.get("redirect");
+      const safeRedirect = redirectTarget && redirectTarget.startsWith("/") && !redirectTarget.startsWith("//")
+        ? redirectTarget
+        : "/provider-dashboard";
+      navigate(safeRedirect, { replace: true });
     }
-  }, [user, isLoading, navigate]);
+  }, [user, isLoading, navigate, searchParams]);
 
   const validateStep1 = () => {
     if (!isSignUp) {
