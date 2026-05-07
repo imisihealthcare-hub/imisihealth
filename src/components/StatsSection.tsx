@@ -1,5 +1,5 @@
 import AnimatedStat from './AnimatedStat';
-import dotHmoLogo from '@/assets/dot-hmo-logo.jpg';
+import dotHmoLogo from '@/assets/dot-hmo-logo.webp';
 
 const stats = [
   { value: 100, suffix: "+", label: "Patients Served" },
