@@ -1,41 +1,47 @@
 import { Store, TestTube, Pill, Heart, Shield, Video } from "lucide-react";
+import IconBadge, { IconBadgeVariant } from "@/components/ui/IconBadge";
 
-const services = [
+const services: Array<{
+  icon: typeof Video;
+  title: string;
+  description: string;
+  variant: IconBadgeVariant;
+}> = [
   {
     icon: Video,
     title: "Telemedicine",
     description: "Connect with specialist doctors for virtual consultations within minutes from anywhere.",
-    color: "bg-primary/10 text-primary",
+    variant: "primary",
   },
   {
     icon: TestTube,
     title: "Diagnostics",
     description: "Book lab tests and diagnostic services with home sample collection available.",
-    color: "bg-accent/10 text-accent",
+    variant: "secondary",
   },
   {
     icon: Heart,
     title: "Treatment",
     description: "Access treatment facilities and hospitals for all your healthcare needs.",
-    color: "bg-pink-500/10 text-pink-500",
+    variant: "primary",
   },
   {
     icon: Pill,
     title: "Pharmaceuticals",
     description: "Order medications online with verified pharmacies and fast delivery.",
-    color: "bg-emerald-500/10 text-emerald-500",
+    variant: "secondary",
   },
   {
     icon: Shield,
     title: "Health Insurance",
     description: "Compare and purchase health insurance plans that fit your needs and budget.",
-    color: "bg-blue-500/10 text-blue-500",
+    variant: "primary",
   },
   {
     icon: Store,
     title: "Marketplace",
     description: "Find all healthcare products and services — ambulances, oxygen, blood, caregivers, and more.",
-    color: "bg-purple-500/10 text-purple-500",
+    variant: "secondary",
   },
 ];
 
@@ -64,9 +70,12 @@ const ServicesSection = () => {
               className="group p-6 bg-card rounded-2xl border border-border/50 shadow-soft hover:shadow-card transition-all duration-300 hover:-translate-y-1 cursor-pointer"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
-              <div className={`w-14 h-14 rounded-xl ${service.color} flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}>
-                <service.icon className="w-7 h-7" />
-              </div>
+              <IconBadge
+                icon={service.icon}
+                variant={service.variant}
+                size="lg"
+                className="mb-5 group-hover:scale-110 transition-transform"
+              />
               <h3 className="text-xl font-semibold text-foreground mb-2">
                 {service.title}
               </h3>
