@@ -140,7 +140,7 @@ const ReferralLeaderboard = () => {
         <div className="relative max-w-4xl mx-auto px-4 text-center space-y-4">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-semibold">
             <Flame className="h-4 w-4" />
-            imisi Health Referral Program
+            DOT HMO Referral Program
           </div>
 
           <h1 className="text-3xl md:text-5xl font-bold text-foreground">
@@ -148,7 +148,7 @@ const ReferralLeaderboard = () => {
           </h1>
 
           <p className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base">
-            Earn <span className="font-semibold text-primary">5% commission</span> for every user who subscribes to a full annual plan using your code
+            Earn <span className="font-semibold text-primary">5% commission</span> on every DOT HMO plan (Coral, Emerald, Beryl, Diamond) subscribed to with your code
           </p>
 
           <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -342,7 +342,7 @@ const ReferralLeaderboard = () => {
             {[
               { step: "1", icon: Gift, text: "Sign up and join the referral program from your dashboard" },
               { step: "2", icon: Zap, text: "Share your unique referral code via WhatsApp or social media" },
-              { step: "3", icon: Banknote, text: "When someone subscribes to an annual plan using your code and pays in full, you earn 5% commission" },
+              { step: "3", icon: Banknote, text: "When someone subscribes to a DOT HMO plan (Coral, Emerald, Beryl, or Diamond) with your code and pays in full, you earn 5% commission" },
               { step: "4", icon: TrendingUp, text: "Track your referrals, earnings, and leaderboard rank in real-time" },
             ].map((item) => (
               <div key={item.step} className="flex gap-4 items-start">

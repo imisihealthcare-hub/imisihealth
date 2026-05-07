@@ -11,9 +11,9 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const ANNUAL_FEE = 26400;
 const COMMISSION_RATE = 0.05;
-const COMMISSION_AMOUNT = ANNUAL_FEE * COMMISSION_RATE;
+const MIN_PLAN_PRICE = 80640; // DOT Coral individual
+const MIN_COMMISSION = MIN_PLAN_PRICE * COMMISSION_RATE;
 
 const DashboardReferrals = () => {
   const { user } = useAuth();
@@ -124,8 +124,8 @@ const DashboardReferrals = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Referral Program</h1>
-          <p className="text-muted-foreground mt-1">Earn 5% on annual subscriptions</p>
+          <h1 className="text-2xl font-bold text-foreground">DOT HMO Referral Program</h1>
+          <p className="text-muted-foreground mt-1">Earn 5% on every DOT HMO plan subscription</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => navigate("/referral-leaderboard")}>
           <Trophy className="h-4 w-4 mr-1" /> Leaderboard <ExternalLink className="h-3 w-3 ml-1" />
@@ -139,10 +139,11 @@ const DashboardReferrals = () => {
               <Share2 className="h-8 w-8 text-primary" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground text-lg">Join the Referral Program</h3>
+              <h3 className="font-semibold text-foreground text-lg">Refer DOT HMO Plans</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Earn ₦{COMMISSION_AMOUNT.toLocaleString()} for every person who subscribes to an
-                annual plan using your referral code.
+                Earn <span className="font-semibold text-foreground">5% commission</span> on every DOT HMO plan
+                (Coral, Emerald, Beryl, Diamond) someone subscribes to with your code — from
+                ₦{MIN_COMMISSION.toLocaleString()} per Coral signup up to ₦84,000+ on Diamond family plans.
               </p>
             </div>
             <Button onClick={generateCode} disabled={joining} className="bg-primary">
@@ -216,7 +217,7 @@ const DashboardReferrals = () => {
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                Fully Paid (Annual Plan)
+                Paid DOT HMO Subscriptions
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -282,7 +283,7 @@ const DashboardReferrals = () => {
               )}
               {partiallyPaid.length > 0 && (
                 <p className="text-xs text-muted-foreground mt-3 text-center">
-                  Commission is only earned when the annual plan (₦26,400) is paid in full.
+                  Commission is only earned when a DOT HMO plan is paid in full.
                 </p>
               )}
             </CardContent>
