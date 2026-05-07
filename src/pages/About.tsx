@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import AnimatedStat from "@/components/AnimatedStat";
 import DashboardFAB from "@/components/DashboardFAB";
 import { Button } from "@/components/ui/button";
-import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Building, Pill, FileCheck, Plane, BarChart3, Linkedin } from "lucide-react";
+import { Download, Heart, Users, Shield, Clock, Target, Zap, Globe, Database, Building, Pill, FileCheck, Plane, BarChart3, Linkedin, CheckCircle2, Circle, Rocket } from "lucide-react";
 import aboutHero from "@/assets/about-hero.jpg";
 import founderImage from "@/assets/founder-sampson.jpg";
 import msChiomaImage from "@/assets/ms-chioma.jpg";
