@@ -73,6 +73,26 @@ const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
   tier: p.tier,
 }));
 
+// HMO providers (Health Maintenance Organizations)
+const hmoDisplayProviders: ProviderDisplay[] = hmoProviders.map((h, i) => ({
+  id: `hmo-${i}-${h.name.replace(/\s+/g, "-").toLowerCase()}`,
+  name: h.name,
+  type: "hmo",
+  specialty: h.isIntegrated ? "Integrated Health Insurance (HMO)" : "Health Insurance (HMO)",
+  location: h.address,
+  state: h.state,
+  rating: 0,
+  reviews: 0,
+  availability: h.isIntegrated ? "Enroll Now" : "Contact for plans",
+  isAvailableNow: true,
+  services: h.services,
+  verified: true,
+  lat: 9.0820,
+  lng: 7.4914,
+  phone: h.phone || "",
+  isFromDb: !!h.isIntegrated,
+}));
+
 function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
