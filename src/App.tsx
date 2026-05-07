@@ -24,6 +24,7 @@ import ProviderDetail from "./pages/ProviderDetail";
 import TrackReferral from "./pages/TrackReferral";
 import NotFound from "./pages/NotFound";
 import ApiDocs from "./pages/ApiDocs";
+import Press from "./pages/Press";
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ const App = () => (
               <Route path="/marketplace/provider/:providerId" element={<ProviderDetail />} />
               <Route path="/track-referral/:token" element={<TrackReferral />} />
               <Route path="/api-docs" element={<ApiDocs />} />
+              <Route path="/press" element={<Press />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
