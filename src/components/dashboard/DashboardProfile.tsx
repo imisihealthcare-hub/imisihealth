@@ -1,3 +1,4 @@
+import IconBadge from "@/components/ui/IconBadge";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,9 +47,7 @@ const GENDERS = ["Male", "Female", "Other"];
 const InfoRow = ({ label, value, icon: Icon }: { label: string; value: string; icon?: React.ElementType }) => (
   <div className="flex items-start gap-3 py-3 border-b border-border/50 last:border-0">
     {Icon && (
-      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-        <Icon className="w-4 h-4 text-primary" />
-      </div>
+      <IconBadge icon={Icon as any} variant="primary" size="xs" className="mt-0.5" />
     )}
     <div className="min-w-0">
       <p className="text-xs text-muted-foreground">{label}</p>
@@ -375,9 +374,7 @@ const DashboardProfile = () => {
 
             {/* Health data notice */}
             <div className="flex items-start gap-3 p-4 rounded-lg border border-border bg-muted/30">
-              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                <Shield className="w-4 h-4 text-primary" />
-              </div>
+              <IconBadge icon={Shield} variant="primary" size="sm" className="rounded-full" />
               <div>
                 <p className="text-sm font-medium text-foreground">Health data is managed by verified providers</p>
                 <p className="text-xs text-muted-foreground mt-0.5">

@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
+import IconBadge from "@/components/ui/IconBadge";
 import confetti from "canvas-confetti";
 import { toast } from "@/hooks/use-toast";
 
@@ -346,9 +347,7 @@ const ReferralLeaderboard = () => {
               { step: "4", icon: TrendingUp, text: "Track your referrals, earnings, and leaderboard rank in real-time" },
             ].map((item) => (
               <div key={item.step} className="flex gap-4 items-start">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <item.icon className="h-5 w-5 text-primary" />
-                </div>
+                <IconBadge icon={item.icon} variant="primary" size="sm" />
                 <div>
                   <p className="text-xs font-bold text-primary mb-0.5">Step {item.step}</p>
                   <p className="text-sm text-muted-foreground">{item.text}</p>

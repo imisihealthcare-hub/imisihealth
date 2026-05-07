@@ -1,3 +1,4 @@
+import IconBadge from "@/components/ui/IconBadge";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -245,9 +246,7 @@ const Wallet = () => {
         {!wallet ? (
           <Card className="border-dashed border-2 border-primary/30">
             <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                <WalletIcon className="w-8 h-8 text-primary" />
-              </div>
+              <IconBadge icon={WalletIcon} variant="primary" size="xl" className="mb-4 rounded-full" />
               <h2 className="text-xl font-semibold mb-2 text-foreground">Create Your Wallet</h2>
               <p className="text-muted-foreground mb-6 max-w-md">
                 Get a virtual bank account to receive and make payments across the imisi Health platform.

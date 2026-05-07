@@ -1,3 +1,4 @@
+import IconBadge from "@/components/ui/IconBadge";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -328,9 +329,7 @@ const DashboardRecords = () => {
                 key={cat.label}
                 className="flex items-start gap-3 p-4 rounded-lg border border-border hover:bg-muted/30 transition-colors"
               >
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                  <cat.icon className="w-5 h-5 text-primary" />
-                </div>
+                <IconBadge icon={cat.icon} variant="primary" size="sm" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h4 className="font-medium text-sm">{cat.label}</h4>

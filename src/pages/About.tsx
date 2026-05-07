@@ -5,6 +5,7 @@ import DashboardFAB from "@/components/DashboardFAB";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 import { Heart, Shield, Target, Zap, Globe, Database, Linkedin } from "lucide-react";
+import IconBadge from "@/components/ui/IconBadge";
 import aboutHero from "@/assets/about-hero.jpg";
 import founderImage from "@/assets/founder-sampson.jpg";
 import msChiomaImage from "@/assets/ms-chioma.jpg";
@@ -283,9 +284,12 @@ const About = () => {
                   key={index}
                   className="group bg-card rounded-2xl p-8 shadow-soft hover:shadow-card transition-all duration-300 border border-border hover:border-primary/30"
                 >
-                  <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-colors">
-                    <value.icon className="w-7 h-7 text-primary" />
-                  </div>
+                  <IconBadge
+                    icon={value.icon}
+                    variant={index % 2 === 0 ? "primary" : "secondary"}
+                    size="lg"
+                    className="mb-5 group-hover:scale-110 transition-transform"
+                  />
                   <h3 className="text-xl font-semibold text-foreground mb-3">{value.title}</h3>
                   <p className="text-muted-foreground leading-relaxed">{value.description}</p>
                 </div>

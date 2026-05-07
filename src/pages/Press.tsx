@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
 import { ExternalLink, Newspaper } from "lucide-react";
+import IconBadge from "@/components/ui/IconBadge";
 
 const pressItems = [
   {
@@ -25,9 +26,7 @@ const Press = () => {
       <main className="container mx-auto px-4 py-20 md:py-28">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-12">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-5">
-              <Newspaper className="w-7 h-7 text-primary" />
-            </div>
+            <IconBadge icon={Newspaper} variant="primary" size="xl" className="mx-auto mb-5" />
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
               Press & Media
             </h1>

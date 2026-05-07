@@ -1,3 +1,4 @@
+import IconBadge from "@/components/ui/IconBadge";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -194,9 +195,7 @@ function RequestCard({
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <Icon className="w-5 h-5 text-primary" />
-            </div>
+            <IconBadge icon={Icon} variant="primary" size="sm" />
             <div>
               <CardTitle className="text-base capitalize">{request.category}</CardTitle>
               <p className="text-sm text-muted-foreground line-clamp-1">{request.chief_complaint}</p>

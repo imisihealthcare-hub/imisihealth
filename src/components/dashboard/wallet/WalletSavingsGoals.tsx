@@ -1,3 +1,4 @@
+import IconBadge from "@/components/ui/IconBadge";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -186,9 +187,7 @@ const GoalCompletedModal = ({
           <ConfettiCelebration onComplete={() => setShowConfetti(false)} />
         )}
         <div className="relative z-20 py-4">
-          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4 animate-scale-in">
-            <Trophy className="w-10 h-10 text-primary" />
-          </div>
+          <IconBadge icon={Trophy} variant="primary" size="xl" className="mx-auto mb-4 rounded-full animate-scale-in" />
           <DialogHeader>
             <DialogTitle className="text-center text-xl">
               🎉 Goal Completed!
@@ -521,9 +520,7 @@ const WalletSavingsGoals = () => {
       {goals.length === 0 ? (
         <Card className="border-dashed border-2 border-border/50">
           <CardContent className="p-8 text-center">
-            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
-              <Target className="w-7 h-7 text-primary" />
-            </div>
+            <IconBadge icon={Target} variant="primary" size="lg" className="mx-auto mb-3 rounded-full" />
             <h3 className="font-semibold text-foreground mb-1">No savings goals yet</h3>
             <p className="text-sm text-muted-foreground mb-4">
               Start saving towards your healthcare needs

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { providerDirectory, mapServiceType, mapServiceLabel } from "@/data/providerDirectory";
 import StarRating from "@/components/marketplace/StarRating";
+import IconBadge from "@/components/ui/IconBadge";
 import doctorFemale1 from "@/assets/providers/doctor-female-1.png";
 import doctorMale1 from "@/assets/providers/doctor-male-1.png";
 import doctorFemale2 from "@/assets/providers/doctor-female-2.png";
@@ -248,9 +249,12 @@ const ProvidersSection = () => {
                 key={facility.name}
                 className="flex items-center gap-4 p-5 bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer group"
               >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 dark:bg-[#000ec3] flex items-center justify-center group-hover:bg-primary/20 dark:group-hover:bg-[#000ec3]/90 transition-colors">
-                  <facility.icon className="w-6 h-6 text-primary dark:text-white" />
-                </div>
+                <IconBadge
+                  icon={facility.icon}
+                  variant="primary"
+                  size="md"
+                  className="group-hover:scale-110 transition-transform"
+                />
                 <div>
                   <h4 className="font-medium text-foreground">{facility.name}</h4>
                   <p className="text-sm text-muted-foreground">{facility.count} verified</p>
@@ -275,9 +279,12 @@ const ProvidersSection = () => {
                 key={item.name}
                 className="flex flex-col items-center gap-3 p-5 bg-card rounded-xl border border-border/50 hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer group text-center"
               >
-                <div className="w-12 h-12 rounded-xl bg-secondary/10 dark:bg-[#000ec3] flex items-center justify-center group-hover:bg-secondary/20 dark:group-hover:bg-[#000ec3]/90 transition-colors">
-                  <item.icon className="w-6 h-6 text-secondary dark:text-white" />
-                </div>
+                <IconBadge
+                  icon={item.icon}
+                  variant="secondary"
+                  size="md"
+                  className="group-hover:scale-110 transition-transform"
+                />
                 <div>
                   <h4 className="font-medium text-foreground text-sm">{item.name}</h4>
                   <p className="text-xs text-muted-foreground">{item.count}</p>

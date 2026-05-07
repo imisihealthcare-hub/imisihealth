@@ -1,6 +1,7 @@
 import { Sparkles, Clock, Shield, MapPin, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import IconBadge from "@/components/ui/IconBadge";
 import healthcareIllustration from "@/assets/healthcare-illustration.svg";
 
 const HeroSection = () => {
@@ -55,9 +56,7 @@ const HeroSection = () => {
           {/* Trust Indicators */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto mt-12 animate-slide-up" style={{ animationDelay: "0.4s" }}>
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Clock className="w-5 h-5 text-primary" />
-              </div>
+              <IconBadge icon={Clock} variant="primary" size="md" />
               <div className="text-left">
                 <p className="font-semibold text-foreground">Under 10 mins</p>
                 <p className="text-sm text-muted-foreground">Average access time</p>
@@ -65,9 +64,7 @@ const HeroSection = () => {
             </div>
 
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-primary" />
-              </div>
+              <IconBadge icon={Shield} variant="primary" size="md" />
               <div className="text-left">
                 <p className="font-semibold text-foreground">100% Verified</p>
                 <p className="text-sm text-muted-foreground">Licensed providers</p>
@@ -75,9 +72,7 @@ const HeroSection = () => {
             </div>
 
             <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-primary" />
-              </div>
+              <IconBadge icon={MapPin} variant="primary" size="md" />
               <div className="text-left">
                 <p className="font-semibold text-foreground">Nationwide</p>
                 <p className="text-sm text-muted-foreground">Coverage across Nigeria</p>
