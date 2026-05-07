@@ -17,6 +17,7 @@ import {
   FlaskConical,
   Pill,
   HeartHandshake,
+  ShieldCheck,
   Stethoscope,
   Phone,
   ArrowRight,
