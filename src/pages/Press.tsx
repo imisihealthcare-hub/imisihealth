@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
-import { ExternalLink, Newspaper } from "lucide-react";
+import { ExternalLink, Megaphone } from "lucide-react";
 import IconBadge from "@/components/ui/IconBadge";
 
 const pressItems = [
