@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, BanknoteArrowUp, RefreshCw } from "lucide-react";
+import { Loader2, Banknote, RefreshCw } from "lucide-react";
 
 interface PayoutRow {
   id: string;
@@ -328,7 +328,7 @@ export const AdminPayouts = () => {
                           }}
                           disabled={acting === r.id}
                         >
-                          <BanknoteArrowUp className="w-4 h-4 mr-1" />
+                          <Banknote className="w-4 h-4 mr-1" />
                           Mark settled
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => recalcFee(r)} disabled={acting === r.id}>
@@ -390,7 +390,7 @@ export const AdminPayouts = () => {
           <DialogFooter>
             <Button variant="outline" onClick={() => setSettleRow(null)}>Cancel</Button>
             <Button onClick={settle} disabled={acting === settleRow?.id}>
-              {acting === settleRow?.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <BanknoteArrowUp className="w-4 h-4 mr-1" />}
+              {acting === settleRow?.id ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Banknote className="w-4 h-4 mr-1" />}
               Confirm settlement
             </Button>
           </DialogFooter>
