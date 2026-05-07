@@ -23,12 +23,14 @@ import {
   Home,
   Share2,
   Sparkles,
+  Siren,
 } from "lucide-react";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
 
 const menuItems = [
   { title: "Profile", path: "/dashboard", icon: User },
   { title: "imisi Assistant", path: "/dashboard/assistant", icon: Sparkles },
+  { title: "Care Requests", path: "/dashboard/care-requests", icon: Siren },
   { title: "Appointments", path: "/dashboard/appointments", icon: Calendar },
   
   { title: "imisiPay", path: "/dashboard/wallet", icon: Wallet },
