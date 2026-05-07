@@ -51,6 +51,7 @@ import StarRating from "@/components/marketplace/StarRating";
 import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
 import DotHmoPlans from "@/components/marketplace/DotHmoPlans";
 import { hmoProviders } from "@/data/hmoProviders";
+import dotHmoLogo from "@/assets/dot-hmo-logo.jpg";
 
 // Convert PDF directory providers to display format
 const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
