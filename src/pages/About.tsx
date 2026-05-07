@@ -350,6 +350,7 @@ const About = () => {
                       <img src="/incubators/cv-labs.png" alt="CV Labs" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                       <img src="/incubators/lisk.jpeg" alt="Lisk" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                       <img src="/incubators/abc-health.png" alt="ABC Health" className="h-10 md:h-12 w-auto object-contain shrink-0" />
+                      <img src="/incubators/african-impact-initiative.jpeg" alt="African Impact Initiative" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                     </div>
                   ))}
                 </div>
