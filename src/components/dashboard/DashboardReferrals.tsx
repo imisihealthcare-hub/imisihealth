@@ -125,7 +125,7 @@ const DashboardReferrals = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Referral Program</h1>
-          <p className="text-muted-foreground mt-1">Earn 5% on annual Confam Health subscriptions</p>
+          <p className="text-muted-foreground mt-1">Earn 5% on annual subscriptions</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => navigate("/referral-leaderboard")}>
           <Trophy className="h-4 w-4 mr-1" /> Leaderboard <ExternalLink className="h-3 w-3 ml-1" />
