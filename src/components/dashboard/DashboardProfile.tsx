@@ -46,9 +46,7 @@ const GENDERS = ["Male", "Female", "Other"];
 const InfoRow = ({ label, value, icon: Icon }: { label: string; value: string; icon?: React.ElementType }) => (
   <div className="flex items-start gap-3 py-3 border-b border-border/50 last:border-0">
     {Icon && (
-      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-        <Icon className="w-4 h-4 text-primary" />
-      </div>
+      <IconBadge icon={Icon} variant="primary" size="xs" className="mt-0.5" />
     )}
     <div className="min-w-0">
       <p className="text-xs text-muted-foreground">{label}</p>

@@ -65,9 +65,7 @@ const WalletOnboarding = ({ onCreateWallet }: Props) => {
         {features.map((f) => (
           <Card key={f.title} className="border border-border">
             <CardContent className="flex items-center gap-4 py-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                <f.icon className="w-5 h-5 text-primary" />
-              </div>
+              <IconBadge icon={f.icon} variant="primary" size="sm" />
               <div>
                 <p className="font-medium text-sm text-foreground">{f.title}</p>
                 <p className="text-xs text-muted-foreground">{f.desc}</p>
