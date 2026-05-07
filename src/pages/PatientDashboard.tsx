@@ -43,6 +43,7 @@ const PatientDashboard = () => {
             <div className="max-w-4xl mx-auto">
               <Routes>
                 <Route index element={<DashboardProfile />} />
+                <Route path="assistant" element={<DashboardAssistant />} />
                 <Route path="appointments" element={<DashboardAppointments />} />
                 <Route path="confam-health" element={<DashboardConfamHealth />} />
                 <Route path="wallet" element={<DashboardWallet />} />
