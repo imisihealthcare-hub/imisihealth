@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
+import IconBadge from "@/components/ui/IconBadge";
 import confetti from "canvas-confetti";
 import { toast } from "@/hooks/use-toast";
 
