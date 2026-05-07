@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { useNavigate, Routes, Route } from "react-router-dom";
+import { useNavigate, Routes, Route, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { withRedirect } from "@/lib/authRedirect";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { PatientSidebar } from "@/components/dashboard/PatientSidebar";
 import DashboardProfile from "@/components/dashboard/DashboardProfile";
@@ -15,13 +16,14 @@ import { Loader2 } from "lucide-react";
 
 const PatientDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, isLoading } = useAuth();
 
   useEffect(() => {
     if (!isLoading && !user) {
-      navigate("/patient-auth");
+      navigate(withRedirect("/patient-auth", location.pathname + location.search), { replace: true });
     }
-  }, [user, isLoading, navigate]);
+  }, [user, isLoading, navigate, location]);
 
   if (isLoading) {
     return (

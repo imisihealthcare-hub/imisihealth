@@ -87,7 +87,7 @@ const Appointments = () => {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate("/patient-auth");
+      navigate(`/patient-auth?redirect=${encodeURIComponent("/appointments")}`, { replace: true });
     }
   }, [user, authLoading, navigate]);
 

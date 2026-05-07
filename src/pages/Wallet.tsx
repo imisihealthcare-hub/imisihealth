@@ -97,7 +97,7 @@ const Wallet = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate("/patient-auth");
+      navigate(`/patient-auth?redirect=${encodeURIComponent("/imisipay")}`, { replace: true });
       return;
     }
     fetchWallet();
