@@ -25,9 +25,9 @@ const Footer = () => {
     ],
     Company: [
       { label: "About Us", href: "/about" },
-      { label: "Careers", href: "mailto:contact@imisihealth.com?subject=Careers" },
+      { label: "Careers", href: "#", disabled: true },
       { label: "Press", href: "/press" },
-      { label: "Partners", href: "/api-docs" },
+      { label: "Partners", href: "#", disabled: true },
     ],
     Developers: [
       { label: "API Documentation", href: "/api-docs" },
