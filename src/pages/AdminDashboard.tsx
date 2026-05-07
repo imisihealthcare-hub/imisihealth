@@ -453,6 +453,10 @@ const AdminDashboard = () => {
               </div>
             )}
           </TabsContent>
+          {/* Payouts Tab */}
+          <TabsContent value="payouts">
+            <AdminPayouts />
+          </TabsContent>
           {/* API Partners Tab */}
           <TabsContent value="api">
             <AdminApiPartners />
