@@ -1,5 +1,6 @@
-import { Sparkles, Clock, Shield, MapPin } from "lucide-react";
-import HealthAssistantChat from "./HealthAssistantChat";
+import { Sparkles, Clock, Shield, MapPin, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 import healthcareIllustration from "@/assets/healthcare-illustration.svg";
 
 const HeroSection = () => {
