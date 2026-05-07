@@ -1,3 +1,4 @@
+import IconBadge from "@/components/ui/IconBadge";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
