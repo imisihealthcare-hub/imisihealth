@@ -15,7 +15,7 @@ const XIcon = () => (
 const Footer = () => {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const footerLinks: Record<string, { label: string; href: string }[]> = {
+  const footerLinks: Record<string, { label: string; href: string; disabled?: boolean }[]> = {
     Services: [
       { label: "Telemedicine", href: "/marketplace" },
       { label: "Book Lab Tests", href: "/marketplace" },
@@ -137,11 +137,19 @@ const Footer = () => {
             <div key={category}>
               <h4 className="font-semibold text-white mb-4">{category}</h4>
               <ul className="space-y-3">
-                {links.map(({ label, href }) => {
+                {links.map(({ label, href, disabled }) => {
                   const isRoute = href.startsWith("/");
                   return (
                     <li key={label}>
-                      {isRoute ? (
+                      {disabled ? (
+                        <span
+                          className="text-white/40 text-sm cursor-not-allowed"
+                          aria-disabled="true"
+                          title="Coming soon"
+                        >
+                          {label}
+                        </span>
+                      ) : isRoute ? (
                         <Link
                           to={href}
                           className="text-white/80 hover:text-white transition-colors text-sm"
