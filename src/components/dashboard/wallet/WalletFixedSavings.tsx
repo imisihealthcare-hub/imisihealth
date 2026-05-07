@@ -323,9 +323,7 @@ const WalletFixedSavings = ({ wallet, onWalletUpdate }: WalletFixedSavingsProps)
                 ₦{totalLocked.toLocaleString()}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Lock className="w-5 h-5 text-primary" />
-            </div>
+            <IconBadge icon={Lock} variant="primary" size="sm" className="rounded-full" />
           </CardContent>
         </Card>
       )}

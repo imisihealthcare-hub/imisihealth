@@ -374,9 +374,7 @@ const DashboardProfile = () => {
 
             {/* Health data notice */}
             <div className="flex items-start gap-3 p-4 rounded-lg border border-border bg-muted/30">
-              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                <Shield className="w-4 h-4 text-primary" />
-              </div>
+              <IconBadge icon={Shield} variant="primary" size="sm" className="rounded-full" />
               <div>
                 <p className="text-sm font-medium text-foreground">Health data is managed by verified providers</p>
                 <p className="text-xs text-muted-foreground mt-0.5">

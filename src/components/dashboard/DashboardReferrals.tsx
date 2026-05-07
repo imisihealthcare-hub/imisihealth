@@ -136,9 +136,7 @@ const DashboardReferrals = () => {
       {!referralCode ? (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="p-6 text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
-              <Share2 className="h-8 w-8 text-primary" />
-            </div>
+            <IconBadge icon={Share2} variant="primary" size="xl" className="mx-auto rounded-full" />
             <div>
               <h3 className="font-semibold text-foreground text-lg">Refer DOT HMO Plans</h3>
               <p className="text-sm text-muted-foreground mt-1">

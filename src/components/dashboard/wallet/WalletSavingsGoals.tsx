@@ -522,9 +522,7 @@ const WalletSavingsGoals = () => {
       {goals.length === 0 ? (
         <Card className="border-dashed border-2 border-border/50">
           <CardContent className="p-8 text-center">
-            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
-              <Target className="w-7 h-7 text-primary" />
-            </div>
+            <IconBadge icon={Target} variant="primary" size="lg" className="mx-auto mb-3 rounded-full" />
             <h3 className="font-semibold text-foreground mb-1">No savings goals yet</h3>
             <p className="text-sm text-muted-foreground mb-4">
               Start saving towards your healthcare needs
