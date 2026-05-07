@@ -18,8 +18,6 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ProviderDashboard from "./pages/ProviderDashboard";
 import Appointments from "./pages/Appointments";
 import Wallet from "./pages/Wallet";
-import ConfamHealth from "./pages/ConfamHealth";
-import PayConfamHealth from "./pages/PayConfamHealth";
 import ReferralLeaderboard from "./pages/ReferralLeaderboard";
 import Marketplace from "./pages/Marketplace";
 import ProviderDetail from "./pages/ProviderDetail";
