@@ -8,7 +8,7 @@ import EmergencyBanner from "@/components/EmergencyBanner";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
-import ConfamHealthBanner from "@/components/ConfamHealthBanner";
+import AssistantBanner from "@/components/AssistantBanner";
 
 const Index = () => {
   return (
