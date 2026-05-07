@@ -334,7 +334,7 @@ const About = () => {
                 Join us in building Africa's first Interoperable AI-native healthcare operating system
               </h2>
               <p className="text-primary-foreground/80 text-sm mb-6">
-                Incubated and mentored by:
+                INCUBATED AND MENTORED BY:
               </p>
               
               {/* Incubator Logos Marquee */}
