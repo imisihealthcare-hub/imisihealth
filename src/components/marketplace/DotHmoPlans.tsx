@@ -146,6 +146,7 @@ interface FormData {
   address: string;
   city: string;
   state: string;
+  referral_code: string;
 }
 
 const initialForm: FormData = {
@@ -160,6 +161,7 @@ const initialForm: FormData = {
   address: "",
   city: "",
   state: "",
+  referral_code: "",
 };
 
 const DotHmoPlans = () => {
@@ -238,6 +240,7 @@ const DotHmoPlans = () => {
           plan: selectedPlan.id,
           coverage,
           amount_naira: amount,
+          referral_code: form.referral_code.trim().toUpperCase() || null,
         },
       });
 
@@ -491,6 +494,17 @@ const DotHmoPlans = () => {
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="referral_code">Referral code <span className="text-[10px] text-muted-foreground">(optional)</span></Label>
+                <Input
+                  id="referral_code"
+                  placeholder="Enter referral code if you have one"
+                  value={form.referral_code}
+                  maxLength={32}
+                  onChange={(e) => updateField("referral_code", e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))}
+                />
               </div>
 
               <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 text-xs">
