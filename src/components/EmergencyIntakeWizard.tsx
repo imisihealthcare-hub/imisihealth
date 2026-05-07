@@ -17,7 +17,7 @@ import {
   FlaskConical,
   HeartPulse,
   Pill,
-  AlertTriangle,
+  Zap,
   Clock,
   MapPin,
   Phone,
@@ -26,6 +26,11 @@ import {
   ArrowRight,
   ArrowLeft,
   Pencil,
+  Sparkles,
+  Siren,
+  CalendarClock,
+  CalendarDays,
+  MessageSquareText,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,18 +50,28 @@ const categories: {
   label: string;
   desc: string;
   icon: typeof Stethoscope;
+  accent: string;
 }[] = [
-  { key: "consultation", label: "Consultation", desc: "Talk to a doctor now", icon: Stethoscope },
-  { key: "diagnostics", label: "Diagnostics", desc: "Tests, scans, labs", icon: FlaskConical },
-  { key: "treatment", label: "Treatment", desc: "Hospital or clinic visit", icon: HeartPulse },
-  { key: "pharmacy", label: "Pharmacy", desc: "Medications & delivery", icon: Pill },
+  { key: "consultation", label: "Consultation", desc: "Talk to a doctor now", icon: Stethoscope, accent: "from-blue-500/20 to-indigo-500/10" },
+  { key: "diagnostics", label: "Diagnostics", desc: "Tests, scans, labs", icon: FlaskConical, accent: "from-emerald-500/20 to-teal-500/10" },
+  { key: "treatment", label: "Treatment", desc: "Hospital or clinic visit", icon: HeartPulse, accent: "from-rose-500/20 to-pink-500/10" },
+  { key: "pharmacy", label: "Pharmacy", desc: "Medications & delivery", icon: Pill, accent: "from-amber-500/20 to-orange-500/10" },
 ];
 
-const urgencies: { key: Urgency; label: string; desc: string }[] = [
-  { key: "emergency", label: "Emergency", desc: "Right now, life-threatening" },
-  { key: "urgent", label: "Urgent", desc: "Within the hour" },
-  { key: "soon", label: "Soon", desc: "Today" },
-  { key: "routine", label: "Routine", desc: "This week" },
+const urgencies: { key: Urgency; label: string; desc: string; icon: typeof Siren; tone: string }[] = [
+  { key: "emergency", label: "Emergency", desc: "Right now, life-threatening", icon: Siren, tone: "text-red-500 bg-red-500/10" },
+  { key: "urgent", label: "Urgent", desc: "Within the hour", icon: Zap, tone: "text-amber-500 bg-amber-500/10" },
+  { key: "soon", label: "Soon", desc: "Today", icon: CalendarClock, tone: "text-blue-500 bg-blue-500/10" },
+  { key: "routine", label: "Routine", desc: "This week", icon: CalendarDays, tone: "text-emerald-500 bg-emerald-500/10" },
+];
+
+const stepTitles = [
+  "What kind of care do you need?",
+  "How urgent is this?",
+  "Tell us what's going on",
+  "Where are you?",
+  "How can we reach you?",
+  "Review & submit",
 ];
 
 const STEP_COUNT = 6;
