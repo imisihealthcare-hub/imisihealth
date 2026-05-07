@@ -195,9 +195,7 @@ const Header = () => {
                     }}
                     className="cursor-pointer p-3 flex items-start gap-3 rounded-lg hover:bg-muted focus:bg-muted"
                   >
-                    <div className={`${solution.iconBg} p-2 rounded-lg flex-shrink-0`}>
-                      <solution.icon className="w-5 h-5 text-white" />
-                    </div>
+                    <IconBadge icon={solution.icon} variant={solution.variant} size="sm" />
                     <div className="flex flex-col gap-1">
                       <span className="font-semibold text-foreground">{solution.label}</span>
                       <span className="text-xs text-muted-foreground leading-relaxed">{solution.description}</span>
@@ -291,9 +289,7 @@ const Header = () => {
                       onClick={() => handleNavigation(solution.href)}
                       className="py-3 px-3 text-left rounded-lg transition-all flex items-start gap-3 hover:bg-muted"
                     >
-                      <div className={`${solution.iconBg} p-2 rounded-lg flex-shrink-0`}>
-                        <solution.icon className="w-5 h-5 text-white" />
-                      </div>
+                      <IconBadge icon={solution.icon} variant={solution.variant} size="sm" />
                       <div className="flex flex-col gap-1">
                         <span className="font-semibold text-foreground">{solution.label}</span>
                         <span className="text-xs text-muted-foreground leading-relaxed">{solution.description}</span>
