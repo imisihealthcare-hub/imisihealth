@@ -130,16 +130,37 @@ const About = () => {
                 </h2>
                 <div className="space-y-4 text-muted-foreground text-lg leading-relaxed">
                   <p>
-                    imisi HealthCARE is building Africa's first AI-powered, blockchain-secured 
-                    healthcare operating system—a modular digital ecosystem that delivers prompt 
-                    and personalized healthcare by seamlessly connecting patients, healthcare 
-                    providers, facilities, pharmaceutical vendors, and public health stakeholders 
-                    across the continent.
+                    imisi Health is a healthcare infrastructure and operating system designed to
+                    unify Africa's fragmented health systems into a seamless, interoperable digital
+                    ecosystem. We enable faster, more personalized, and data-driven healthcare
+                    delivery across the full continuum of care — including consultation, diagnostics,
+                    treatment, pharmaceuticals, health insurance, and public health management.
+                    Through a modular platform architecture, we connect patients, healthcare
+                    providers, healthcare facilities, payers, and public health stakeholders into a
+                    single integrated network.
                   </p>
                   <p>
-                    Our journey began from a deep understanding of Africa's fragmented healthcare 
-                    challenges—where patients struggle to access the right care, providers operate 
-                    in isolation, and governments lack real-time data for informed decisions.
+                    Our journey began in 2023 following a personal loss caused by delayed access to
+                    care due to slow health insurance verification. That experience exposed a
+                    critical systemic problem shared by millions across Africa: healthcare systems
+                    operating in silos, resulting in delayed treatment, poor care coordination,
+                    administrative inefficiencies, and limited access to trustworthy health data.
+                  </p>
+                  <p>
+                    Over the following years, we conducted extensive field research across Nigeria,
+                    engaging with hundreds of patients, clinicians, hospital operators, pharmacists,
+                    insurers, regulators, and public health stakeholders. These insights revealed
+                    three fundamental challenges at the core of Africa's healthcare crisis:
+                    healthcare users struggle to access the right care at the right time, providers
+                    operate with disconnected infrastructure and fragmented workflows, and
+                    governments lack reliable real-time data necessary for effective policy
+                    development, disease surveillance, and compliance monitoring.
+                  </p>
+                  <p>
+                    imisi Health is building the foundational digital infrastructure to solve these
+                    challenges at scale — creating an intelligent, interoperable healthcare
+                    ecosystem that improves access, operational efficiency, care outcomes, and
+                    health system resilience across Africa.
                   </p>
                 </div>
               </div>
