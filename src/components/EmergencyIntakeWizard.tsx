@@ -346,12 +346,28 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.slice(0, 20))}
                   />
+              </div>
+            )}
+
+            {step === REVIEW_STEP && (
+              <div className="space-y-3">
+                <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 text-sm">
+                  <p className="font-medium text-foreground mb-1">Review before submitting</p>
+                  <p className="text-muted-foreground text-xs">
+                    Tap Edit on any row to change your answer. Once you submit, we'll start matching you with a provider.
+                  </p>
                 </div>
-                <div className="rounded-lg bg-muted/50 p-3 text-sm space-y-1">
-                  <div><span className="text-muted-foreground">Care:</span> <span className="font-medium capitalize">{category}</span></div>
-                  <div><span className="text-muted-foreground">Urgency:</span> <span className="font-medium capitalize">{urgency}</span></div>
-                  <div><span className="text-muted-foreground">Concern:</span> <span className="font-medium">{chiefComplaint}</span></div>
-                </div>
+                <ReviewRow label="Care type" value={category ?? "—"} onEdit={() => setStep(0)} capitalize />
+                <ReviewRow label="Urgency" value={urgency ?? "—"} onEdit={() => setStep(1)} capitalize />
+                <ReviewRow label="Main concern" value={chiefComplaint || "—"} onEdit={() => setStep(2)} />
+                {symptoms && <ReviewRow label="Other symptoms" value={symptoms} onEdit={() => setStep(2)} />}
+                {duration && <ReviewRow label="Duration" value={duration} onEdit={() => setStep(2)} />}
+                <ReviewRow
+                  label="Location"
+                  value={locationText || (coords ? `GPS ${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}` : "—")}
+                  onEdit={() => setStep(3)}
+                />
+                <ReviewRow label="Phone" value={phone || "—"} onEdit={() => setStep(4)} />
               </div>
             )}
 
