@@ -384,6 +384,71 @@ const About = () => {
             </div>
           </div>
         </section>
+
+        {/* FAQ Section */}
+        <section className="py-20 md:py-28 bg-muted/30">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                Frequently Asked Questions
+              </h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                Answers to common questions about imisi Health
+              </p>
+            </div>
+            <div className="max-w-3xl mx-auto">
+              <Accordion type="single" collapsible className="space-y-4">
+                {[
+                  {
+                    q: "What is imisi Health?",
+                    a: "imisi Health is a healthcare infrastructure and operating system that connects patients, providers, facilities, payers, and public health stakeholders into a single interoperable digital ecosystem — covering consultation, diagnostics, treatment, pharmaceuticals, and health insurance."
+                  },
+                  {
+                    q: "How fast can I get care?",
+                    a: "Our AI-powered matching is designed to connect you with the right verified provider in under 10 minutes — whether you need a virtual consultation, diagnostics, treatment, or pharmacy support."
+                  },
+                  {
+                    q: "Are the providers on imisi verified?",
+                    a: "Yes. Every provider goes through a strict vetting and credentialing process before they can offer care on the platform. We verify licenses, qualifications, and facility credentials."
+                  },
+                  {
+                    q: "Is my health data secure?",
+                    a: "Absolutely. Your records are encrypted, access is governed by strict role-based controls, and only verified providers you authorize can view or update your clinical information."
+                  },
+                  {
+                    q: "Which countries does imisi Health operate in?",
+                    a: "We are currently live in Nigeria, with plans to expand across Africa. Our infrastructure is built to scale across multiple markets, languages, and payment rails."
+                  },
+                  {
+                    q: "How do I pay for care?",
+                    a: "You can pay via imisiPay (our integrated wallet), debit card, bank transfer, or use a Confam health insurance plan or DOT HMO plan to cover eligible services."
+                  },
+                  {
+                    q: "I'm a provider — how do I join?",
+                    a: "Sign up through the Provider portal, submit your credentials, and our verification team will review and onboard you. Once verified, you can start accepting patients and managing your practice with imisi xPA."
+                  },
+                  {
+                    q: "Is imisi Health free to use?",
+                    a: "Creating an account, browsing providers, and using the AI health assistant are free. You only pay for the services you book — consultations, diagnostics, prescriptions, or insurance plans."
+                  }
+                ].map((item, idx) => (
+                  <AccordionItem
+                    key={idx}
+                    value={`item-${idx}`}
+                    className="bg-card rounded-2xl border border-border px-6 shadow-soft"
+                  >
+                    <AccordionTrigger className="text-left text-base md:text-lg font-semibold text-foreground hover:no-underline py-5">
+                      {item.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground leading-relaxed pb-5">
+                      {item.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+          </div>
+        </section>
       </main>
       
       <Footer />
