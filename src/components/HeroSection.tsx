@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import healthcareIllustration from "@/assets/healthcare-illustration.svg";
 
 const HeroSection = () => {
+  const navigate = useNavigate();
   return (
     <section className="relative min-h-screen gradient-hero pt-24 md:pt-32 pb-16 overflow-hidden">
       {/* Background Elements */}
