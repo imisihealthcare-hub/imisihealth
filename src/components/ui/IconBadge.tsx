@@ -1,3 +1,4 @@
+import * as React from "react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -5,12 +6,12 @@ export type IconBadgeVariant = "primary" | "secondary";
 export type IconBadgeSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 interface IconBadgeProps {
-  icon: LucideIcon;
+  /** Lucide icon component, or any component that accepts className */
+  icon: LucideIcon | React.ComponentType<{ className?: string }>;
   variant?: IconBadgeVariant;
   size?: IconBadgeSize;
   className?: string;
   iconClassName?: string;
-  /** When true, render inline (inline-flex) instead of block flex */
   inline?: boolean;
 }
 
