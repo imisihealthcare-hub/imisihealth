@@ -642,9 +642,15 @@ const Marketplace = () => {
                     <div key={provider.id} className="group bg-card rounded-2xl border border-border/50 hover:border-primary/30 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col">
                       <div className="p-4 pb-0">
                         <div className="flex items-start gap-3 mb-3">
-                          <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${typeColors[provider.type]}`}>
-                            <Icon className="w-5 h-5" />
-                          </div>
+                          {provider.logoUrl ? (
+                            <div className="w-11 h-11 rounded-xl shrink-0 bg-white border border-border/50 flex items-center justify-center overflow-hidden">
+                              <img src={provider.logoUrl} alt={`${provider.name} logo`} className="w-full h-full object-contain p-1" />
+                            </div>
+                          ) : (
+                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${typeColors[provider.type]}`}>
+                              <Icon className="w-5 h-5" />
+                            </div>
+                          )}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 mb-0.5">
                               <h3 className="font-semibold text-foreground text-sm truncate group-hover:text-primary transition-colors cursor-pointer" onClick={() => navigate(`/marketplace/provider/${provider.id}`)}>{provider.name}</h3>
