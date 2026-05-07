@@ -4,6 +4,7 @@ import { Menu, X, ChevronDown, User, Shield, Bot, ShieldCheck, CreditCard, FileH
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
+import IconBadge from "@/components/ui/IconBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -15,26 +16,26 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const solutions = [
-  { 
-    label: "imisi", 
+  {
+    label: "imisi",
     description: "Personal health assistant to understand your health and access verified care faster",
-    href: "/#ai-assistant", 
+    href: "/#ai-assistant",
     icon: Bot,
-    iconBg: "bg-[#000ec3]"
+    variant: "primary" as const,
   },
-  { 
-    label: "imisiPay", 
+  {
+    label: "imisiPay",
     description: "Unified payment system for healthcare services, insurance, and prescriptions",
-    href: "/imisipay", 
+    href: "/imisipay",
     icon: CreditCard,
-    iconBg: "bg-amber-500"
+    variant: "secondary" as const,
   },
-  { 
-    label: "imisiRecord", 
+  {
+    label: "imisiRecord",
     description: "Secure digital health record for storing and sharing medical history across providers",
-    href: "/dashboard/records", 
+    href: "/dashboard/records",
     icon: FileHeart,
-    iconBg: "bg-rose-500"
+    variant: "primary" as const,
   },
 ];
 
