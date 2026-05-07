@@ -1,82 +1,93 @@
-import { Sparkles, Clock, Shield, MapPin, ArrowRight } from "lucide-react";
+import { Sparkles, Clock, Shield, Network, ArrowRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import IconBadge from "@/components/ui/IconBadge";
-import healthcareIllustration from "@/assets/healthcare-illustration.svg";
+import healthOsHero from "@/assets/health-os-hero.jpg";
 
 const HeroSection = () => {
   const navigate = useNavigate();
   return (
-    <section className="relative min-h-screen gradient-hero pt-24 md:pt-32 pb-16 overflow-hidden">
+    <section className="relative gradient-hero pt-24 md:pt-32 pb-16 overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 right-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse-soft" />
         <div className="absolute bottom-20 left-10 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: "1s" }} />
-        {/* Healthcare Illustration */}
-        <img 
-          src={healthcareIllustration} 
-          alt="Healthcare providers illustration" 
-          className="absolute -right-20 top-1/2 -translate-y-1/2 w-[400px] h-auto opacity-30 md:opacity-50 lg:opacity-70 hidden md:block"
-        />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
-          {/* Badge */}
-          <div id="ai-assistant" className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 dark:bg-white rounded-full text-secondary dark:text-[#000ec3] text-sm font-medium mb-6 animate-fade-in">
-            <Sparkles className="w-4 h-4" />
-            AI-Powered Health Assistant
-          </div>
-
-          {/* Headline */}
-          <h1 className="text-3xl md:text-4xl font-bold leading-tight mb-6 animate-slide-up">
-            <span className="text-foreground">Meet </span>
-            <span style={{ color: '#000ec3' }}>imisi</span>
-            <span className="text-foreground"> Your Personal Health Assistant</span>
-          </h1>
-
-          {/* Subheadline */}
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-slide-up" style={{ animationDelay: "0.1s" }}>
-            Chat with your health assistant to understand your symptoms, lab tests, get health guidance, and connect with verified healthcare providers and facilities — all in under 10 minutes.
-          </p>
-
-          {/* CTA to access AI assistant in patient dashboard */}
-          <div className="animate-slide-up flex flex-col sm:flex-row gap-3 justify-center" style={{ animationDelay: "0.2s" }}>
-            <Button size="lg" onClick={() => navigate("/patient-auth")} className="bg-primary hover:bg-primary/90">
-              Chat with imisi
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
-            <Button size="lg" variant="outline" onClick={() => navigate("/marketplace")}>
-              Browse Providers
-            </Button>
-          </div>
-
-          
-
-          {/* Trust Indicators */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto mt-12 animate-slide-up" style={{ animationDelay: "0.4s" }}>
-            <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
-              <IconBadge icon={Clock} variant="primary" size="md" />
-              <div className="text-left">
-                <p className="font-semibold text-foreground">Under 10 mins</p>
-                <p className="text-sm text-muted-foreground">Average access time</p>
-              </div>
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center max-w-6xl mx-auto">
+          {/* Left: Copy */}
+          <div className="text-center lg:text-left">
+            {/* Badge */}
+            <div id="ai-assistant" className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 dark:bg-white rounded-full text-secondary dark:text-[#000ec3] text-sm font-medium mb-6 animate-fade-in">
+              <Sparkles className="w-4 h-4" />
+              The Intelligent Health OS for Africa
             </div>
 
-            <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
-              <IconBadge icon={Shield} variant="primary" size="md" />
-              <div className="text-left">
-                <p className="font-semibold text-foreground">100% Verified</p>
-                <p className="text-sm text-muted-foreground">Licensed providers</p>
-              </div>
-            </div>
+            {/* Headline */}
+            <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-6 animate-slide-up">
+              <span className="text-foreground">One </span>
+              <span style={{ color: '#000ec3' }}>imisi</span>
+              <span className="text-foreground"> platform.</span>
+              <br />
+              <span className="text-foreground">Care in </span>
+              <span style={{ color: '#000ec3' }}>under 10 minutes</span>
+              <span className="text-foreground">.</span>
+            </h1>
 
-            <div className="flex items-center justify-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
-              <IconBadge icon={MapPin} variant="primary" size="md" />
-              <div className="text-left">
-                <p className="font-semibold text-foreground">Nationwide</p>
-                <p className="text-sm text-muted-foreground">Coverage across Nigeria</p>
-              </div>
+            {/* Subheadline */}
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 mb-8 animate-slide-up" style={{ animationDelay: "0.1s" }}>
+              imisi is the digital infrastructure and operating system powering the entire healthcare ecosystem — connecting patients, doctors, hospitals, pharmacies, labs and HMOs through one intelligent layer for faster, personalized access to care.
+            </p>
+
+            {/* CTAs */}
+            <div className="animate-slide-up flex flex-col sm:flex-row gap-3 justify-center lg:justify-start" style={{ animationDelay: "0.2s" }}>
+              <Button size="lg" onClick={() => navigate("/patient-auth")} className="bg-primary hover:bg-primary/90">
+                Chat with imisi
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => navigate("/marketplace")}>
+                Browse Providers
+              </Button>
+            </div>
+          </div>
+
+          {/* Right: Health OS visual */}
+          <div className="relative animate-fade-in" style={{ animationDelay: "0.15s" }}>
+            <div className="absolute -inset-6 bg-gradient-to-br from-primary/20 via-accent/10 to-secondary/20 rounded-3xl blur-2xl opacity-70" />
+            <img
+              src={healthOsHero}
+              alt="imisi unified intelligent health operating system connecting hospitals, doctors, patients, pharmacies, labs, ambulances and HMOs"
+              width={1280}
+              height={1024}
+              className="relative w-full h-auto rounded-3xl shadow-2xl border border-border/30"
+            />
+          </div>
+        </div>
+
+        {/* Trust Indicators */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mt-14 animate-slide-up" style={{ animationDelay: "0.4s" }}>
+          <div className="flex items-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
+            <IconBadge icon={Clock} variant="primary" size="md" />
+            <div className="text-left">
+              <p className="font-semibold text-foreground">Under 10 minutes</p>
+              <p className="text-sm text-muted-foreground">From symptom to verified care</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
+            <IconBadge icon={Network} variant="primary" size="md" />
+            <div className="text-left">
+              <p className="font-semibold text-foreground">One unified OS</p>
+              <p className="text-sm text-muted-foreground">Patients, providers, payers</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 p-4 bg-card/50 rounded-xl border border-border/30">
+            <IconBadge icon={Zap} variant="primary" size="md" />
+            <div className="text-left">
+              <p className="font-semibold text-foreground">AI-personalized</p>
+              <p className="text-sm text-muted-foreground">Matched to your needs & location</p>
             </div>
           </div>
         </div>
