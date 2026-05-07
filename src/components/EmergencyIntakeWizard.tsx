@@ -159,7 +159,7 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
   const submit = async () => {
     if (!user) {
       toast.error("Please sign in to submit a care request");
-      navigate("/patient-auth");
+      navigate(`/patient-auth?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
       return;
     }
     if (!category || !urgency) return;

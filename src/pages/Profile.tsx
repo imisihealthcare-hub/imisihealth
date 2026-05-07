@@ -53,7 +53,7 @@ const Profile = () => {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate("/patient-auth");
+      navigate(`/patient-auth?redirect=${encodeURIComponent("/profile")}`, { replace: true });
     }
   }, [user, authLoading, navigate]);
 

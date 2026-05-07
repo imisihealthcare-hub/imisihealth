@@ -113,9 +113,9 @@ const ProviderDashboard = () => {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate("/provider-auth");
+      navigate(`/provider-auth?redirect=${encodeURIComponent(location.pathname + location.search)}`, { replace: true });
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, location]);
 
   useEffect(() => {
     const fetchProviderData = async () => {
