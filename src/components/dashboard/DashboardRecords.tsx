@@ -98,7 +98,7 @@ const DashboardRecords = () => {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">imisiRecord</h1>
-          <p className="text-muted-foreground mt-1">Your AI-powered electronic medical record</p>
+          <p className="text-muted-foreground mt-1">Your AI-powered comprehensive electronic health record</p>
         </div>
         <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-800">
           <CardContent className="p-8 flex flex-col items-center text-center gap-4">
@@ -127,7 +127,7 @@ const DashboardRecords = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">imisiRecord</h1>
-        <p className="text-muted-foreground mt-1">Your AI-powered electronic medical record</p>
+        <p className="text-muted-foreground mt-1">Your AI-powered comprehensive electronic health record</p>
       </div>
 
       {/* Health Snapshot */}

@@ -312,7 +312,7 @@ const DashboardProfile = () => {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Complete Your Health Profile</h1>
-          <p className="text-muted-foreground mt-1">Fill in your details to set up your electronic medical record</p>
+          <p className="text-muted-foreground mt-1">Fill in your details to set up your comprehensive electronic health record</p>
         </div>
         <Card>
           <CardContent className="pt-6 space-y-6">
@@ -340,7 +340,7 @@ const DashboardProfile = () => {
             <FileHeart className="w-6 h-6 text-primary" />
             Health Profile
           </h1>
-          <p className="text-muted-foreground mt-1">Your electronic medical record summary</p>
+          <p className="text-muted-foreground mt-1">Your comprehensive electronic health record summary</p>
         </div>
         {!isEditing && (
           <Button variant="outline" size="sm" onClick={() => setIsEditing(true)} className="gap-2">
