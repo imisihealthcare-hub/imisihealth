@@ -177,12 +177,12 @@ const Footer = () => {
             © 2026 imisi HealthCARE LTD. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
+            <span className="text-sm text-white/40 cursor-not-allowed" aria-disabled="true" title="Coming soon">
               Terms
-            </Link>
-            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
+            </span>
+            <span className="text-sm text-white/40 cursor-not-allowed" aria-disabled="true" title="Coming soon">
               Privacy
-            </Link>
+            </span>
             <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
               Cookies
             </Link>
