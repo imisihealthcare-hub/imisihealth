@@ -742,7 +742,9 @@ const Marketplace = () => {
         </section>
 
         {/* DOT HMO Health Insurance Plans */}
-        <DotHmoPlans />
+        <div id="hmo-plans" className="scroll-mt-24">
+          <DotHmoPlans />
+        </div>
 
         {/* CTA Banner */}
         <section className="py-12 bg-primary/5 border-t border-border/30">
