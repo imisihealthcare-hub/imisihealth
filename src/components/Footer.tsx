@@ -34,7 +34,6 @@ const Footer = () => {
       { label: "Partner Program", href: "/api-docs" },
     ],
     Support: [
-      { label: "Help Center", href: "mailto:contact@imisihealth.com?subject=Help" },
       { label: "Contact Us", href: "mailto:contact@imisihealth.com" },
       { label: "FAQs", href: "/about#faq" },
       { label: "Terms of Service", href: "/about" },
