@@ -437,7 +437,7 @@ const Marketplace = () => {
                 Find Verified Care Near You
               </h1>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Discover <strong className="text-foreground">verified hospitals, doctors, labs, pharmacies and caregivers</strong> closest to you. Connect and access care in under 10 minutes—even during emergencies.
+                Discover <strong className="text-foreground">verified hospitals, doctors, labs, pharmacies, HMOs and caregivers</strong> closest to you. Connect and access care in under 10 minutes—even during emergencies.
               </p>
               {loadingDb && (
                 <p className="text-xs text-muted-foreground mt-2 flex items-center justify-center gap-1">
