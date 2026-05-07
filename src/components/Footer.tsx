@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin, Linkedin, Youtube, Instagram } from "lucide-react";
+import { Mail, Phone, Linkedin, Youtube, Instagram } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Button } from "./ui/button";
@@ -69,10 +69,6 @@ const Footer = () => {
                 <Phone className="w-4 h-4" />
                 +234 916 473 8883
               </a>
-              <div className="flex items-center gap-3 text-white/80">
-                <MapPin className="w-4 h-4" />
-                Port Harcourt, Rivers State, Nigeria
-              </div>
             </div>
             
             {/* Social Media Links */}
