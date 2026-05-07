@@ -240,6 +240,7 @@ const DotHmoPlans = () => {
           plan: selectedPlan.id,
           coverage,
           amount_naira: amount,
+          referral_code: form.referral_code.trim().toUpperCase() || null,
         },
       });
 
