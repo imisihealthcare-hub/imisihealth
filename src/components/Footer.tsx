@@ -15,11 +15,31 @@ const XIcon = () => (
 const Footer = () => {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const footerLinks = {
-    Services: ["Telemedicine", "Book Lab Tests", "Order Medications", "Health Insurance", "Marketplace"],
-    Company: ["About Us", "Careers", "Press", "Blog", "Partners"],
-    Developers: [{ label: "API Documentation", href: "/api-docs" }, { label: "Partner Program", href: "#" }],
-    Support: ["Help Center", "Contact Us", "FAQs", "Terms of Service", "Privacy Policy"],
+  const footerLinks: Record<string, { label: string; href: string }[]> = {
+    Services: [
+      { label: "Telemedicine", href: "/marketplace" },
+      { label: "Book Lab Tests", href: "/marketplace" },
+      { label: "Order Medications", href: "/marketplace" },
+      { label: "Health Insurance", href: "/marketplace" },
+      { label: "Marketplace", href: "/marketplace" },
+    ],
+    Company: [
+      { label: "About Us", href: "/about" },
+      { label: "Careers", href: "mailto:contact@imisihealth.com?subject=Careers" },
+      { label: "Press", href: "mailto:contact@imisihealth.com?subject=Press%20Inquiry" },
+      { label: "Partners", href: "/api-docs" },
+    ],
+    Developers: [
+      { label: "API Documentation", href: "/api-docs" },
+      { label: "Partner Program", href: "/api-docs" },
+    ],
+    Support: [
+      { label: "Help Center", href: "mailto:contact@imisihealth.com?subject=Help" },
+      { label: "Contact Us", href: "mailto:contact@imisihealth.com" },
+      { label: "FAQs", href: "/about#faq" },
+      { label: "Terms of Service", href: "/about" },
+      { label: "Privacy Policy", href: "/about" },
+    ],
   };
 
   const socialLinks = [
@@ -118,9 +138,7 @@ const Footer = () => {
             <div key={category}>
               <h4 className="font-semibold text-white mb-4">{category}</h4>
               <ul className="space-y-3">
-                {links.map((link) => {
-                  const label = typeof link === "string" ? link : link.label;
-                  const href = typeof link === "string" ? "#" : link.href;
+                {links.map(({ label, href }) => {
                   const isRoute = href.startsWith("/");
                   return (
                     <li key={label}>
@@ -152,15 +170,15 @@ const Footer = () => {
             © 2026 imisi HealthCARE LTD. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <a href="#" className="text-sm text-white/60 hover:text-white transition-colors">
+            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
               Terms
-            </a>
-            <a href="#" className="text-sm text-white/60 hover:text-white transition-colors">
+            </Link>
+            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
               Privacy
-            </a>
-            <a href="#" className="text-sm text-white/60 hover:text-white transition-colors">
+            </Link>
+            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
               Cookies
-            </a>
+            </Link>
           </div>
         </div>
       </div>
