@@ -202,6 +202,69 @@ export type Database = {
           },
         ]
       }
+      care_requests: {
+        Row: {
+          category: string
+          chief_complaint: string
+          contact_phone: string | null
+          created_at: string
+          duration: string | null
+          id: string
+          latitude: number | null
+          location_text: string | null
+          longitude: number | null
+          matched_provider_id: string | null
+          metadata: Json
+          next_step: string | null
+          preferred_provider_type: string | null
+          status: string
+          symptoms: string | null
+          updated_at: string
+          urgency: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          chief_complaint: string
+          contact_phone?: string | null
+          created_at?: string
+          duration?: string | null
+          id?: string
+          latitude?: number | null
+          location_text?: string | null
+          longitude?: number | null
+          matched_provider_id?: string | null
+          metadata?: Json
+          next_step?: string | null
+          preferred_provider_type?: string | null
+          status?: string
+          symptoms?: string | null
+          updated_at?: string
+          urgency: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          chief_complaint?: string
+          contact_phone?: string | null
+          created_at?: string
+          duration?: string | null
+          id?: string
+          latitude?: number | null
+          location_text?: string | null
+          longitude?: number | null
+          matched_provider_id?: string | null
+          metadata?: Json
+          next_step?: string | null
+          preferred_provider_type?: string | null
+          status?: string
+          symptoms?: string | null
+          updated_at?: string
+          urgency?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string
