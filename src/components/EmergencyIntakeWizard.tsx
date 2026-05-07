@@ -346,6 +346,7 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.slice(0, 20))}
                   />
+                </div>
               </div>
             )}
 
