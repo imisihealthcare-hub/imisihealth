@@ -70,10 +70,6 @@ const PatientAuth = () => {
 
   useEffect(() => {
     if (!isLoading && user) {
-      const redirectTarget = searchParams.get("redirect");
-      const safeRedirect = redirectTarget && redirectTarget.startsWith("/") && !redirectTarget.startsWith("//")
-        ? redirectTarget
-        : null;
       if (isAdminLogin) {
         const checkAdmin = async () => {
           const [adminRes, superRes] = await Promise.all([
@@ -93,10 +89,10 @@ const PatientAuth = () => {
         };
         checkAdmin();
       } else {
-        navigate(safeRedirect ?? "/dashboard", { replace: true });
+        navigate("/dashboard", { replace: true });
       }
     }
-  }, [user, isLoading, navigate, searchParams]);
+  }, [user, isLoading, navigate]);
 
   const validateStep1 = () => {
     if (!isSignUp) {

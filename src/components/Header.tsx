@@ -232,7 +232,7 @@ const Header = () => {
               </>
             ) : (
               <>
-                <Button variant="ghost" size="sm" onClick={() => navigate(`/patient-auth?redirect=${encodeURIComponent(location.pathname + location.search)}`)} className="dark:text-gray-700 dark:hover:bg-gray-100">
+                <Button variant="ghost" size="sm" onClick={() => navigate("/patient-auth")} className="dark:text-gray-700 dark:hover:bg-gray-100">
                   Sign In
                 </Button>
                 <Button variant="hero" size="sm" onClick={() => navigate("/patient-auth?signup=true")} className="dark:bg-[#000ec3] dark:text-white dark:hover:bg-[#000ec3]/90">
@@ -323,7 +323,7 @@ const Header = () => {
                   </>
                 ) : (
                   <>
-                    <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate(`/patient-auth?redirect=${encodeURIComponent(location.pathname + location.search)}`); }}>
+                    <Button variant="outline" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth"); }}>
                       Sign In
                     </Button>
                     <Button variant="hero" className="w-full" onClick={() => { setIsMenuOpen(false); navigate("/patient-auth?signup=true"); }}>
