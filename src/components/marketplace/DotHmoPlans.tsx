@@ -496,6 +496,17 @@ const DotHmoPlans = () => {
                 </div>
               </div>
 
+              <div>
+                <Label htmlFor="referral_code">Referral code <span className="text-[10px] text-muted-foreground">(optional)</span></Label>
+                <Input
+                  id="referral_code"
+                  placeholder="Enter referral code if you have one"
+                  value={form.referral_code}
+                  maxLength={32}
+                  onChange={(e) => updateField("referral_code", e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))}
+                />
+              </div>
+
               <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">{selectedPlan.name} · {coverage === "family" ? "Family of 6" : "Individual"}</span>
