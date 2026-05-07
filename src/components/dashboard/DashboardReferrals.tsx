@@ -141,8 +141,8 @@ const DashboardReferrals = () => {
             <div>
               <h3 className="font-semibold text-foreground text-lg">Join the Referral Program</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Earn ₦{COMMISSION_AMOUNT.toLocaleString()} for every person who subscribes to the Annual
-                Confam Health plan using your referral code.
+                Earn ₦{COMMISSION_AMOUNT.toLocaleString()} for every person who subscribes to an
+                annual plan using your referral code.
               </p>
             </div>
             <Button onClick={generateCode} disabled={joining} className="bg-primary">
