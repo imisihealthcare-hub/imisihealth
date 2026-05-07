@@ -59,6 +59,7 @@ const typeIcons: Record<string, LucideIcon> = {
   pharmacy: Pill,
   caregiver: HeartHandshake,
   chemist: Pill,
+  hmo: Shield,
   others: Shield,
 };
 
@@ -70,6 +71,7 @@ export const typeColors: Record<string, string> = {
   pharmacy: "bg-rose-600 text-white",
   caregiver: "bg-violet-600 text-white",
   chemist: "bg-teal-600 text-white",
+  hmo: "bg-indigo-600 text-white",
   others: "bg-muted text-foreground",
 };
 

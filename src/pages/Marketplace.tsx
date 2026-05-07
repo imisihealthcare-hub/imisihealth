@@ -17,6 +17,7 @@ import {
   FlaskConical,
   Pill,
   HeartHandshake,
+  ShieldCheck,
   Stethoscope,
   Phone,
   ArrowRight,
@@ -49,6 +50,7 @@ import { useProviderRatings } from "@/hooks/useProviderRatings";
 import StarRating from "@/components/marketplace/StarRating";
 import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
 import DotHmoPlans from "@/components/marketplace/DotHmoPlans";
+import { hmoProviders } from "@/data/hmoProviders";
 
 // Convert PDF directory providers to display format
 const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
@@ -69,6 +71,26 @@ const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
   phone: "",
   isFromDb: false,
   tier: p.tier,
+}));
+
+// HMO providers (Health Maintenance Organizations)
+const hmoDisplayProviders: ProviderDisplay[] = hmoProviders.map((h, i) => ({
+  id: `hmo-${i}-${h.name.replace(/\s+/g, "-").toLowerCase()}`,
+  name: h.name,
+  type: "hmo",
+  specialty: h.isIntegrated ? "Integrated Health Insurance (HMO)" : "Health Insurance (HMO)",
+  location: h.address,
+  state: h.state,
+  rating: 0,
+  reviews: 0,
+  availability: h.isIntegrated ? "Enroll Now" : "Contact for plans",
+  isAvailableNow: true,
+  services: h.services,
+  verified: true,
+  lat: 9.0820,
+  lng: 7.4914,
+  phone: h.phone || "",
+  isFromDb: !!h.isIntegrated,
 }));
 
 function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
@@ -238,7 +260,7 @@ const Marketplace = () => {
     // Merge DB providers (priority) with directory providers, dedup by name
     const dbNames = new Set(dbProviders.map((p) => p.name.toLowerCase()));
     const filtered = directoryProviders.filter((p) => !dbNames.has(p.name.toLowerCase()));
-    return [...dbProviders, ...filtered];
+    return [...dbProviders, ...filtered, ...hmoDisplayProviders];
   }, [dbProviders]);
 
   const requestLocation = async () => {
@@ -318,6 +340,7 @@ const Marketplace = () => {
     { type: "pharmacy", label: "Pharmacies", icon: Pill, count: allProviders.filter(p => p.type === "pharmacy").length },
     { type: "caregiver", label: "Caregivers", icon: HeartHandshake, count: allProviders.filter(p => p.type === "caregiver").length },
     { type: "chemist", label: "Chemists", icon: Pill, count: allProviders.filter(p => p.type === "chemist").length },
+    { type: "hmo", label: "HMOs", icon: ShieldCheck, count: allProviders.filter(p => p.type === "hmo").length },
   ], [allProviders]);
 
   const states = useMemo(() => [...new Set(allProviders.map((p) => p.state))].sort(), [allProviders]);
@@ -359,6 +382,27 @@ const Marketplace = () => {
   const hasMore = visibleCount < filteredProviders.length;
 
   const handleConnectNow = (provider: ProviderDisplay) => {
+    // HMOs route to enrollment / plan listings rather than chat
+    if (provider.type === "hmo") {
+      if (provider.id.includes("dot-hmo") || provider.name.toLowerCase().includes("dot hmo")) {
+        const el = document.getElementById("hmo-plans");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        } else {
+          window.location.hash = "hmo-plans";
+        }
+        toast({
+          title: `Enroll in ${provider.name}`,
+          description: "Choose a plan below to get started.",
+        });
+        return;
+      }
+      toast({
+        title: provider.name,
+        description: "Contact this HMO directly to learn more about their plans.",
+      });
+      return;
+    }
     const params = new URLSearchParams({
       provider_name: provider.name,
       provider_type: provider.type,
@@ -393,7 +437,7 @@ const Marketplace = () => {
                 Find Verified Care Near You
               </h1>
               <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-                Discover <strong className="text-foreground">verified hospitals, doctors, labs, pharmacies and caregivers</strong> closest to you. Connect and access care in under 10 minutes—even during emergencies.
+                Discover <strong className="text-foreground">verified hospitals, doctors, labs, pharmacies, HMOs and caregivers</strong> closest to you. Connect and access care in under 10 minutes—even during emergencies.
               </p>
               {loadingDb && (
                 <p className="text-xs text-muted-foreground mt-2 flex items-center justify-center gap-1">
@@ -698,7 +742,9 @@ const Marketplace = () => {
         </section>
 
         {/* DOT HMO Health Insurance Plans */}
-        <DotHmoPlans />
+        <div id="hmo-plans" className="scroll-mt-24">
+          <DotHmoPlans />
+        </div>
 
         {/* CTA Banner */}
         <section className="py-12 bg-primary/5 border-t border-border/30">
