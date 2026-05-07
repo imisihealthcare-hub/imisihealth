@@ -29,7 +29,7 @@ import imisiLogo from "@/assets/imisi-logo-header-transparent.png";
 
 const menuItems = [
   { title: "Profile", path: "/dashboard", icon: User },
-  { title: "imisi Assistant", path: "/dashboard/assistant", icon: Sparkles },
+  { title: "Flora Assistant", path: "/dashboard/assistant", icon: Sparkles },
   { title: "Care Requests", path: "/dashboard/care-requests", icon: Siren },
   { title: "Appointments", path: "/dashboard/appointments", icon: Calendar },
   

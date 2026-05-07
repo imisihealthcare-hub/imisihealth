@@ -213,7 +213,7 @@ export default function EmergencyIntakeWizard({ open, onOpenChange, initialCateg
                 <Sparkles className="w-4 h-4" />
               </div>
               <span className="text-xs font-medium uppercase tracking-wider text-white/80">
-                imisi care intake
+                imisi Health care intake
               </span>
             </div>
             <DialogTitle className="text-xl sm:text-2xl font-bold text-white">

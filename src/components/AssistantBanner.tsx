@@ -24,7 +24,7 @@ const AssistantBanner = () => {
           <div className="flex items-center gap-2 mb-3">
             <Sparkles className="w-5 h-5 text-white/80" />
             <span className="text-white/80 text-xs font-semibold uppercase tracking-wider">
-              imisi Personal Health Assistant
+              Flora · imisi Health Assistant
             </span>
           </div>
 
@@ -32,7 +32,7 @@ const AssistantBanner = () => {
             Get care in <span className="text-yellow-300">under 10 minutes</span>
           </p>
           <p className="text-white/90 text-sm mb-4">
-            Chat with imisi to triage symptoms, match with verified providers, book and pay — end-to-end.
+            Chat with Flora on imisi Health to triage symptoms, match with verified providers, book and pay — end-to-end.
           </p>
 
           <Button
@@ -43,7 +43,7 @@ const AssistantBanner = () => {
               navigate("/dashboard/assistant");
             }}
           >
-            Chat with imisi
+            Chat with Flora
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
