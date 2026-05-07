@@ -364,7 +364,7 @@ const HealthAssistantChat = () => {
         .slice(-5)
         .map(m => m.content)
         .join(" | ");
-      const triageSummary = recentUserMessages ? `[imisi triage] ${recentUserMessages.substring(0, 500)}` : undefined;
+      const triageSummary = recentUserMessages ? `[Flora triage] ${recentUserMessages.substring(0, 500)}` : undefined;
 
       const { data: appointment, error: appointmentError } = await supabase
         .from("appointments")
