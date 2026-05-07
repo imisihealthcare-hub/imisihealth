@@ -39,7 +39,9 @@ const StatsSection = () => {
           </p>
           <div className="relative overflow-hidden py-4 bg-white rounded-lg">
             <div className="flex animate-marquee gap-12 items-center px-4 w-max">
-              <img src={dotHmoLogo} alt="DOT HMO" className="h-10 md:h-12 w-auto object-contain shrink-0" />
+              {[...Array(8)].map((_, i) => (
+                <img key={i} src={dotHmoLogo} alt="DOT HMO" className="h-10 md:h-12 w-auto object-contain shrink-0" aria-hidden={i > 0} />
+              ))}
             </div>
           </div>
         </div>
