@@ -85,12 +85,12 @@ const BookAppointmentModal = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [patientId, setPatientId] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<string>("pay_later");
-  const [walletBalance, setWalletBalance] = useState<number | null>(null);
-  const [hasWallet, setHasWallet] = useState(false);
   const [providerServices, setProviderServices] = useState<ProviderServiceItem[]>([]);
   const [selectedProviderService, setSelectedProviderService] = useState<ProviderServiceItem | null>(null);
-  
+  const [step, setStep] = useState<"details" | "payment">("details");
+  const [pendingAppointmentId, setPendingAppointmentId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string>("");
+
   const { toast } = useToast();
   const { user } = useAuth();
 
