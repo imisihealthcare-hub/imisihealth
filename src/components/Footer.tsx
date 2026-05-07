@@ -138,9 +138,7 @@ const Footer = () => {
             <div key={category}>
               <h4 className="font-semibold text-white mb-4">{category}</h4>
               <ul className="space-y-3">
-                {links.map((link) => {
-                  const label = typeof link === "string" ? link : link.label;
-                  const href = typeof link === "string" ? "#" : link.href;
+                {links.map(({ label, href }) => {
                   const isRoute = href.startsWith("/");
                   return (
                     <li key={label}>
@@ -172,15 +170,15 @@ const Footer = () => {
             © 2026 imisi HealthCARE LTD. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <a href="#" className="text-sm text-white/60 hover:text-white transition-colors">
+            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
               Terms
-            </a>
-            <a href="#" className="text-sm text-white/60 hover:text-white transition-colors">
+            </Link>
+            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
               Privacy
-            </a>
-            <a href="#" className="text-sm text-white/60 hover:text-white transition-colors">
+            </Link>
+            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
               Cookies
-            </a>
+            </Link>
           </div>
         </div>
       </div>
