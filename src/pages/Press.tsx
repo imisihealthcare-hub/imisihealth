@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
+import SEO from "@/components/SEO";
 import { ExternalLink, Megaphone } from "lucide-react";
 import IconBadge from "@/components/ui/IconBadge";
 
@@ -22,6 +23,24 @@ const pressItems = [
 const Press = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Press & Media — imisi Health Coverage"
+        description="Latest press, media coverage and announcements about imisi Health, Nigeria's AI-powered healthcare marketplace."
+        path="/press"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "imisi Health Press & Media",
+          url: "https://www.imisihealth.com/press",
+          hasPart: pressItems.map((p) => ({
+            "@type": "Article",
+            headline: p.title,
+            publisher: { "@type": "Organization", name: p.outlet },
+            datePublished: p.date,
+            url: p.href,
+          })),
+        }}
+      />
       <Header />
       <main className="container mx-auto px-4 py-20 md:py-28">
         <div className="max-w-3xl mx-auto">

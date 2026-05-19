@@ -8,10 +8,16 @@ import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
 import AssistantBanner from "@/components/AssistantBanner";
+import SEO from "@/components/SEO";
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="imisi Health — AI-powered Healthcare Marketplace in Nigeria"
+        description="Triage symptoms with the imisi AI assistant, match with verified Nigerian doctors, labs and pharmacies, and pay — all in under 10 minutes."
+        path="/"
+      />
       <Header />
       <main>
         <HowItWorksSection />

@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnimatedStat from "@/components/AnimatedStat";
 import DashboardFAB from "@/components/DashboardFAB";
+import SEO from "@/components/SEO";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 import { Heart, Shield, Target, Zap, Globe, Database, Linkedin } from "lucide-react";
@@ -53,6 +54,17 @@ const About = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="About imisi Health — Mission, Team & FAQs"
+        description="Learn how imisi Health is building Nigeria's intelligent health OS — our mission, founding team, values and answers to common questions about verified providers and payments."
+        path="/about"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          name: "About imisi Health",
+          url: "https://www.imisihealth.com/about",
+        }}
+      />
       <Header />
       
       {/* Hero Section */}
