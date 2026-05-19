@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DashboardFAB from "@/components/DashboardFAB";
+import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -422,6 +423,18 @@ const Marketplace = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Healthcare Marketplace — Verified Nigerian Doctors, Labs & Pharmacies"
+        description="Search verified hospitals, doctors, labs, pharmacies and HMO plans across Nigeria. Book consultations and pay securely with imisi Health."
+        path="/marketplace"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "MedicalBusiness",
+          name: "imisi Health Marketplace",
+          url: "https://www.imisihealth.com/marketplace",
+          areaServed: "Nigeria",
+        }}
+      />
       <Header />
       <main className="pt-20 md:pt-24">
         {/* Hero Section */}
