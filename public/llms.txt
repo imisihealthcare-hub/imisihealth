@@ -1,0 +1,18 @@
+# imisi Health
+
+> Nigeria's AI-powered healthcare marketplace. Patients chat with the imisi Personal Health Assistant to triage symptoms, get matched with verified providers, book appointments, and pay — end-to-end in under 10 minutes.
+
+imisi Health is the digital infrastructure connecting patients, doctors, hospitals, pharmacies, labs and HMOs through one intelligent layer. Core services include telemedicine, diagnostics bookings, pharmaceuticals, the DOT HMO health insurance marketplace, and the imisiPay wallet.
+
+## Pages
+
+- [Home](/): Overview of the imisi Health platform, AI assistant, and core services.
+- [About](/about): Company mission, team, values, and frequently asked questions.
+- [Marketplace](/marketplace): Search and book verified Nigerian healthcare providers, labs, pharmacies and HMO plans.
+- [Press](/press): Media coverage and announcements about imisi Health.
+- [API Documentation](/api-docs): Partner API gateway for integrating imisi Health services.
+
+## Optional
+
+- [Patient Sign-in](/patient-auth): Account access for patients.
+- [Provider Sign-in](/provider-auth): Account access for healthcare providers.
