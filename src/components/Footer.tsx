@@ -143,7 +143,7 @@ const Footer = () => {
                     <li key={label}>
                       {disabled ? (
                         <span
-                          className="text-white/40 text-sm cursor-not-allowed"
+                          className="text-white/70 text-sm cursor-not-allowed"
                           aria-disabled="true"
                           title="Coming soon"
                         >
@@ -173,17 +173,17 @@ const Footer = () => {
         </div>
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-white/80">
             © 2026 imisi HealthCARE LTD. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <span className="text-sm text-white/40 cursor-not-allowed" aria-disabled="true" title="Coming soon">
+            <span className="text-sm text-white/70 cursor-not-allowed" aria-disabled="true" title="Coming soon">
               Terms
             </span>
-            <span className="text-sm text-white/40 cursor-not-allowed" aria-disabled="true" title="Coming soon">
+            <span className="text-sm text-white/70 cursor-not-allowed" aria-disabled="true" title="Coming soon">
               Privacy
             </span>
-            <Link to="/about" className="text-sm text-white/60 hover:text-white transition-colors">
+            <Link to="/about" className="text-sm text-white/80 hover:text-white transition-colors">
               Cookies
             </Link>
           </div>
