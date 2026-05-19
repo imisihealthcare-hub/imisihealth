@@ -18,7 +18,7 @@ const Index = () => {
         description="Triage symptoms with the imisi AI assistant, match with verified Nigerian doctors, labs and pharmacies, and pay — all in under 10 minutes."
         path="/"
       />
-      <Header>
+      <Header />
       <main>
         <HowItWorksSection />
         <ServicesSection />

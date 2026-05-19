@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnimatedStat from "@/components/AnimatedStat";
 import DashboardFAB from "@/components/DashboardFAB";
+import SEO from "@/components/SEO";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 import { Heart, Shield, Target, Zap, Globe, Database, Linkedin } from "lucide-react";
