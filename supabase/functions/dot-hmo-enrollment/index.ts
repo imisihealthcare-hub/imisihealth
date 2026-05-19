@@ -131,9 +131,9 @@ serve(async (req) => {
           ok: true,
           enrollment: data,
           payment_instructions: {
-            bank_name: "imisi Health (Confam Microfinance Bank)",
-            account_name: "imisi Health Limited",
-            account_number: "0123456789",
+            bank_name: "DOT Microfinance Bank",
+            account_name: "imisi HealthCARE LTD",
+            account_number: "1006790022",
             reference: data.id,
             amount: data.amount_naira,
           },
