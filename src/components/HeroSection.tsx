@@ -60,6 +60,8 @@ const HeroSection = () => {
               alt="imisi unified intelligent health operating system connecting hospitals, doctors, patients, pharmacies, labs, ambulances and HMOs"
               width={1280}
               height={1024}
+              loading="eager"
+              fetchPriority="high"
               className="relative w-full h-auto rounded-3xl shadow-2xl border border-border/30"
             />
           </div>
