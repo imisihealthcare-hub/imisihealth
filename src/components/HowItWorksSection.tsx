@@ -15,7 +15,11 @@ const steps = [
   },
   {
     number: "03",
-    icon: Play,
+    icon: (props: { className?: string }) => (
+      <svg viewBox="0 0 24 24" className={props.className} fill="currentColor" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round">
+        <path d="M8 5.5v13a1 1 0 0 0 1.55.83l10-6.5a1 1 0 0 0 0-1.66l-10-6.5A1 1 0 0 0 8 5.5Z" />
+      </svg>
+    ),
     title: "Connect and Take Action",
     description: "Consult a healthcare professional via chat, voice, or video, book diagnostic tests, locate medicines, or activate insurance support—all within a single platform and without delays.",
   },
