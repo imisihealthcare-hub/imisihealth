@@ -2,7 +2,9 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Send, Bot, User, LogOut, RotateCcw, Calendar, CheckCircle } from "lucide-react";
+import { Sparkles, Send, Bot, User, LogOut, RotateCcw, Calendar, CheckCircle, Crown } from "lucide-react";
+
+const FREE_MESSAGE_LIMIT = 100;
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -548,8 +550,20 @@ const HealthAssistantChat = () => {
     return assistantContent;
   };
 
+  const userMessageCount = messages.filter(m => m.role === "user").length;
+  const remainingMessages = Math.max(0, FREE_MESSAGE_LIMIT - userMessageCount);
+  const limitReached = !!user && userMessageCount >= FREE_MESSAGE_LIMIT;
+
   const handleSend = async () => {
     if (!input.trim() || isTyping) return;
+    if (limitReached) {
+      toast({
+        title: "Free message limit reached",
+        description: `You've used all ${FREE_MESSAGE_LIMIT} free messages. Upgrade to Premium to continue chatting with imisi.`,
+        variant: "destructive",
+      });
+      return;
+    }
     const userContent = input.trim();
     const savedUserId = await saveMessage("user", userContent);
 
@@ -742,6 +756,33 @@ const HealthAssistantChat = () => {
           </div>
         )}
 
+        {/* Free usage meter / upgrade prompt */}
+        {user && !isLoadingHistory && (
+          limitReached ? (
+            <div className="mx-3 mb-2 mt-1 rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 to-accent/10 p-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
+                  <Crown className="w-4 h-4 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-foreground">You've reached your {FREE_MESSAGE_LIMIT} free messages</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Upgrade to imisi Premium for unlimited conversations with your personal health assistant.</p>
+                </div>
+                <Button size="sm" variant="hero" onClick={() => navigate("/wallet?upgrade=premium")} className="shrink-0">
+                  Upgrade
+                </Button>
+              </div>
+            </div>
+          ) : remainingMessages <= 10 ? (
+            <div className="px-4 pb-1 pt-1 flex items-center justify-between text-xs text-muted-foreground">
+              <span>{remainingMessages} free message{remainingMessages === 1 ? "" : "s"} left</span>
+              <button onClick={() => navigate("/wallet?upgrade=premium")} className="text-primary font-medium hover:underline">
+                Upgrade to Premium
+              </button>
+            </div>
+          ) : null
+        )}
+
         {/* Input Area */}
         <div className="p-3 border-t border-border/50 bg-card">
           <div className="flex items-center gap-2">
@@ -751,9 +792,9 @@ const HealthAssistantChat = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Ask about symptoms, lab results, prescriptions, insurance..."
-              className="flex-1 bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
-              disabled={isTyping || isLoadingHistory}
+              placeholder={limitReached ? "Upgrade to Premium to keep chatting…" : "Ask about symptoms, lab results, prescriptions, insurance..."}
+              className="flex-1 bg-muted/50 border border-border/50 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all disabled:opacity-60"
+              disabled={isTyping || isLoadingHistory || limitReached}
             />
             <Button
               data-auto-send
