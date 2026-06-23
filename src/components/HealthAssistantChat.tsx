@@ -756,16 +756,6 @@ const HealthAssistantChat = () => {
           </div>
         )}
 
-        {/* Input Area */}
-        <div className="p-3 border-t border-border/50 bg-card">
-          <div className="flex items-center gap-2">
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Ask about symptoms, lab results, prescriptions, insurance..."
         {/* Free usage meter / upgrade prompt */}
         {user && !isLoadingHistory && (
           limitReached ? (
