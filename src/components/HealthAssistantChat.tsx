@@ -550,8 +550,20 @@ const HealthAssistantChat = () => {
     return assistantContent;
   };
 
+  const userMessageCount = messages.filter(m => m.role === "user").length;
+  const remainingMessages = Math.max(0, FREE_MESSAGE_LIMIT - userMessageCount);
+  const limitReached = !!user && userMessageCount >= FREE_MESSAGE_LIMIT;
+
   const handleSend = async () => {
     if (!input.trim() || isTyping) return;
+    if (limitReached) {
+      toast({
+        title: "Free message limit reached",
+        description: `You've used all ${FREE_MESSAGE_LIMIT} free messages. Upgrade to Premium to continue chatting with imisi.`,
+        variant: "destructive",
+      });
+      return;
+    }
     const userContent = input.trim();
     const savedUserId = await saveMessage("user", userContent);
 
