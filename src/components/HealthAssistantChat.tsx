@@ -2,7 +2,9 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Send, Bot, User, LogOut, RotateCcw, Calendar, CheckCircle } from "lucide-react";
+import { Sparkles, Send, Bot, User, LogOut, RotateCcw, Calendar, CheckCircle, Crown } from "lucide-react";
+
+const FREE_MESSAGE_LIMIT = 100;
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
