@@ -1,4 +1,4 @@
-import { Mail, Phone, Linkedin, Youtube, Instagram } from "lucide-react";
+import { Mail, Phone, MapPin, Linkedin, Youtube, Instagram } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Button } from "./ui/button";
