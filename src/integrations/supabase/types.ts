@@ -1982,24 +1982,15 @@ export type Database = {
           provider_type: string
         }[]
       }
-      has_active_ehr_consent:
-        | {
-            Args: {
-              _patient_id: string
-              _provider_user_id: string
-              _resource_type?: string
-            }
-            Returns: boolean
-          }
-        | {
-            Args: {
-              _facility_id?: string
-              _patient_id: string
-              _provider_user_id: string
-              _resource_type?: string
-            }
-            Returns: boolean
-          }
+      has_active_ehr_consent: {
+        Args: {
+          _facility_id?: string
+          _patient_id: string
+          _provider_user_id: string
+          _resource_type?: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2007,16 +1998,8 @@ export type Database = {
         }
         Returns: boolean
       }
-      patient_has_appointment_with_provider: {
-        Args: { _patient_user_id: string; _provider_id: string }
-        Returns: boolean
-      }
       provider_has_appointment_with_patient: {
         Args: { _patient_id: string; _provider_user_id: string }
-        Returns: boolean
-      }
-      provider_has_facility_affiliation: {
-        Args: { _facility_id: string; _provider_user_id: string }
         Returns: boolean
       }
     }

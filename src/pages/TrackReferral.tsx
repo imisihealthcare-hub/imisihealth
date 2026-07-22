@@ -109,45 +109,22 @@ const TrackReferral = () => {
 
   const loadReferral = async (trackingToken: string) => {
     try {
-      // Fetch referral by tracking token
-      const { data: refData, error: refError } = await supabase
-        .from("provider_referrals")
-        .select("*")
-        .eq("tracking_token", trackingToken)
-        .maybeSingle();
+      const { data, error: fnError } = await supabase.functions.invoke("track-referral", {
+        body: { token: trackingToken },
+      });
 
-      if (refError) throw refError;
-      if (!refData) {
-        setError("Referral not found. Please check your tracking link.");
+      if (fnError || !data?.ok) {
+        setError(data?.error === "Not found"
+          ? "Referral not found. Please check your tracking link."
+          : "Something went wrong. Please try again.");
         setLoading(false);
         return;
       }
 
-      const referralData = refData as ReferralData;
-      setReferral(referralData);
-
-      // Fetch status history and provider info in parallel
-      const [historyResult, referringResult, receivingResult] = await Promise.all([
-        supabase
-          .from("referral_status_history")
-          .select("id, status, notes, created_at")
-          .eq("referral_id", referralData.id)
-          .order("created_at", { ascending: true }),
-        supabase
-          .from("providers")
-          .select("full_name, provider_type, address")
-          .eq("id", referralData.referring_provider_id)
-          .maybeSingle(),
-        supabase
-          .from("providers")
-          .select("full_name, provider_type, address")
-          .eq("id", referralData.receiving_provider_id)
-          .maybeSingle(),
-      ]);
-
-      if (historyResult.data) setHistory(historyResult.data as StatusHistoryEntry[]);
-      if (referringResult.data) setReferringProvider(referringResult.data as ProviderInfo);
-      if (receivingResult.data) setReceivingProvider(receivingResult.data as ProviderInfo);
+      setReferral(data.referral as ReferralData);
+      setHistory((data.history ?? []) as StatusHistoryEntry[]);
+      if (data.referring_provider) setReferringProvider(data.referring_provider as ProviderInfo);
+      if (data.receiving_provider) setReceivingProvider(data.receiving_provider as ProviderInfo);
     } catch (err) {
       console.error("Error loading referral:", err);
       setError("Something went wrong. Please try again.");

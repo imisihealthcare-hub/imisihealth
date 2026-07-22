@@ -41,3 +41,9 @@ verify_jwt = false
 
 [functions.fulfill-payment]
 verify_jwt = false
+
+[functions.track-referral]
+verify_jwt = false
+
+[functions.referral-leaderboard]
+verify_jwt = false
