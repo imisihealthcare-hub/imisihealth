@@ -118,7 +118,7 @@ const ProviderDetail = () => {
         });
 
         setServices((servicesRes.data || []) as ProviderService[]);
-        setReviews((reviewsRes.data || []) as ReviewItem[]);
+        setReviews(((reviewsRes.data as any[]) || []) as ReviewItem[]);
       } else if (identifier.startsWith("dir-")) {
         // Directory provider
         const idx = parseInt(identifier.replace("dir-", ""));
