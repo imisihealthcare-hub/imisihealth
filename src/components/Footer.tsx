@@ -1,4 +1,4 @@
-import { Mail, Phone, Linkedin, Youtube, Instagram } from "lucide-react";
+import { Mail, Phone, MapPin, Linkedin, Youtube, Instagram } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Button } from "./ui/button";
@@ -80,11 +80,15 @@ const Footer = () => {
               Nigeria's leading AI-powered healthcare marketplace. Connecting patients with quality care, faster than ever.
             </p>
             <div className="space-y-3 mb-6">
-              <a href="mailto:contact@imisihealth.com" className="flex items-center gap-3 text-white/80 hover:text-white transition-colors">
+              <p className="flex items-start gap-3 text-white/80 text-sm">
+                <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
+                2 Chinda Street, off Stadium Road, Elekahia, Port Harcourt, Rivers State
+              </p>
+              <a href="mailto:contact@imisihealth.com" className="flex items-center gap-3 text-white/80 hover:text-white transition-colors text-sm">
                 <Mail className="w-4 h-4" />
                 contact@imisihealth.com
               </a>
-              <a href="tel:+2349164738883" className="flex items-center gap-3 text-white/80 hover:text-white transition-colors">
+              <a href="tel:+2349164738883" className="flex items-center gap-3 text-white/80 hover:text-white transition-colors text-sm">
                 <Phone className="w-4 h-4" />
                 +234 916 473 8883
               </a>
