@@ -143,13 +143,17 @@ const ProviderDetail = () => {
         });
 
         // Fetch reviews for directory providers
+        const { data: { session: dirSession } } = await supabase.auth.getSession();
+        const dirRatingsSelect = dirSession
+          ? "id, rating, review_text, created_at, user_id"
+          : "id, rating, review_text, created_at";
         const { data: reviewData } = await supabase
           .from("provider_ratings")
-          .select("id, rating, review_text, created_at, user_id")
+          .select(dirRatingsSelect)
           .eq("provider_identifier", identifier)
           .order("created_at", { ascending: false });
 
-        setReviews((reviewData || []) as ReviewItem[]);
+        setReviews(((reviewData as any[]) || []) as ReviewItem[]);
       }
 
       setLoading(false);
