@@ -45,45 +45,21 @@ const ReferralLeaderboard = () => {
 
   const fetchLeaderboard = async () => {
     try {
-      const { data: codes } = await supabase
-        .from("referral_codes")
-        .select("*")
-        .eq("is_active", true)
-        .order("total_earned", { ascending: false });
-
-      if (!codes || codes.length === 0) {
+      const { data, error } = await supabase.functions.invoke("referral-leaderboard", { body: {} });
+      if (error || !data?.ok) {
         setLeaders([]);
-        setLoading(false);
         return;
       }
-
-      const codeIds = codes.map((c) => c.id);
-      const userIds = codes.map((c) => c.user_id);
-
-      const [signupsRes, profilesRes] = await Promise.all([
-        supabase.from("referral_signups").select("*").in("referral_code_id", codeIds),
-        supabase.from("profiles").select("user_id, full_name").in("user_id", userIds),
-      ]);
-
-      const signups = signupsRes.data || [];
-      const profiles = profilesRes.data || [];
-
-      const profileMap = new Map(profiles.map((p) => [p.user_id, p.full_name]));
-
-      const entries: LeaderboardEntry[] = codes.map((c) => {
-        const mySignups = signups.filter((s) => s.referral_code_id === c.id);
-        return {
-          user_id: c.user_id,
-          code: c.code,
-          total_earned: Number(c.total_earned),
-          total_paid_out: Number(c.total_paid_out),
-          referral_count: mySignups.length,
-          full_paid_count: mySignups.filter((s) => s.is_fully_paid).length,
-          display_name: profileMap.get(c.user_id) || "Anonymous",
-        };
-      });
-
-      setLeaders(entries.filter((e) => e.referral_count > 0));
+      const entries: LeaderboardEntry[] = (data.leaders ?? []).map((l: any) => ({
+        user_id: "",
+        code: l.code,
+        total_earned: 0,
+        total_paid_out: 0,
+        referral_count: l.referral_count,
+        full_paid_count: l.full_paid_count,
+        display_name: l.display_name,
+      }));
+      setLeaders(entries);
     } catch (err) {
       console.error(err);
     } finally {
