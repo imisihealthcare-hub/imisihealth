@@ -73,9 +73,17 @@ const ProviderDetail = () => {
         const dbId = identifier.replace("db-", "");
         setIsDbProvider(true);
 
+        const { data: { session } } = await supabase.auth.getSession();
+        const providerSelect = session
+          ? "id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status, available_hours"
+          : "id, full_name, provider_type, latitude, longitude, verification_status, available_hours";
+        const ratingsSelect = session
+          ? "id, rating, review_text, created_at, user_id"
+          : "id, rating, review_text, created_at";
+
         const [providerRes, servicesRes, reviewsRes] = await Promise.all([
           supabase.from("providers")
-            .select("id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status, available_hours")
+            .select(providerSelect)
             .eq("id", dbId)
             .single(),
           supabase.from("provider_services")
@@ -84,7 +92,7 @@ const ProviderDetail = () => {
             .eq("is_active", true)
             .order("price", { ascending: true }),
           supabase.from("provider_ratings")
-            .select("id, rating, review_text, created_at, user_id")
+            .select(ratingsSelect)
             .eq("provider_identifier", identifier)
             .order("created_at", { ascending: false }),
         ]);
@@ -94,14 +102,14 @@ const ProviderDetail = () => {
           return;
         }
 
-        const p = providerRes.data;
+        const p = providerRes.data as any;
         setProvider({
           id: identifier,
           name: p.full_name,
           type: p.provider_type,
           specialty: `Verified ${p.provider_type.charAt(0).toUpperCase() + p.provider_type.slice(1)}`,
-          location: p.address,
-          phone: p.phone_number,
+          location: p.address ?? "Sign in to view address",
+          phone: p.phone_number ?? "",
           lat: Number(p.latitude) || 0,
           lng: Number(p.longitude) || 0,
           verified: p.verification_status === "approved",
@@ -110,7 +118,7 @@ const ProviderDetail = () => {
         });
 
         setServices((servicesRes.data || []) as ProviderService[]);
-        setReviews((reviewsRes.data || []) as ReviewItem[]);
+        setReviews(((reviewsRes.data as any[]) || []) as ReviewItem[]);
       } else if (identifier.startsWith("dir-")) {
         // Directory provider
         const idx = parseInt(identifier.replace("dir-", ""));
@@ -135,13 +143,17 @@ const ProviderDetail = () => {
         });
 
         // Fetch reviews for directory providers
+        const { data: { session: dirSession } } = await supabase.auth.getSession();
+        const dirRatingsSelect = dirSession
+          ? "id, rating, review_text, created_at, user_id"
+          : "id, rating, review_text, created_at";
         const { data: reviewData } = await supabase
           .from("provider_ratings")
-          .select("id, rating, review_text, created_at, user_id")
+          .select(dirRatingsSelect)
           .eq("provider_identifier", identifier)
           .order("created_at", { ascending: false });
 
-        setReviews((reviewData || []) as ReviewItem[]);
+        setReviews(((reviewData as any[]) || []) as ReviewItem[]);
       }
 
       setLoading(false);

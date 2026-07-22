@@ -183,10 +183,15 @@ const Marketplace = () => {
   useEffect(() => {
     const fetchProviders = async () => {
       try {
-        const { data, error } = await supabase
+        const { data: { session } } = await supabase.auth.getSession();
+        const selectCols = session
+          ? "id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status, available_hours"
+          : "id, full_name, provider_type, latitude, longitude, verification_status, available_hours";
+        const { data: rawData, error } = await supabase
           .from("providers")
-          .select("id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status, available_hours")
+          .select(selectCols)
           .eq("verification_status", "approved");
+        const data = rawData as any[] | null;
 
         if (error) throw error;
 
@@ -232,8 +237,8 @@ const Marketplace = () => {
               name: p.full_name,
               type: p.provider_type,
               specialty: `Verified ${typeLabel}`,
-              location: p.address,
-              state: extractState(p.address),
+              location: p.address ?? "Sign in to view",
+              state: extractState(p.address ?? ""),
               rating: 0,
               reviews: 0,
               availability: availText,
@@ -244,7 +249,7 @@ const Marketplace = () => {
               verified: true,
               lat: Number(p.latitude) || 6.5244,
               lng: Number(p.longitude) || 3.3792,
-              phone: p.phone_number,
+              phone: p.phone_number ?? "",
               isFromDb: true,
               dbServices: providerServices.length > 0 ? providerServices : undefined,
             };
