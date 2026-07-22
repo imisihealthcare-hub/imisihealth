@@ -183,10 +183,15 @@ const Marketplace = () => {
   useEffect(() => {
     const fetchProviders = async () => {
       try {
-        const { data, error } = await supabase
+        const { data: { session } } = await supabase.auth.getSession();
+        const selectCols = session
+          ? "id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status, available_hours"
+          : "id, full_name, provider_type, latitude, longitude, verification_status, available_hours";
+        const { data: rawData, error } = await supabase
           .from("providers")
-          .select("id, full_name, provider_type, address, phone_number, latitude, longitude, verification_status, available_hours")
+          .select(selectCols)
           .eq("verification_status", "approved");
+        const data = rawData as any[] | null;
 
         if (error) throw error;
 
