@@ -26,6 +26,7 @@ import NotFound from "./pages/NotFound";
 import ApiDocs from "./pages/ApiDocs";
 import Press from "./pages/Press";
 import ConfamHealth from "./pages/ConfamHealth";
+import ConfamConfirmation from "./pages/ConfamConfirmation";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +60,8 @@ const App = () => (
               <Route path="/api-docs" element={<ApiDocs />} />
               <Route path="/press" element={<Press />} />
               <Route path="/confam-health" element={<ConfamHealth />} />
+              <Route path="/confam-health/confirmation" element={<ConfamConfirmation />} />
+
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

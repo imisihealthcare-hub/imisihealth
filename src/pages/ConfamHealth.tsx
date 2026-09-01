@@ -177,11 +177,13 @@ const ConfamHealth = () => {
     if (enrollmentId) {
       await supabase
         .from("confam_enrollments" as any)
-        .update({ payment_reference: reference, status: "active", activated_at: new Date().toISOString() })
+        .update({ payment_reference: reference })
         .eq("id", enrollmentId);
     }
-    setStep("success");
+    setOpen(false);
+    navigate(`/confam-health/confirmation?reference=${encodeURIComponent(reference)}${enrollmentId ? `&enrollment=${enrollmentId}` : ""}`);
   };
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -580,9 +582,11 @@ const ConfamHealth = () => {
               email={form.email}
               relatedEntityId={enrollmentId ?? undefined}
               metadata={{ plan_type: plan.id, referral_code: form.referral_code || null }}
+              callbackUrl={`${window.location.origin}/confam-health/confirmation${enrollmentId ? `?enrollment=${enrollmentId}` : ""}`}
               onSuccess={(reference) => onPaid(reference)}
             />
           )}
+
 
           {step === "success" && (
             <div className="text-center space-y-4 py-4">
