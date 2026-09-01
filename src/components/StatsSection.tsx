@@ -50,6 +50,7 @@ const StatsSection = () => {
                   <img src="/partners/lovable.png" alt="Lovable" className="h-8 md:h-10 w-auto object-contain shrink-0" />
                   <img src="/partners/nappmed.jpg" alt="NAPPMED" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                   <img src="/partners/mdcan.webp" alt="MDCAN" className="h-10 md:h-12 w-auto object-contain shrink-0" />
+                  <img src="/partners/nhia.png" alt="National Health Insurance Authority (NHIA)" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                 </div>
               ))}
             </div>
