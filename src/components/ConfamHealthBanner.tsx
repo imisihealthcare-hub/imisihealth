@@ -43,7 +43,7 @@ const ConfamHealthBanner = () => {
               navigate("/confam-health");
             }}
           >
-            See plans & enrol
+            See plans & enroll
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
