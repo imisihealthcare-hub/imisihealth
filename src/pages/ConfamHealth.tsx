@@ -249,7 +249,32 @@ const ConfamHealth = () => {
                 Compare the plans
               </Button>
             </div>
+
+            {/* What's covered — vector chips */}
+            <div className="flex flex-wrap gap-3 mt-8">
+              {[
+                { icon: Stethoscope, label: "Consultations" },
+                { icon: Pill, label: "Medications" },
+                { icon: FlaskConical, label: "Lab tests" },
+                { icon: BedDouble, label: "Admission" },
+                { icon: Ambulance, label: "Emergency evacuation" },
+                { icon: Eye, label: "Dental & optical" },
+                { icon: Baby, label: "Maternity care" },
+              ].map(({ icon: Icon, label }) => (
+                <div
+                  key={label}
+                  className="flex items-center gap-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2"
+                >
+                  <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/15">
+                    <Icon className="w-4 h-4 text-white" />
+                  </span>
+                  <span className="text-sm font-medium text-white/90">{label}</span>
+                </div>
+              ))}
+            </div>
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+
               {[
                 ["Up to ₦400,000", "cover per year"],
                 ["Tier 4", "hospital access"],
