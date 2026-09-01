@@ -60,6 +60,8 @@ const App = () => (
               <Route path="/api-docs" element={<ApiDocs />} />
               <Route path="/press" element={<Press />} />
               <Route path="/confam-health" element={<ConfamHealth />} />
+              <Route path="/confam-health/confirmation" element={<ConfamConfirmation />} />
+
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
