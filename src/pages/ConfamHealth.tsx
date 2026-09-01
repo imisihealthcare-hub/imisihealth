@@ -285,10 +285,10 @@ const ConfamHealth = () => {
                   <Card
                     key={p.id}
                     onClick={() => setSelected(p.id)}
-                    className={`cursor-pointer transition-all ${active ? "ring-2 ring-primary shadow-lg" : "hover:shadow-md"}`}
+                    className={`cursor-pointer transition-all h-full flex flex-col ${active ? "ring-2 ring-primary shadow-lg" : "hover:shadow-md"}`}
                   >
-                    <CardContent className="pt-6">
-                      <div className="flex items-center justify-between mb-3">
+                    <CardContent className="pt-6 flex flex-col flex-1">
+                      <div className="flex items-center justify-between mb-3 min-h-[28px]">
                         <h3 className="font-semibold">{p.label}</h3>
                         {p.badge && <Badge>{p.badge}</Badge>}
                       </div>
@@ -316,11 +316,12 @@ const ConfamHealth = () => {
                         Works out to {naira(p.effectivePerMonth)}/month
                         {p.savingsNote ? ` · ${p.savingsNote}` : ""}
                       </p>
-                      <Button className="w-full mt-4" onClick={(e) => { e.stopPropagation(); startEnrollment(p.id); }}>
+                      <Button className="w-full mt-auto pt-0 !mt-6" onClick={(e) => { e.stopPropagation(); startEnrollment(p.id); }}>
                         Enroll on {p.label}
                       </Button>
                     </CardContent>
                   </Card>
+
                 );
               })}
             </div>
