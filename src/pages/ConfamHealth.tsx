@@ -580,9 +580,11 @@ const ConfamHealth = () => {
               email={form.email}
               relatedEntityId={enrollmentId ?? undefined}
               metadata={{ plan_type: plan.id, referral_code: form.referral_code || null }}
+              callbackUrl={`${window.location.origin}/confam-health/confirmation${enrollmentId ? `?enrollment=${enrollmentId}` : ""}`}
               onSuccess={(reference) => onPaid(reference)}
             />
           )}
+
 
           {step === "success" && (
             <div className="text-center space-y-4 py-4">
