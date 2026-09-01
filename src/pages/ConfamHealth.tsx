@@ -177,11 +177,13 @@ const ConfamHealth = () => {
     if (enrollmentId) {
       await supabase
         .from("confam_enrollments" as any)
-        .update({ payment_reference: reference, status: "active", activated_at: new Date().toISOString() })
+        .update({ payment_reference: reference })
         .eq("id", enrollmentId);
     }
-    setStep("success");
+    setOpen(false);
+    navigate(`/confam-health/confirmation?reference=${encodeURIComponent(reference)}${enrollmentId ? `&enrollment=${enrollmentId}` : ""}`);
   };
+
 
   return (
     <div className="min-h-screen bg-background">
