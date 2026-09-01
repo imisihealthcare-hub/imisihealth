@@ -316,9 +316,12 @@ const ConfamHealth = () => {
                         Works out to {naira(p.effectivePerMonth)}/month
                         {p.savingsNote ? ` · ${p.savingsNote}` : ""}
                       </p>
-                      <Button className="w-full mt-auto pt-0 !mt-6" onClick={(e) => { e.stopPropagation(); startEnrollment(p.id); }}>
-                        Enroll on {p.label}
-                      </Button>
+                      <div className="mt-auto pt-6">
+                        <Button className="w-full" onClick={(e) => { e.stopPropagation(); startEnrollment(p.id); }}>
+                          Enroll on {p.label}
+                        </Button>
+                      </div>
+
                     </CardContent>
                   </Card>
 
