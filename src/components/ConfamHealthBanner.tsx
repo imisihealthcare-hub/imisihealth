@@ -11,7 +11,7 @@ const ConfamHealthBanner = () => {
 
   return (
     <div className="fixed bottom-4 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:max-w-md z-50 animate-slide-up">
-      <div className="relative rounded-2xl shadow-2xl overflow-hidden text-white" style={{ backgroundColor: "#000ec3" }}>
+      <div className="relative rounded-2xl shadow-2xl overflow-hidden text-white" style={{ backgroundColor: "#19006C" }}>
         <button
           onClick={() => setIsVisible(false)}
           className="absolute top-3 right-3 p-1 rounded-full hover:bg-white/20 transition-colors"
@@ -37,7 +37,7 @@ const ConfamHealthBanner = () => {
 
           <Button
             size="sm"
-            className="bg-white text-[#000ec3] hover:bg-white/90 font-semibold w-full"
+            className="bg-white text-[#19006C] hover:bg-white/90 font-semibold w-full"
             onClick={() => {
               setIsVisible(false);
               navigate("/marketplace");
