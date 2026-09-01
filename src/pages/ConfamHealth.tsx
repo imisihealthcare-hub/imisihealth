@@ -209,7 +209,7 @@ const ConfamHealth = () => {
           <div className="container mx-auto px-4 py-16 md:py-24 max-w-5xl">
             <Badge variant="secondary" className="mb-4">Confam Health · Live</Badge>
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4">
-              NHIA compliant micro-health insurance plan you can trust 24/7 — from ₦2,160 a month
+              NHIA-compliant micro-health insurance plan you can trust 24/7 — from ₦2,160 a month
             </h1>
             <p className="text-white/85 text-base md:text-lg max-w-2xl mb-6">
               One clear price. One clear limit. Consultations, medications, lab tests, emergency evacuation and
