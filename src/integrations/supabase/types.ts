@@ -403,6 +403,38 @@ export type Database = {
         }
         Relationships: []
       }
+      confam_renewal_reminders: {
+        Row: {
+          channel: string
+          enrollment_id: string
+          id: string
+          reminder_type: string
+          sent_at: string
+        }
+        Insert: {
+          channel?: string
+          enrollment_id: string
+          id?: string
+          reminder_type: string
+          sent_at?: string
+        }
+        Update: {
+          channel?: string
+          enrollment_id?: string
+          id?: string
+          reminder_type?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "confam_renewal_reminders_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "confam_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       consultation_notes: {
         Row: {
           appointment_id: string | null
