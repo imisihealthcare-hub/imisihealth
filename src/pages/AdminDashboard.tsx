@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import {
   ArrowLeft, CheckCircle, XCircle, Clock, FileText, User, Phone, MapPin,
-  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2, ShieldAlert, Key, Banknote,
+  CreditCard, ExternalLink, Eye, EyeOff, ScrollText, Loader2, ShieldAlert, Key, Banknote, HeartPulse,
 } from "lucide-react";
 import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
 import AdminApiPartners from "@/components/admin/AdminApiPartners";
