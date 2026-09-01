@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export interface PaymentSelectorProps {
   amount: number;
-  purpose: "appointment" | "marketplace_service" | "hmo_enrollment" | "wallet_topup" | "other";
+  purpose: "appointment" | "marketplace_service" | "hmo_enrollment" | "confam_plan" | "wallet_topup" | "other";
   email: string;
   relatedEntityId?: string;
   providerId?: string;

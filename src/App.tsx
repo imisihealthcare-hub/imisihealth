@@ -25,6 +25,7 @@ import TrackReferral from "./pages/TrackReferral";
 import NotFound from "./pages/NotFound";
 import ApiDocs from "./pages/ApiDocs";
 import Press from "./pages/Press";
+import ConfamHealth from "./pages/ConfamHealth";
 
 const queryClient = new QueryClient();
 
@@ -57,6 +58,7 @@ const App = () => (
               <Route path="/track-referral/:token" element={<TrackReferral />} />
               <Route path="/api-docs" element={<ApiDocs />} />
               <Route path="/press" element={<Press />} />
+              <Route path="/confam-health" element={<ConfamHealth />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

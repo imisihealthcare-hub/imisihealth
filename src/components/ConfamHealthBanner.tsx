@@ -32,7 +32,7 @@ const ConfamHealthBanner = () => {
             Health cover you can <span className="text-yellow-300">confam</span>
           </p>
           <p className="text-white/90 text-sm mb-4">
-            Affordable micro-health plans covering consultations, lab tests and medications with verified providers near you.
+            From ₦2,160/month: consultations, drugs, lab tests, emergency evacuation and hospital admission — up to ₦400,000 cover a year.
           </p>
 
           <Button
@@ -40,10 +40,10 @@ const ConfamHealthBanner = () => {
             className="bg-white text-[#19006C] hover:bg-white/90 font-semibold w-full"
             onClick={() => {
               setIsVisible(false);
-              navigate("/marketplace");
+              navigate("/confam-health");
             }}
           >
-            View Confam Health plans
+            See plans & enrol
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
