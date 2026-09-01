@@ -273,7 +273,7 @@ const AdminDashboard = () => {
         </div>
 
         <Tabs defaultValue="pending" className="w-full" onValueChange={setActiveTab}>
-          <TabsList className={`grid w-full mb-6 ${isSuperAdmin ? 'grid-cols-8' : 'grid-cols-7'}`}>
+          <TabsList className={`grid w-full mb-6 ${isSuperAdmin ? 'grid-cols-9' : 'grid-cols-7'}`}>
             <TabsTrigger value="all">All ({providers.length})</TabsTrigger>
             <TabsTrigger value="pending">Pending ({filterProviders("pending").length})</TabsTrigger>
             <TabsTrigger value="approved">Approved ({filterProviders("approved").length})</TabsTrigger>
@@ -282,8 +282,12 @@ const AdminDashboard = () => {
             <TabsTrigger value="audit" className="gap-1"><ScrollText className="w-3 h-3" /> Audit</TabsTrigger>
             <TabsTrigger value="api" className="gap-1"><Key className="w-3 h-3" /> API</TabsTrigger>
             {isSuperAdmin && (
+              <TabsTrigger value="confam" className="gap-1"><HeartPulse className="w-3 h-3" /> Confam</TabsTrigger>
+            )}
+            {isSuperAdmin && (
               <TabsTrigger value="admins" className="gap-1"><ShieldAlert className="w-3 h-3" /> Admins</TabsTrigger>
             )}
+
           </TabsList>
 
           {["all", "pending", "approved", "rejected"].map((tab) => (
