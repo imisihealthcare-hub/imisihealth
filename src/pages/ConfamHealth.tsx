@@ -36,7 +36,6 @@ import {
   Ambulance,
   FlaskConical,
   BedDouble,
-  HeartPulse,
   CheckCircle2,
   XCircle,
   Loader2,
@@ -437,7 +436,6 @@ const ConfamHealth = () => {
         {/* Final CTA */}
         <section className="py-14 md:py-20 text-white" style={{ backgroundColor: "#19006C" }}>
           <div className="container mx-auto px-4 max-w-4xl text-center">
-            <HeartPulse className="w-10 h-10 mx-auto mb-4 text-yellow-300" />
             <h2 className="text-2xl md:text-4xl font-bold mb-3">Cover your health before you need it</h2>
             <p className="text-white/85 mb-6 max-w-2xl mx-auto">
               Enrollment takes about two minutes. Pay with your card, your imisiPay wallet or a bank transfer, and your
