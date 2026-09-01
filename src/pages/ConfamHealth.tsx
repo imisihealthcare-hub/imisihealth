@@ -40,7 +40,13 @@ import {
   XCircle,
   Loader2,
   ArrowRight,
+  Pill,
+  Eye,
+  Syringe,
+  Baby,
+  Activity,
 } from "lucide-react";
+
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -205,7 +211,18 @@ const ConfamHealth = () => {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden text-white" style={{ backgroundColor: "#19006C" }}>
-          <div className="container mx-auto px-4 py-16 md:py-24 max-w-5xl">
+          {/* Decorative healthcare vectors */}
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <Stethoscope className="absolute top-10 right-[6%] w-24 h-24 text-white/10 -rotate-12" />
+            <Pill className="absolute top-1/3 right-[22%] w-14 h-14 text-white/10 rotate-12" />
+            <FlaskConical className="absolute bottom-12 right-[10%] w-20 h-20 text-white/10 rotate-6" />
+            <Ambulance className="absolute bottom-8 left-[4%] w-16 h-16 text-white/[0.08] -rotate-6" />
+            <Syringe className="absolute top-16 left-[38%] w-12 h-12 text-white/[0.07] rotate-45" />
+            <Activity className="absolute bottom-1/3 left-[24%] w-20 h-20 text-white/[0.06]" />
+            <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/[0.05] blur-2xl" />
+          </div>
+          <div className="relative container mx-auto px-4 py-16 md:py-24 max-w-5xl">
+
             <Badge variant="secondary" className="mb-4">Confam Health · Live</Badge>
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4">
               NHIA-compliant micro-health insurance plan you can trust 24/7 — from ₦2,160 a month
@@ -232,7 +249,32 @@ const ConfamHealth = () => {
                 Compare the plans
               </Button>
             </div>
+
+            {/* What's covered — vector chips */}
+            <div className="flex flex-wrap gap-3 mt-8">
+              {[
+                { icon: Stethoscope, label: "Consultations" },
+                { icon: Pill, label: "Medications" },
+                { icon: FlaskConical, label: "Lab tests" },
+                { icon: BedDouble, label: "Admission" },
+                { icon: Ambulance, label: "Emergency evacuation" },
+                { icon: Eye, label: "Dental & optical" },
+                { icon: Baby, label: "Maternity care" },
+              ].map(({ icon: Icon, label }) => (
+                <div
+                  key={label}
+                  className="flex items-center gap-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2"
+                >
+                  <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/15">
+                    <Icon className="w-4 h-4 text-white" />
+                  </span>
+                  <span className="text-sm font-medium text-white/90">{label}</span>
+                </div>
+              ))}
+            </div>
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+
               {[
                 ["Up to ₦400,000", "cover per year"],
                 ["Tier 4", "hospital access"],
