@@ -43,6 +43,11 @@ const StatsSection = () => {
                 <div key={setIndex} className="flex gap-12 items-center shrink-0" aria-hidden={setIndex > 0}>
                   <img src={dotHmoLogo} alt="DOT HMO" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                   <img src="/partners/aws-startups.jpg" alt="AWS Startups" className="h-10 md:h-12 w-auto object-contain shrink-0" />
+                  <img src="/partners/microsoft-azure.png" alt="Microsoft Azure" className="h-10 md:h-12 w-auto object-contain shrink-0" />
+                  <img src="/partners/claude.png" alt="Claude" className="h-8 md:h-10 w-auto object-contain shrink-0" />
+                  <img src="/partners/microinsurance-centre-milliman.webp" alt="MicroInsurance Centre at Milliman" className="h-10 md:h-12 w-auto object-contain shrink-0" />
+                  <img src="/partners/zendesk.png" alt="Zendesk" className="h-10 md:h-12 w-auto object-contain shrink-0" />
+                  <img src="/partners/lovable.png" alt="Lovable" className="h-8 md:h-10 w-auto object-contain shrink-0" />
                 </div>
               ))}
             </div>
