@@ -10,7 +10,7 @@ interface SEOProps {
 }
 
 const SITE = "https://www.imisihealth.com";
-const DEFAULT_IMAGE = `${SITE}/og-image.jpg`;
+const DEFAULT_IMAGE = `${SITE}/og-image-v2.jpg`;
 
 const SEO = ({ title, description, path, image, type = "website", jsonLd }: SEOProps) => {
   const url = `${SITE}${path}`;
