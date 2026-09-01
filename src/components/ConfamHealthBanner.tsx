@@ -28,9 +28,10 @@ const ConfamHealthBanner = () => {
             </span>
           </div>
 
-          <p className="text-lg font-bold leading-snug mb-1">
+          <p className="text-lg font-bold leading-snug mb-1" style={{ color: "#FFC94A" }}>
             NHIA-compliant micro-health insurance plan you can trust 24/7
           </p>
+
 
           <p className="text-white/90 text-sm mb-4">
             From ₦2,160/month: consultations, drugs, lab tests, emergency evacuation and hospital admission — up to ₦400,000 cover a year.
