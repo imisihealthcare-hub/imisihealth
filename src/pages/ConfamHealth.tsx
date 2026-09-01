@@ -211,16 +211,10 @@ const ConfamHealth = () => {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden text-white" style={{ backgroundColor: "#19006C" }}>
-          {/* Decorative healthcare vectors */}
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <Stethoscope className="absolute top-10 right-[6%] w-24 h-24 text-white/10 -rotate-12" />
-            <Pill className="absolute top-1/3 right-[22%] w-14 h-14 text-white/10 rotate-12" />
-            <FlaskConical className="absolute bottom-12 right-[10%] w-20 h-20 text-white/10 rotate-6" />
-            <Ambulance className="absolute bottom-8 left-[4%] w-16 h-16 text-white/[0.08] -rotate-6" />
-            <Syringe className="absolute top-16 left-[38%] w-12 h-12 text-white/[0.07] rotate-45" />
-            <Activity className="absolute bottom-1/3 left-[24%] w-20 h-20 text-white/[0.06]" />
             <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/[0.05] blur-2xl" />
           </div>
+
           <div className="relative container mx-auto px-4 py-16 md:py-24 max-w-5xl">
 
             <Badge variant="secondary" className="mb-4">Confam Health · Live</Badge>
