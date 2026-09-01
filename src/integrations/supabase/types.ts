@@ -289,6 +289,72 @@ export type Database = {
         }
         Relationships: []
       }
+      confam_enrollments: {
+        Row: {
+          activated_at: string | null
+          address: string | null
+          amount_naira: number
+          billing_cycle: string
+          city: string | null
+          created_at: string
+          date_of_birth: string | null
+          email: string
+          expires_at: string | null
+          full_name: string
+          gender: string | null
+          id: string
+          payment_reference: string | null
+          phone_number: string
+          referral_code: string | null
+          state: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          address?: string | null
+          amount_naira: number
+          billing_cycle: string
+          city?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email: string
+          expires_at?: string | null
+          full_name: string
+          gender?: string | null
+          id?: string
+          payment_reference?: string | null
+          phone_number: string
+          referral_code?: string | null
+          state?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          address?: string | null
+          amount_naira?: number
+          billing_cycle?: string
+          city?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string
+          expires_at?: string | null
+          full_name?: string
+          gender?: string | null
+          id?: string
+          payment_reference?: string | null
+          phone_number?: string
+          referral_code?: string | null
+          state?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       confam_payment_requests: {
         Row: {
           amount: number
