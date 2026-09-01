@@ -45,7 +45,7 @@ const StatsSection = () => {
                   <img src="/partners/aws-startups.jpg" alt="AWS Startups" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                   <img src="/partners/microsoft-azure.png" alt="Microsoft Azure" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                   <img src="/partners/claude.png" alt="Claude" className="h-8 md:h-10 w-auto object-contain shrink-0" />
-                  <img src="/partners/microinsurance-centre-milliman.webp" alt="MicroInsurance Centre at Milliman" className="h-10 md:h-12 w-auto object-contain shrink-0" />
+                  <img src="/partners/microinsurance-centre-milliman.jpg" alt="MicroInsurance Centre at Milliman" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                   <img src="/partners/zendesk.png" alt="Zendesk" className="h-10 md:h-12 w-auto object-contain shrink-0" />
                   <img src="/partners/lovable.png" alt="Lovable" className="h-8 md:h-10 w-auto object-contain shrink-0" />
                   <img src="/partners/nappmed.jpg" alt="NAPPMED" className="h-10 md:h-12 w-auto object-contain shrink-0" />
