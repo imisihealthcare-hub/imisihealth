@@ -317,10 +317,15 @@ const ConfamHealth = () => {
                         {p.savingsNote ? ` · ${p.savingsNote}` : ""}
                       </p>
                       <div className="mt-auto pt-6">
-                        <Button className="w-full" onClick={(e) => { e.stopPropagation(); startEnrollment(p.id); }}>
+                        <Button
+                          className="w-full text-white hover:opacity-90"
+                          style={{ backgroundColor: "#19006C" }}
+                          onClick={(e) => { e.stopPropagation(); startEnrollment(p.id); }}
+                        >
                           Enroll on {p.label}
                         </Button>
                       </div>
+
 
                     </CardContent>
                   </Card>
