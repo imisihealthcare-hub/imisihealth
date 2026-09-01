@@ -26,6 +26,7 @@ import NotFound from "./pages/NotFound";
 import ApiDocs from "./pages/ApiDocs";
 import Press from "./pages/Press";
 import ConfamHealth from "./pages/ConfamHealth";
+import ConfamConfirmation from "./pages/ConfamConfirmation";
 
 const queryClient = new QueryClient();
 
