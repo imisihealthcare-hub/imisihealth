@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { X, ShieldCheck, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+
+const ConfamHealthBanner = () => {
+  const [isVisible, setIsVisible] = useState(true);
+  const navigate = useNavigate();
+
+  if (!isVisible) return null;
+
+  return (
+    <div className="fixed bottom-4 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:max-w-md z-50 animate-slide-up">
+      <div className="relative rounded-2xl shadow-2xl overflow-hidden text-white" style={{ backgroundColor: "#000ec3" }}>
+        <button
+          onClick={() => setIsVisible(false)}
+          className="absolute top-3 right-3 p-1 rounded-full hover:bg-white/20 transition-colors"
+          aria-label="Close banner"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        <div className="p-5 md:p-6">
+          <div className="flex items-center gap-2 mb-3">
+            <ShieldCheck className="w-5 h-5 text-white/80" />
+            <span className="text-white/80 text-xs font-semibold uppercase tracking-wider">
+              Confam Health Plan
+            </span>
+          </div>
+
+          <p className="text-lg font-bold leading-snug mb-1">
+            Health cover you can <span className="text-yellow-300">confam</span>
+          </p>
+          <p className="text-white/90 text-sm mb-4">
+            Affordable micro-health plans covering consultations, lab tests and medications with verified providers near you.
+          </p>
+
+          <Button
+            size="sm"
+            className="bg-white text-[#000ec3] hover:bg-white/90 font-semibold w-full"
+            onClick={() => {
+              setIsVisible(false);
+              navigate("/marketplace");
+            }}
+          >
+            View Confam Health plans
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ConfamHealthBanner;
