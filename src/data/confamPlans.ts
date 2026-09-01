@@ -196,7 +196,7 @@ export const CONFAM_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can I cover my family?",
-    a: "Yes. Each enrollment covers one person, so enrol each family member on the cycle that suits them. Plans activate in cohorts of 50 principals, which is exactly how we keep the price this low.",
+    a: "Yes. Each enrollment covers one person, so enroll each family member on the cycle that suits them. Plans activate in cohorts of 50 principals, which is exactly how we keep the price this low.",
   },
   {
     q: "What is not covered?",

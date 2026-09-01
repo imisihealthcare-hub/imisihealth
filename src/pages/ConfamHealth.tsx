@@ -119,7 +119,7 @@ const ConfamHealth = () => {
     setSelected(cycle);
     if (!user) {
       toast({
-        title: "Sign in to enrol",
+        title: "Sign in to enroll",
         description: "Create a free imisi Health account to activate your Confam Health cover.",
       });
       navigate("/patient-auth");
@@ -222,7 +222,7 @@ const ConfamHealth = () => {
                 className="bg-white text-[#19006C] hover:bg-white/90 font-semibold"
                 onClick={() => startEnrollment(selected)}
               >
-                Enrol now <ArrowRight className="w-4 h-4 ml-2" />
+                Enroll now <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
               <Button
                 size="lg"
@@ -317,7 +317,7 @@ const ConfamHealth = () => {
                         {p.savingsNote ? ` · ${p.savingsNote}` : ""}
                       </p>
                       <Button className="w-full mt-4" onClick={(e) => { e.stopPropagation(); startEnrollment(p.id); }}>
-                        Enrol on {p.label}
+                        Enroll on {p.label}
                       </Button>
                     </CardContent>
                   </Card>
@@ -431,7 +431,7 @@ const ConfamHealth = () => {
             <HeartPulse className="w-10 h-10 mx-auto mb-4 text-yellow-300" />
             <h2 className="text-2xl md:text-4xl font-bold mb-3">Cover your health before you need it</h2>
             <p className="text-white/85 mb-6 max-w-2xl mx-auto">
-              Enrolment takes about two minutes. Pay with your card, your imisiPay wallet or a bank transfer, and your
+              Enrollment takes about two minutes. Pay with your card, your imisiPay wallet or a bank transfer, and your
               cover goes live as soon as payment lands.
             </p>
             <Button
@@ -439,7 +439,7 @@ const ConfamHealth = () => {
               className="bg-white text-[#19006C] hover:bg-white/90 font-semibold"
               onClick={() => startEnrollment(selected)}
             >
-              Enrol on the {plan.label} plan — {naira(plan.price)}
+              Enroll on the {plan.label} plan — {naira(plan.price)}
             </Button>
           </div>
         </section>

@@ -24,13 +24,14 @@ const ConfamHealthBanner = () => {
           <div className="flex items-center gap-2 mb-3">
             <ShieldCheck className="w-5 h-5 text-white/80" />
             <span className="text-white/80 text-xs font-semibold uppercase tracking-wider">
-              Confam Health Plan
+              Confam Health
             </span>
           </div>
 
           <p className="text-lg font-bold leading-snug mb-1">
-            Health cover you can <span className="text-yellow-300">confam</span>
+            NHIA-compliant micro-health insurance plan you can trust 24/7
           </p>
+
           <p className="text-white/90 text-sm mb-4">
             From ₦2,160/month: consultations, drugs, lab tests, emergency evacuation and hospital admission — up to ₦400,000 cover a year.
           </p>
@@ -43,7 +44,7 @@ const ConfamHealthBanner = () => {
               navigate("/confam-health");
             }}
           >
-            See plans & enrol
+            See plans & enroll
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
