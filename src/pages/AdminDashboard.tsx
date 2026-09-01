@@ -467,7 +467,14 @@ const AdminDashboard = () => {
           <TabsContent value="api">
             <AdminApiPartners />
           </TabsContent>
+          {/* Confam Health enrollments (super_admin only) */}
+          {isSuperAdmin && (
+            <TabsContent value="confam">
+              <AdminConfamEnrollments />
+            </TabsContent>
+          )}
           {/* Admin Management Tab (super_admin only) */}
+
           {isSuperAdmin && (
             <TabsContent value="admins">
               <AdminUserManagement />
