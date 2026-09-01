@@ -65,13 +65,33 @@ export async function fulfillPayment(reference: string, providerNote?: string) {
       break;
     }
     case "confam_plan": {
-      // Activate Confam plan via metadata.plan_type
-      if (payment.user_id && payment.metadata?.plan_type) {
-        // Existing project flow: write to confam subscriptions if table exists; ignore otherwise.
-        await admin.rpc("noop", {}).catch(() => {});
+      // Activate the Confam Health enrollment and set the cover window.
+      if (payment.related_entity_id) {
+        const { data: enrollment } = await admin
+          .from("confam_enrollments")
+          .select("id, billing_cycle, activated_at")
+          .eq("id", payment.related_entity_id)
+          .maybeSingle();
+
+        const months: Record<string, number> = { monthly: 1, quarterly: 3, bi_annual: 6, annual: 12 };
+        const cycle = enrollment?.billing_cycle ?? String(payment.metadata?.plan_type ?? "monthly");
+        const start = new Date();
+        const end = new Date(start);
+        end.setMonth(end.getMonth() + (months[cycle] ?? 1));
+
+        await admin
+          .from("confam_enrollments")
+          .update({
+            status: "active",
+            payment_reference: payment.reference,
+            activated_at: enrollment?.activated_at ?? start.toISOString(),
+            expires_at: end.toISOString(),
+          })
+          .eq("id", payment.related_entity_id);
       }
       break;
     }
+
     case "wallet_topup": {
       // Wallet provider already credits balance via its own webhook; nothing else here.
       break;
