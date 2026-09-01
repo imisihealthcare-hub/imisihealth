@@ -24,6 +24,13 @@ const solutions = [
     variant: "primary" as const,
   },
   {
+    label: "Confam Health",
+    description: "NHIA-compliant micro-health insurance plan you can trust 24/7",
+    href: "/confam-health",
+    icon: ShieldCheck,
+    variant: "secondary" as const,
+  },
+  {
     label: "imisiPay",
     description: "Unified payment system for healthcare services, insurance, and prescriptions",
     href: "/imisipay",
