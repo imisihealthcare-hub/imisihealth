@@ -16,6 +16,8 @@ import {
 import { AdminUserManagement } from "@/components/admin/AdminUserManagement";
 import AdminApiPartners from "@/components/admin/AdminApiPartners";
 import AdminPayouts from "@/components/admin/AdminPayouts";
+import AdminConfamEnrollments from "@/components/admin/AdminConfamEnrollments";
+
 
 interface Provider {
   id: string;
