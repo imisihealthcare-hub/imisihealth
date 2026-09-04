@@ -11,6 +11,8 @@ import DashboardRecords from "@/components/dashboard/DashboardRecords";
 import DashboardReferrals from "@/components/dashboard/DashboardReferrals";
 import DashboardAssistant from "@/components/dashboard/DashboardAssistant";
 import DashboardCareRequests from "@/components/dashboard/DashboardCareRequests";
+import DashboardConfam from "@/components/dashboard/DashboardConfam";
+
 import { Loader2 } from "lucide-react";
 
 const PatientDashboard = () => {
