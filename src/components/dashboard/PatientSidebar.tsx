@@ -35,6 +35,7 @@ const menuItems = [
   
   { title: "imisiPay", path: "/dashboard/wallet", icon: Wallet },
   { title: "imisiRecord", path: "/dashboard/records", icon: FileHeart },
+  { title: "Confam Health", path: "/dashboard/confam", icon: ShieldCheck },
   { title: "Referrals", path: "/dashboard/referrals", icon: Share2 },
 ];
 

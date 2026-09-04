@@ -11,6 +11,8 @@ import DashboardRecords from "@/components/dashboard/DashboardRecords";
 import DashboardReferrals from "@/components/dashboard/DashboardReferrals";
 import DashboardAssistant from "@/components/dashboard/DashboardAssistant";
 import DashboardCareRequests from "@/components/dashboard/DashboardCareRequests";
+import DashboardConfam from "@/components/dashboard/DashboardConfam";
+
 import { Loader2 } from "lucide-react";
 
 const PatientDashboard = () => {
@@ -51,6 +53,10 @@ const PatientDashboard = () => {
                 <Route path="wallet" element={<DashboardWallet />} />
                 <Route path="records" element={<DashboardRecords />} />
                 <Route path="referrals" element={<DashboardReferrals />} />
+                <Route path="confam" element={<DashboardConfam />} />
+                <Route path="confamhealth" element={<DashboardConfam />} />
+                <Route path="*" element={<DashboardProfile />} />
+
               </Routes>
             </div>
           </main>
