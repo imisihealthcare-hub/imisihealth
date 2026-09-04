@@ -53,6 +53,10 @@ const PatientDashboard = () => {
                 <Route path="wallet" element={<DashboardWallet />} />
                 <Route path="records" element={<DashboardRecords />} />
                 <Route path="referrals" element={<DashboardReferrals />} />
+                <Route path="confam" element={<DashboardConfam />} />
+                <Route path="confamhealth" element={<DashboardConfam />} />
+                <Route path="*" element={<DashboardProfile />} />
+
               </Routes>
             </div>
           </main>

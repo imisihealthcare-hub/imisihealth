@@ -107,13 +107,21 @@ export const PaymentMethodSelector = ({
 
   const generateBankRef = async () => {
     if (bankRef) return;
+    if (!user) {
+      toast({ title: "Sign in required", description: "Please sign in to get bank transfer details.", variant: "destructive" });
+      return;
+    }
     const reference = `IMS-${purpose.toUpperCase().slice(0, 6)}-${crypto.randomUUID().slice(0, 8)}${Date.now().toString(36).slice(-4)}`;
-    await supabase.from("payments").insert([{
-      user_id: user?.id ?? null, reference, purpose, amount, currency: "NGN",
+    const { error } = await supabase.from("payments").insert([{
+      user_id: user.id, reference, purpose, amount, currency: "NGN",
       method: "bank", provider: "dot_bank", status: "pending",
       related_entity_type: purpose, related_entity_id: relatedEntityId ?? null,
       provider_id: providerId ?? null, metadata: (metadata ?? {}) as any,
     }]);
+    if (error) {
+      toast({ title: "Could not create reference", description: error.message, variant: "destructive" });
+      return;
+    }
     setBankRef(reference);
   };
 
