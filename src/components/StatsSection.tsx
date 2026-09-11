@@ -36,16 +36,12 @@ const StatsSection = () => {
           <p className="text-center text-primary-foreground/80 text-sm md:text-base mb-6 uppercase tracking-wider">
             Trusted Partners
           </p>
-          <div className="relative overflow-hidden py-4 bg-white rounded-lg">
-            <div className="flex animate-marquee gap-12 items-center px-4 w-max">
-              {[...Array(2)].map((_, setIndex) => (
-                <div key={setIndex} className="flex gap-12 items-center shrink-0" aria-hidden={setIndex > 0}>
-                  <img src="/partners/microinsurance-centre-milliman.jpg" alt="MicroInsurance Centre at Milliman" className="h-10 md:h-12 w-auto object-contain shrink-0" />
-                  <img src="/partners/nappmed.jpg" alt="NAPPMED" className="h-10 md:h-12 w-auto object-contain shrink-0" />
-                  <img src="/partners/mdcan.webp" alt="MDCAN" className="h-10 md:h-12 w-auto object-contain shrink-0" />
-                  <img src="/partners/nhia.png" alt="National Health Insurance Authority (NHIA)" className="h-10 md:h-12 w-auto object-contain shrink-0" />
-                </div>
-              ))}
+          <div className="py-4 bg-white rounded-lg">
+            <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12 px-4">
+              <img src="/partners/microinsurance-centre-milliman.jpg" alt="MicroInsurance Centre at Milliman" className="h-10 md:h-12 w-auto object-contain" />
+              <img src="/partners/nappmed.jpg" alt="NAPPMED" className="h-10 md:h-12 w-auto object-contain" />
+              <img src="/partners/mdcan.webp" alt="MDCAN" className="h-10 md:h-12 w-auto object-contain" />
+              <img src="/partners/nhia.png" alt="National Health Insurance Authority (NHIA)" className="h-10 md:h-12 w-auto object-contain" />
             </div>
           </div>
         </div>
