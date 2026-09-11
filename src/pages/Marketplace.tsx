@@ -52,7 +52,6 @@ import StarRating from "@/components/marketplace/StarRating";
 import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
 import DotHmoPlans from "@/components/marketplace/DotHmoPlans";
 import { hmoProviders } from "@/data/hmoProviders";
-import dotHmoLogo from "@/assets/dot-hmo-logo.webp";
 
 // Convert PDF directory providers to display format
 const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
@@ -93,7 +92,7 @@ const hmoDisplayProviders: ProviderDisplay[] = hmoProviders.map((h, i) => ({
   lng: 7.4914,
   phone: h.phone || "",
   isFromDb: !!h.isIntegrated,
-  logoUrl: h.name === "DOT HMO" ? dotHmoLogo : undefined,
+  logoUrl: undefined,
 }));
 
 function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
@@ -393,7 +392,7 @@ const Marketplace = () => {
   const handleConnectNow = (provider: ProviderDisplay) => {
     // HMOs route to enrollment / plan listings rather than chat
     if (provider.type === "hmo") {
-      if (provider.id.includes("dot-hmo") || provider.name.toLowerCase().includes("dot hmo")) {
+      if (h_isIntegrated(provider)) {
         const el = document.getElementById("hmo-plans");
         if (el) {
           el.scrollIntoView({ behavior: "smooth" });
@@ -774,7 +773,7 @@ const Marketplace = () => {
           </div>
         </section>
 
-        {/* DOT HMO Health Insurance Plans */}
+        {/* Health Insurance Plans */}
         <div id="hmo-plans" className="scroll-mt-24">
           <DotHmoPlans />
         </div>
