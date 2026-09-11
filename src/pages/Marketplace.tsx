@@ -392,7 +392,7 @@ const Marketplace = () => {
   const handleConnectNow = (provider: ProviderDisplay) => {
     // HMOs route to enrollment / plan listings rather than chat
     if (provider.type === "hmo") {
-      if (h_isIntegrated(provider)) {
+      if (provider.availability === "Enroll Now") {
         const el = document.getElementById("hmo-plans");
         if (el) {
           el.scrollIntoView({ behavior: "smooth" });
