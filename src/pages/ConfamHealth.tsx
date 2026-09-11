@@ -586,6 +586,18 @@ const ConfamHealth = () => {
               onSuccess={(reference) => onPaid(reference)}
             />
           )}
+          {step === "payment" && (
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => {
+                setOpen(false);
+                navigate(`/confam-health/bank-transfer${enrollmentId ? `?enrollment=${enrollmentId}` : ""}`);
+              }}
+            >
+              Pay by bank transfer &amp; track my reference
+            </Button>
+          )}
 
 
           {step === "success" && (
