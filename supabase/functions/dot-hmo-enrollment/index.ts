@@ -29,10 +29,10 @@ const EnrollSchema = z.object({
 });
 
 const PLAN_NAMES: Record<string, string> = {
-  coral: "DOT Coral",
-  emerald: "DOT Emerald",
-  beryl: "DOT Beryl",
-  diamond: "DOT Diamond",
+  coral: "Coral",
+  emerald: "Emerald",
+  beryl: "Beryl",
+  diamond: "Diamond",
 };
 
 function formatNaira(n: number) {
@@ -46,7 +46,7 @@ async function sendWelcomeEmail(enrollment: any) {
   <div style="font-family: Arial, sans-serif; background:#ffffff; padding:24px; color:#0f172a; max-width:600px; margin:0 auto;">
     <div style="background:linear-gradient(135deg,#000ec3,#19006C); color:#fff; padding:24px; border-radius:14px;">
       <h1 style="margin:0; font-size:22px;">Welcome to ${planName} 🎉</h1>
-      <p style="margin:8px 0 0; font-size:14px; opacity:0.9;">Powered by DOT HMO · via imisi Health</p>
+      <p style="margin:8px 0 0; font-size:14px; opacity:0.9;">via imisi Health</p>
     </div>
     <div style="padding:24px 4px;">
       <p>Hi ${fullName},</p>
@@ -60,7 +60,7 @@ async function sendWelcomeEmail(enrollment: any) {
       <p><strong>What's next?</strong></p>
       <ul>
         <li>Our team will reach out within 24 hours to complete onboarding.</li>
-        <li>You'll receive your DOT HMO ID and access to 1000+ hospitals nationwide.</li>
+        <li>You'll receive your health plan ID and access to 1000+ hospitals nationwide.</li>
         <li>24/7 telemedicine via the imisi Health app.</li>
       </ul>
       <p>Need help? Chat with us on WhatsApp: <a href="https://wa.me/2348000000000">+234 800 000 0000</a></p>
@@ -71,7 +71,7 @@ async function sendWelcomeEmail(enrollment: any) {
   return await resend.emails.send({
     from: "imisi Health <onboarding@resend.dev>",
     to: [enrollment.email],
-    subject: `Welcome to ${planName} — Your imisi + DOT HMO plan is active`,
+    subject: `Welcome to ${planName} — Your imisi health plan is active`,
     html,
   });
 }

@@ -410,7 +410,7 @@ const About = () => {
                   },
                   {
                     q: "How do I pay for care?",
-                    a: "You can pay via imisiPay (our integrated wallet), debit card, bank transfer, or use a DOT HMO plan to cover eligible services."
+                    a: "You can pay via imisiPay (our integrated wallet), debit card, bank transfer, or use a health plan to cover eligible services."
                   },
                   {
                     q: "I'm a provider — how do I join?",

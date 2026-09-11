@@ -54,7 +54,7 @@ interface DotPlan {
 const plans: DotPlan[] = [
   {
     id: "coral",
-    name: "DOT Coral",
+    name: "Coral",
     tagline: "Essential cover for everyday care",
     individualPrice: 80640,
     familyPrice: 403200,
@@ -63,7 +63,7 @@ const plans: DotPlan[] = [
       "Outpatient & GP consultations",
       "Basic investigations & medications",
       "Pre-existing conditions covered",
-      "Telemedicine via DOT app",
+      "Telemedicine via the imisi app",
       "Maternity covered up to limit",
       "Expert second opinion",
     ],
@@ -71,7 +71,7 @@ const plans: DotPlan[] = [
   },
   {
     id: "emerald",
-    name: "DOT Emerald",
+    name: "Emerald",
     tagline: "Broader coverage for growing needs",
     individualPrice: 134400,
     familyPrice: 672000,
@@ -89,7 +89,7 @@ const plans: DotPlan[] = [
   },
   {
     id: "beryl",
-    name: "DOT Beryl",
+    name: "Beryl",
     tagline: "Premium care with advanced diagnostics",
     individualPrice: 201600,
     familyPrice: 1008000,
@@ -106,7 +106,7 @@ const plans: DotPlan[] = [
   },
   {
     id: "diamond",
-    name: "DOT Diamond",
+    name: "Diamond",
     tagline: "Top-tier executive health cover",
     individualPrice: 336000,
     familyPrice: 1680000,
@@ -281,10 +281,10 @@ const DotHmoPlans = () => {
         <div className="text-center max-w-2xl mx-auto mb-8">
           <Badge className="mb-3 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">
             <ShieldCheck className="w-3 h-3 mr-1" />
-            Health Insurance · Powered by DOT HMO
+            Health Insurance
           </Badge>
           <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-3">
-            Get covered with DOT HMO health plans
+            Get covered with imisi health plans
           </h2>
           <p className="text-muted-foreground">
             AI-driven health insurance with no pre-authorization delays, 1000+ hospitals nationwide,
@@ -376,7 +376,7 @@ const DotHmoPlans = () => {
             </DialogTitle>
             <DialogDescription>
               {step === "coverage" && "Choose your coverage type to begin enrollment."}
-              {step === "details" && "Provide your details for DOT HMO registration."}
+              {step === "details" && "Provide your details for plan registration."}
               {step === "payment" && "Pay via bank transfer to activate your plan."}
               {step === "success" && "We'll email and message you on WhatsApp once payment is confirmed."}
             </DialogDescription>
@@ -596,7 +596,7 @@ const DotHmoPlans = () => {
                 </div>
                 <div className="flex items-start gap-2 text-sm">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                  <span>Your DOT HMO ID and access to 1000+ hospitals</span>
+                  <span>Your health plan ID and access to 1000+ hospitals</span>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -606,7 +606,7 @@ const DotHmoPlans = () => {
                 <Button
                   variant="outline"
                   className="flex-1 rounded-lg"
-                  onClick={() => window.open("https://wa.me/2348000000000?text=Hi%20imisi%20Health%2C%20I%20just%20enrolled%20in%20DOT%20HMO", "_blank")}
+                  onClick={() => window.open("https://wa.me/2348000000000?text=Hi%20imisi%20Health%2C%20I%20just%20enrolled%20in%20a%20health%20plan", "_blank")}
                 >
                   <MessageCircle className="w-4 h-4 mr-2" /> Chat on WhatsApp
                 </Button>

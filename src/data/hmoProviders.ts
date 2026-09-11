@@ -1,6 +1,5 @@
 // HMO providers shown in the marketplace.
-// "DOT HMO" is the integrated, bookable HMO (see DotHmoPlans component).
-// Others are listed as discoverable directory entries.
+// The integrated, bookable plan set is rendered by the DotHmoPlans component.
 
 export interface HmoProvider {
   name: string;
@@ -14,7 +13,7 @@ export interface HmoProvider {
 
 export const hmoProviders: HmoProvider[] = [
   {
-    name: "DOT HMO",
+    name: "imisi Health Plans",
     state: "FCT",
     city: "Abuja",
     address: "Plot 388 Constitution Avenue, Central Business District, Abuja",
