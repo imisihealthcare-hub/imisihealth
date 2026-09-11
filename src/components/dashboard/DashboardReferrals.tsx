@@ -13,7 +13,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 const COMMISSION_RATE = 0.05;
-const MIN_PLAN_PRICE = 80640; // DOT Coral individual
+const MIN_PLAN_PRICE = 80640; // Coral individual
 const MIN_COMMISSION = MIN_PLAN_PRICE * COMMISSION_RATE;
 
 const DashboardReferrals = () => {
@@ -125,8 +125,8 @@ const DashboardReferrals = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">DOT HMO Referral Program</h1>
-          <p className="text-muted-foreground mt-1">Earn 5% on every DOT HMO plan subscription</p>
+          <h1 className="text-2xl font-bold text-foreground">Health Plan Referral Program</h1>
+          <p className="text-muted-foreground mt-1">Earn 5% on every health plan subscription</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => navigate("/referral-leaderboard")}>
           <Trophy className="h-4 w-4 mr-1" /> Leaderboard <ExternalLink className="h-3 w-3 ml-1" />
@@ -138,9 +138,9 @@ const DashboardReferrals = () => {
           <CardContent className="p-6 text-center space-y-4">
             <IconBadge icon={Share2} variant="primary" size="xl" className="mx-auto rounded-full" />
             <div>
-              <h3 className="font-semibold text-foreground text-lg">Refer DOT HMO Plans</h3>
+              <h3 className="font-semibold text-foreground text-lg">Refer Health Plans</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                Earn <span className="font-semibold text-foreground">5% commission</span> on every DOT HMO plan
+                Earn <span className="font-semibold text-foreground">5% commission</span> on every health plan
                 (Coral, Emerald, Beryl, Diamond) someone subscribes to with your code — from
                 ₦{MIN_COMMISSION.toLocaleString()} per Coral signup up to ₦84,000+ on Diamond family plans.
               </p>
@@ -216,7 +216,7 @@ const DashboardReferrals = () => {
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                Paid DOT HMO Subscriptions
+                Paid Plan Subscriptions
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -282,7 +282,7 @@ const DashboardReferrals = () => {
               )}
               {partiallyPaid.length > 0 && (
                 <p className="text-xs text-muted-foreground mt-3 text-center">
-                  Commission is only earned when a DOT HMO plan is paid in full.
+                  Commission is only earned when a health plan is paid in full.
                 </p>
               )}
             </CardContent>

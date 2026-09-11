@@ -8,11 +8,11 @@ interface XPAHmoPreAuthProps {
 }
 
 // For now this is a UI-ready component with simulated HMO status.
-// When DOT HMO API integration is live, this will make real API calls.
+// When HMO API integration is live, this will make real API calls.
 const XPAHmoPreAuth = ({ patientId, serviceType }: XPAHmoPreAuthProps) => {
-  // Simulated HMO status — will be replaced with real DOT HMO API call
+  // Simulated HMO status — will be replaced with real HMO API call
   const hmoStatus = {
-    isEnrolled: false, // Will check against DOT HMO API
+    isEnrolled: false, // Will check against HMO API
     planName: null as string | null,
     coverageLevel: null as string | null,
     preAuthRequired: false,

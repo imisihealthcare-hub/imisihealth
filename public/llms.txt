@@ -2,7 +2,7 @@
 
 > Nigeria's AI-powered healthcare marketplace. Patients chat with the imisi Personal Health Assistant to triage symptoms, get matched with verified providers, book appointments, and pay — end-to-end in under 10 minutes.
 
-imisi Health is the digital infrastructure connecting patients, doctors, hospitals, pharmacies, labs and HMOs through one intelligent layer. Core services include telemedicine, diagnostics bookings, pharmaceuticals, the DOT HMO health insurance marketplace, and the imisiPay wallet.
+imisi Health is the digital infrastructure connecting patients, doctors, hospitals, pharmacies, labs and HMOs through one intelligent layer. Core services include telemedicine, diagnostics bookings, pharmaceuticals, the health insurance marketplace, and the imisiPay wallet.
 
 ## Pages
 
