@@ -284,11 +284,11 @@ const DotHmoPlans = () => {
             Health Insurance
           </Badge>
           <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-3">
-            Get covered with imisi health plans
+            Get covered with DOT HMO plans
           </h2>
           <p className="text-muted-foreground">
-            AI-driven health insurance with no pre-authorization delays, 1000+ hospitals nationwide,
-            and 24/7 telemedicine. Choose the plan that fits you or your family.
+            Explore DOT HMO health insurance with no pre-authorization delays, 1000+ hospitals nationwide,
+            and 24/7 telemedicine. Choose the DOT HMO plan that fits you or your family.
           </p>
         </div>
 
@@ -311,7 +311,7 @@ const DotHmoPlans = () => {
                   <div className="w-10 h-10 rounded-xl bg-card flex items-center justify-center mb-2 shadow-sm">
                     <Icon className="w-5 h-5 text-primary" />
                   </div>
-                  <CardTitle className="text-lg">{plan.name}</CardTitle>
+                  <CardTitle className="text-lg">DOT HMO {plan.name}</CardTitle>
                   <p className="text-xs text-muted-foreground">{plan.tagline}</p>
                 </CardHeader>
                 <CardContent className="flex flex-col flex-1">
@@ -372,7 +372,7 @@ const DotHmoPlans = () => {
                   <ArrowLeft className="w-4 h-4" />
                 </button>
               )}
-              {step === "success" ? "Enrollment submitted" : `Enroll in ${selectedPlan?.name}`}
+              {step === "success" ? "Enrollment submitted" : `Enroll in DOT HMO ${selectedPlan?.name}`}
             </DialogTitle>
             <DialogDescription>
               {step === "coverage" && "Choose your coverage type to begin enrollment."}
