@@ -13,7 +13,7 @@ export interface HmoProvider {
 
 export const hmoProviders: HmoProvider[] = [
   {
-    name: "imisi Health Plans",
+    name: "DOT HMO",
     state: "FCT",
     city: "Abuja",
     address: "Plot 388 Constitution Avenue, Central Business District, Abuja",
