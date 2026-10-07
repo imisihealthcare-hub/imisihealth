@@ -52,6 +52,7 @@ import StarRating from "@/components/marketplace/StarRating";
 import RateProviderDialog from "@/components/marketplace/RateProviderDialog";
 import DotHmoPlans from "@/components/marketplace/DotHmoPlans";
 import { hmoProviders } from "@/data/hmoProviders";
+import dotHmoLogoAsset from "@/assets/dot-hmo-logo.webp.asset.json";
 
 // Convert PDF directory providers to display format
 const directoryProviders: ProviderDisplay[] = providerDirectory.map((p, i) => ({
@@ -92,7 +93,7 @@ const hmoDisplayProviders: ProviderDisplay[] = hmoProviders.map((h, i) => ({
   lng: 7.4914,
   phone: h.phone || "",
   isFromDb: !!h.isIntegrated,
-  logoUrl: undefined,
+  logoUrl: h.name === "DOT HMO" ? dotHmoLogoAsset.url : undefined,
 }));
 
 function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
