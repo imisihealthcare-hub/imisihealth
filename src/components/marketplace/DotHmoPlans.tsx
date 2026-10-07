@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import dotHmoLogoAsset from "@/assets/dot-hmo-logo.webp.asset.json";
 
 type PlanTier = "coral" | "emerald" | "beryl" | "diamond";
 type CoverageType = "individual" | "family";
@@ -279,6 +280,11 @@ const DotHmoPlans = () => {
     <section className="py-10 md:py-14 border-t border-border/30 bg-gradient-to-b from-background to-muted/30">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-8">
+          <img
+            src={dotHmoLogoAsset.url}
+            alt="DOT HMO"
+            className="h-14 md:h-16 w-auto max-w-[220px] object-contain mx-auto mb-4"
+          />
           <Badge className="mb-3 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">
             <ShieldCheck className="w-3 h-3 mr-1" />
             Health Insurance
@@ -362,6 +368,11 @@ const DotHmoPlans = () => {
       <Dialog open={!!selectedPlan} onOpenChange={(o) => !o && closeDialog()}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
+            <img
+              src={dotHmoLogoAsset.url}
+              alt="DOT HMO"
+              className="h-9 w-auto max-w-[150px] object-contain mb-1"
+            />
             <DialogTitle className="flex items-center gap-2">
               {step !== "coverage" && step !== "success" && (
                 <button
