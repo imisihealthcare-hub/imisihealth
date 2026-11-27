@@ -1,0 +1,1 @@
+- [ ] Set Confam annual premium to ₦36,500 and recalculate monthly, quarterly, and bi-annual tiers using the existing discount ladder so annual has the lowest monthly-equivalent cost; update related copy and add pricing tests.
